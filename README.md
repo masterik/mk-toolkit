@@ -1,12 +1,11 @@
 # mkit
 
-A **personal toolkit for agentic coding**: the skills and tools I use daily with Claude Code.
+A **personal toolkit for agentic coding**: the skills I use daily with Claude Code.
 Opinionated, built for one setup (Claude Code, macOS, git + GitHub), shared as-is.
 
-- **The plugin** (the product): Markdown skills that take work from edits to committed, reviewed and
-  merged, plus two small bash scripts they share. Needs nothing but `git`, `bash` and (for PRs) `gh`.
-- **The `mkit` binary** (optional): macOS + Claude Code power tools: a prerequisite report, a
-  sandbox audit and storage cleanup. No skill needs it but `sandbox-audit`.
+A plugin marketplace: the **mkit** plugin (Markdown skills that take work from edits to committed,
+reviewed and merged, plus two small bash scripts they share; needs nothing but `git`, `bash` and, for
+PRs, `gh`) and theme mods from [masterik/mk-mods](https://github.com/masterik/mk-mods).
 
 Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk](https://worktrunk.dev)
 (`wt`) rather than reimplementing them. Judgement lives in Markdown. Background: [concept](docs/concept.md).
@@ -21,7 +20,6 @@ Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk]
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete branches and worktrees that are provably merged; ask about the rest. |
 | `setup` | Optional, once per repo: record non-default settings as prose in `docs/agents/`; converts an old `.mkit/config.toml`. Run as `/mkit:setup`. |
-| `sandbox-audit` | Turn sandbox blocks and permission denials into a proposed settings diff. Report-only. Needs the binary. |
 | `explain` | Re-explain the last answer or one session item in plain English (`simpler`, `eli5`, `deeper`). |
 | `recap` | Branch status in plain English: done, changed, left, and waiting on you. |
 | `shorten` | Rewrite text shorter (returns it) or a doc file (edits it in place); input always named. |
@@ -64,7 +62,7 @@ copilot plugin install mkit@masterik
 ```
 
 That is all the skills need. Outside Claude Code, call a skill by name ("use mkit's commit skill")
-or the host's skill syntax; `sandbox-audit` is Claude Code only. Known gaps per agent:
+or the host's skill syntax. Known gaps per agent:
 [other agents](docs/ideas/other-agents.md#known-gaps). For optional tools, sandbox setup and a permission allowlist, see
 [Prerequisites](docs/prerequisites.md).
 
@@ -77,27 +75,10 @@ The same marketplace lists theme mods for the desktop and mobile apps from
 /plugin install catppuccin@masterik
 ```
 
-## The binary (optional)
-
-macOS only, for Claude Code users:
-
-```bash
-brew install masterik/tap/mkit
-```
-
-```
-mkit doctor              prerequisites, plugin state, sandbox grants, leftovers from old releases
-mkit audit sandbox       sandbox and permission-gate events across sessions (sandbox-audit runs it)
-mkit cache prune         prune stale Claude Code / Codex storage
-```
-
-Every command takes `--json`. On a terminal, the reports are styled and `cache prune --apply` shows a
-tick-list. Plugin and binary are released together under one version tag.
-
 ## Docs
 
 For users:
-- [Prerequisites](docs/prerequisites.md): install, optional tools, sandbox, permissions, Gatekeeper fix, gotchas
+- [Prerequisites](docs/prerequisites.md): install, optional tools, sandbox, permissions, gotchas
 - [Concept](docs/concept.md): what mkit is, its design principles, how the parts fit
 
 For contributors:
@@ -114,5 +95,4 @@ are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). The vendored Go skills under `.agents/skills/` are MIT-licensed by
-[samber/cc-skills-golang](https://github.com/samber/cc-skills-golang).
+[MIT](LICENSE).

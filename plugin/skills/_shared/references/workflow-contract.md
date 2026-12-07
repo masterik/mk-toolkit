@@ -7,11 +7,10 @@ commit → review → pr ──┐
                         ├─→ (merged)
               finish ──┘
 
-setup           optional, once per repo: settings as prose in docs/agents/ (repo-settings.md)
-cleanup         repo-wide gardening, not a step in the line
-sandbox-audit   user-wide: past sessions' sandbox and gate events → a proposed settings diff (needs the binary)
-explain         reading aid: the last answer or one session item, in plain English (runs nothing)
-recap           reading aid: the branch's status in plain English (read-only, records nothing)
+setup     optional, once per repo: settings as prose in docs/agents/ (repo-settings.md)
+cleanup   repo-wide gardening, not a step in the line
+explain   reading aid: the last answer or one session item, in plain English (runs nothing)
+recap     reading aid: the branch's status in plain English (read-only, records nothing)
 ```
 
 The arrows are the **common** path, not a required one. Each step is **entry-capable**: it runs first, in
@@ -35,7 +34,6 @@ any order, with any subset of the others skipped.
    claim, nothing else.
 
 A run directory (`facts.sh --run`, under `$TMPDIR`) belongs to one call: scratch, not a record.
-No skill needs the `mkit` binary but `sandbox-audit`.
 
 ## What each step owes
 

@@ -1,7 +1,6 @@
 # Prerequisites
 
-This page covers what the skills and the optional `mkit` binary need, and how to set them up under
-Claude Code's sandbox.
+This page covers what the skills need, and how to set them up under Claude Code's sandbox.
 
 ## Install
 
@@ -10,31 +9,19 @@ Claude Code's sandbox.
 /plugin install mkit@masterik
 ```
 
-The plugin is all the skills need. **Optional, macOS only:** the `mkit` binary, which `sandbox-audit`
-needs and which adds a prerequisite report and storage cleanup:
+The plugin is all the skills need. Nothing checks prerequisites up front: a missing tool surfaces as an
+error at a skill's first call, which may not name the tool (no `git` reads as "not inside a git work tree").
 
-```bash
-brew install masterik/tap/mkit
-mkit doctor
-```
-
-`doctor` reports, and never changes anything. It checks:
-
-- whether tools are on `PATH`, and the `bash` version;
-- plugin state, including drift between plugin and binary versions;
-- the sandbox's writable set;
-- missing `additionalDirectories` grants;
-- files older mkit releases left behind (`.mkit/`, mkit's lines in `info/exclude`).
-
-It does not check other tool versions, `gh` auth, or Bash allow rules.
+**Upgrading from a release with the `mkit` binary (≤ 0.28)?** Nothing calls it any more:
+`brew uninstall mkit`, and remove `~/.mkit` if you like. Files older releases left in a repo (`.mkit/`,
+mkit's lines in `.git/info/exclude`) can be deleted; for `.mkit/config.toml`, run `/mkit:setup` first.
 
 ## Required
 
 | Tool | Used by | Why |
 | --- | --- | --- |
 | `git` ≥ 2.30 | everything | `--absolute-git-dir`, `worktree list --porcelain`, `diff --shortstat` |
-| `bash` ≥ 3.2 | every skill but `explain` and `sandbox-audit` | the bundled `facts.sh`/`branch-status.sh`, and the repo's gate commands; macOS's `/bin/bash` is enough |
-| `mkit` | `sandbox-audit` only | reads transcripts and settings (`mkit audit sandbox`) |
+| `bash` ≥ 3.2 | every skill but `explain` and `shorten` | the bundled `facts.sh`/`branch-status.sh`, and the repo's gate commands; macOS's `/bin/bash` is enough |
 
 ## Recommended
 
@@ -68,57 +55,17 @@ length), `review.md` (default mode), `merge.md` (merge style, reviewers), `remot
 An old `.mkit/config.toml` (from `mkit init`) is read by no skill: `setup` converts it and says to
 remove it; you (or `commit`) run `git rm`.
 
-## Gatekeeper blocks the binary
-
-Releases aren't signed or notarized yet ([#28](https://github.com/masterik/mk-toolkit/issues/28)). The
-cask clears the quarantine flag on install. If macOS still blocks `mkit` (an older cask, or a binary
-fetched some other way), run:
-
-```bash
-xattr -d com.apple.quarantine "$(which mkit)"
-```
-
-You can also allow it in System Settings → Privacy & Security → Allow Anyway.
-
 ## Fewer permission prompts
 
-Each subcommand is its own Bash pattern. Allow them once in `~/.claude/settings.json` or in a repo's
-`.claude/settings.json`:
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "Bash(mkit audit sandbox:*)"
-    ]
-  }
-}
-```
-
-The gate itself — the repo's own lint, test and build — runs as those commands, so their own allow
+Skills run the bundled scripts as `bash <path>/facts.sh …` and plain `git`/`gh` calls; allow those as you
+see fit in `~/.claude/settings.json` or a repo's `.claude/settings.json`. The gate itself — the repo's own lint, test and build — runs as those commands, so their own allow
 rules (or prompts) apply.
 
 ## Running under the OS sandbox
 
-Per-run files live in `$TMPDIR`, already writable, and nothing goes in the work tree, so **most of
-mkit needs no grant** ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 5).
-
-### `~/.mkit`: two steps, in order
-
-Today only `sandbox-audit` writes here. A grant covers a directory's interior but can't create the
-directory itself, because that would be a write to `$HOME`.
-
-1. Create it outside the sandbox (in Claude Code, `!` runs a command outside it):
-   ```
-   ! mkdir -p ~/.mkit
-   ```
-2. Grant it:
-   ```json
-   { "permissions": { "additionalDirectories": ["~/.mkit"] } }
-   ```
-
-If you skip step 1, the first write fails with `mkdir: /Users/you/.mkit: Operation not permitted`. Use
-`additionalDirectories` rather than `sandbox.filesystem.allowWrite`, because it also satisfies auto
+Per-run files live in `$TMPDIR`, already writable, and nothing goes in the work tree, so **mkit
+needs no grant** ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 5). For a tool
+that does, prefer `additionalDirectories` over `sandbox.filesystem.allowWrite`: it also satisfies auto
 mode's "no writes outside the working directories" rule.
 
 > **`~/.claude/…` can't be granted.** It is a protected region, so an allowlist entry there has no

@@ -1,5 +1,5 @@
 # Shared bats setup for the bundled scripts: a throwaway git repo per test under
-# $TMPDIR, with MKIT_HOME inside it — never HOME — torn down after.
+# $TMPDIR — never HOME — torn down after.
 
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../plugin/skills/_shared/scripts" && pwd)"
 # /bin/bash is 3.2 on macOS and the scripts must run there unchanged (ADR 0006
@@ -18,7 +18,6 @@ mkit_setup_repo() {
 	if command -v cygpath >/dev/null 2>&1; then
 		REPO="$(cygpath -m "$REPO")" TEST_TMP="$(cygpath -m "$TEST_TMP")"
 	fi
-	export MKIT_HOME="$REPO/.mkit-home"
 	# The developer's git config must not reach the test (hooks, signing, templates).
 	export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 	# Never let a git call in a test walk up into an outer repo.
@@ -28,7 +27,6 @@ mkit_setup_repo() {
 	git config user.email test@example.com
 	git config user.name "mkit test"
 	printf 'seed\n' >seed.txt
-	printf '.mkit-home/\n' >.git/info/exclude
 	commit_here seed
 }
 

@@ -9,8 +9,8 @@
 #   facts.sh finish --base main --gh
 #   facts.sh review --run --range HEAD~3..HEAD
 #
-# Reports; never acts. The only writes: the run dir `--run` creates under $TMPDIR, and
-# the net-zero writability probe of the user dir. Never reads config: a remote named in
+# Reports; never acts. The only write: the run dir `--run` creates under $TMPDIR. Never
+# reads config: a remote named in
 # docs/agents/remote.md is applied by the skill re-running with `--remote <name>`.
 #
 # Output: `key=value` lines, some packing several pairs, then `<name>:` blocks, then a
@@ -65,12 +65,11 @@ while [ $# -gt 0 ]; do
 done
 
 # Paths are printed the way git prints them. Under Git Bash (MSYS) git says `C:/x` while
-# the shell's own `pwd`/`mktemp`/`$HOME` say `/c/x`: a path PowerShell cannot open, and
+# the shell's own `pwd`/`mktemp` say `/c/x`: a path PowerShell cannot open, and
 # one that never compares equal to git's. Every shell-made path goes through
 # `cygpath -m` (#58) — the one OS branch, forced by Git Bash; elsewhere paths pass as is.
 if command -v cygpath >/dev/null 2>&1; then
-	# cygpath refuses a path it cannot resolve (one under a file): keep it as given, or
-	# an unwritable MKIT_HOME reads as no user dir at all.
+	# cygpath refuses a path it cannot resolve: keep it as given.
 	native() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
 else
 	native() { printf '%s' "$1"; }
@@ -122,49 +121,6 @@ linked=no
 [ "$git_dir" != "$common_dir" ] && linked=yes
 printf 'toplevel=%s\ngit_dir=%s\ncommon_dir=%s\nprimary=%s\n' "$toplevel" "$git_dir" "$common_dir" "${primary:-$toplevel}"
 printf 'linked=%s\nworktrees=%s\n' "$linked" "$worktrees"
-
-# --- the user dir: ~/.mkit, or MKIT_HOME --------------------------------------------
-# Probed by writing, not by a mode check: a sandbox denies the write while the mode bits
-# say yes. Net-zero: the probe file goes, and every directory this created goes again,
-# deepest first, stopping at the first that gained content since.
-user_dir="${MKIT_HOME:-}"
-[ -z "$user_dir" ] && [ -n "${HOME:-}" ] && user_dir="$HOME/.mkit"
-[ -n "$user_dir" ] && user_dir="$(native "$user_dir")"
-user_dir_writable=no
-if [ -n "$user_dir" ]; then
-	created='' d="$user_dir"
-	while [ ! -e "$d" ]; do
-		created="$created$d
-"
-		p="$(dirname "$d")"
-		[ "$p" = "$d" ] && break
-		d="$p"
-	done
-	if [ -z "$created" ] || mkdir -p "$user_dir" 2>/dev/null; then
-		if probe="$(mktemp "$user_dir/.writable-XXXXXX" 2>/dev/null)"; then
-			printf 'probe\n' >"$probe" 2>/dev/null && user_dir_writable=yes
-			rm -f "$probe"
-		fi
-	fi
-	printf '%s' "$created" | while IFS= read -r d; do
-		[ -n "$d" ] && { rmdir "$d" 2>/dev/null || break; }
-	done
-fi
-printf 'user_dir=%s\nuser_dir_writable=%s\n' "${user_dir:-none}" "$user_dir_writable"
-# The remedy is word for word the binary's `userdir.Remedy()` (doctor), quoting included;
-# a Go test in internal/core/userdir runs this script and compares the two.
-if [ "$user_dir_writable" = no ]; then
-	if [ -z "$user_dir" ]; then
-		remedy='$HOME is unset, so there is no user-scoped directory to grant — set MKIT_HOME to an absolute path, or run with HOME set'
-	else
-		case "$user_dir" in
-		*[!A-Za-z0-9/._-]*) q="'$(printf '%s' "$user_dir" | sed "s/'/'\\\\''/g")'" ;;
-		*) q="$user_dir" ;;
-		esac
-		remedy="run \`! mkdir -p $q\` (a sandboxed session cannot create it), then add $user_dir to permissions.additionalDirectories (sandbox.filesystem.allowWrite grants the sandbox only)"
-	fi
-	note "user_dir_writable=no — $remedy. Tell the user; do not retry the write."
-fi
 
 # --- worktree origin: the lookup table in worktree.md ----------------------------------
 #   primary checkout          -> nothing to tear down

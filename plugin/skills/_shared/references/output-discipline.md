@@ -17,8 +17,7 @@ It prints `key=value` lines, then `<name>:` blocks, then a trailing `notes:` blo
   `worktree_origin` `cleanup_path` `clean` `staged` `unstaged` `untracked` `conflicted`**, `status:` and
   file lists (`*.lock`/`*.snap` excluded).
 - **`unstaged_stat` and `staged_stat`, separately** — a fully staged tree has no unstaged stat.
-- **`remote` `remote_source` `remote_repo` `remotes` `remote_choice`** (`remote.md`); `user_dir=`
-  `user_dir_writable=`.
+- **`remote` `remote_source` `remote_repo` `remotes` `remote_choice`** (`remote.md`).
 - `codeowners=` (a path or `none`). `--base <b>` adds `commits:` (`<b>..HEAD`), `base_stat`,
   `commits_ahead_of_base`, `ff_from_base`; `--range <r>` adds `range_stat` and its file list; `--gh` adds
   `pr=` (a URL, or `none`/`gh-missing`/`gh-unauthenticated`/`no-remote`/`gh-error`) `pr_state=` `pr_draft=`; `--remote <name>` picks the remote.
@@ -26,9 +25,6 @@ It prints `key=value` lines, then `<name>:` blocks, then a trailing `notes:` blo
   per line, naming the fact it explains. Report it as given.
 - Exit 1: not a work tree, a failed git query, or an unresolvable `--base`/`--range`
   (`*_state=unresolvable`). Exit 2: bad usage. Never `mkdir` a substitute run directory.
-
-`user_dir_writable=no` → report it with the remedy from `notes:` and move on; never suggest allowlisting a
-path under `~/.claude`.
 
 ## Carry the path, not a variable
 

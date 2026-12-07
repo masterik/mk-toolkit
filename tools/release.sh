@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cut a release: bump every agent's plugin.json, commit `chore(release): X.Y.Z`, tag vX.Y.Z, push both.
-# The tag starts GoReleaser, which builds the cask and writes the GitHub Release notes.
+# The tag starts the release workflow, which writes the GitHub Release with generated notes.
 #
 #   tools/release.sh [auto|patch|minor|major|X.Y.Z]    (default: auto)
 #

@@ -94,7 +94,7 @@ teardown() { mkit_teardown_repo; }
 # --- .mkit is no special case ---------------------------------------------------------
 
 # `.mkit/` left the design (#50): an old one is untracked like any other directory, so
-# the user sees it (doctor names the remedy) rather than facts hiding it.
+# the user sees it rather than facts hiding it.
 @test "an old .mkit dir is reported like any other untracked path" {
 	mkdir -p .mkit/review-x
 	printf 'log\n' >.mkit/review-x/step.log
@@ -554,36 +554,3 @@ teardown() { mkit_teardown_repo; }
 	! grep -q 'pr view' "$GH_LOG"
 }
 
-# --- the user dir ----------------------------------------------------------------------
-
-@test "user_dir is MKIT_HOME, and probing it creates nothing" {
-	export MKIT_HOME="$REPO/.mkit-home/a/b"
-	run facts commit
-	[ "$status" -eq 0 ]
-	[ "$(field user_dir)" = "$MKIT_HOME" ]
-	[ "$(field user_dir_writable)" = yes ]
-	[ ! -e "$REPO/.mkit-home" ]
-}
-
-@test "an unwritable user dir is a named fact with a remedy that works" {
-	# The next test covers the unwritable path there (a dir under a file).
-	! command -v cygpath >/dev/null || skip 'Git Bash: chmod cannot make an NTFS directory unwritable'
-	mkdir -p "$MKIT_HOME"
-	chmod 500 "$MKIT_HOME"
-	run facts commit
-	chmod 700 "$MKIT_HOME"
-	[ "$status" -eq 0 ]
-	[ "$(field user_dir_writable)" = no ]
-	[[ "$output" == *"notes:"*"- user_dir_writable=no — run \`! mkdir -p $MKIT_HOME\`"*"permissions.additionalDirectories"* ]]
-	[[ "$output" != *".claude/mkit"* ]]
-	[ -z "$(ls -A "$MKIT_HOME")" ]
-}
-
-# The remedy is userdir.Remedy()'s sentence (a Go test compares them); a path a shell
-# would split is quoted the same way.
-@test "the user-dir remedy quotes a path the shell would split" {
-	export MKIT_HOME="$REPO/seed.txt/my state"
-	run facts commit
-	[ "$(field user_dir_writable)" = no ]
-	[[ "$output" == *"run \`! mkdir -p '$MKIT_HOME'\`"* ]]
-}
