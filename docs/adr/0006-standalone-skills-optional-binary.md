@@ -8,7 +8,8 @@
 **Amends** [ADR 0003](0003-two-distribution-channels.md): `plugin/` may now carry two scripts.
 **Withdraws** [ADR 0004](0004-worktree-helpers-in-the-binary.md) (proposed, never built).
 **Amends** [ADR 0005](0005-one-remote-per-repo.md): the `[remote] name` pin in `.mkit/config.toml` is
-gone (an optional `docs/agents/remote.md` takes its place); the resolution order without it stands.
+gone (an optional `docs/agents/remote.md` took its place, itself dropped by
+[ADR 0009](0009-drop-setup-and-repo-settings.md): now a remote named in the request → `origin` → lone remote → ask).
 
 ## Context
 
@@ -61,7 +62,7 @@ no `info/exclude` write. Per-run files live in a temp dir that `facts.sh --run` 
 - Lazy `docs/agents/{commit,review,merge,remote,gate,cleanup}.md`, listed under a `### mkit workflow`
   sub-block of `## Agent skills` in `AGENTS.md`, written by a prompt-driven `setup` skill.
 - The spec store reuses `docs/agents/issue-tracker.md`; mattpocock's own sections are left alone.
-- `.mkit/config.toml` pinning is gone. A committed `docs/agents/remote.md` is a repo setting like the
+- *(Superseded by ADR 0009: no `docs/agents/remote.md`; see the header.)* `.mkit/config.toml` pinning is gone. A committed `docs/agents/remote.md` is a repo setting like the
   others, read before `origin` → lone remote → ask; a missing file means "detect or ask". An answer
   given in a session is never persisted.
 - The remote choice is applied by the skill, which re-runs `facts.sh --remote <name>`.
