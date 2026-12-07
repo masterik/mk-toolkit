@@ -28,9 +28,9 @@ PowerShell (Windows): run it as `../_shared/references/powershell.md` says.
 Keep `run_dir=` as `<run-dir>` (no shell variable survives; re-running `--run` opens a second directory),
 `toplevel=` as `<toplevel>`, and `command -v git` as `<git>` for calls whose output you parse
 (`../_shared/references/git-safety.md`). It returns the branch, status, `commits:` and `base_stat` for
-`<base>..HEAD`, `codeowners=`, `pr=` and the remote. **Remote:** with `remote_choice=no` and no
-`docs/agents/remote.md`, use `remote=`; otherwise follow `../_shared/references/remote.md` (re-run without
-`--run`, with `--remote <name>` from that file, or from asking — only on `remote_choice=ask`).
+`<base>..HEAD`, `codeowners=`, `pr=` and the remote. **Remote:** with `remote_choice=no` and none named by
+the user, use `remote=`; otherwise follow `../_shared/references/remote.md` (re-run without `--run`, with
+`--remote <name>` as named, or from asking — only on `remote_choice=ask`).
 
 ### 1. Commit remaining work
 
@@ -95,13 +95,11 @@ Honest and brief. Never co-authorship lines or any mention of AI assistance.
 
 Never hardcode handles. In order:
 
-0. **`docs/agents/merge.md` names reviewers** → exactly those; skip `CODEOWNERS` (no cross-check). One that
-   names none, or none usable → say so in one line and go on.
+0. **Reviewers the user named** → exactly those; skip `CODEOWNERS` (no cross-check).
 1. `CODEOWNERS` (`codeowners=`): owners of the changed paths.
-2. Repo/team conventions in docs or from the user; a configured default
-   (`gh repo view <remote_repo>`, the repo argument only when `remote_repo=` is not `none`).
-3. Reviewers the user named.
-4. None determinable and the change needs review → ask (offer to skip for a draft).
+2. Repo/team conventions in docs; a configured default (`gh repo view <remote_repo>`, the repo argument
+   only when `remote_repo=` is not `none`).
+3. None determinable and the change needs review → ask (offer to skip for a draft).
 
 ### 7. Preview
 
@@ -110,9 +108,9 @@ Show and confirm (unless the user said "just create it"):
 ```
 Title:     <title>
 Base:      <base> ← <feature-branch>
-Remote:    <remote> (<from docs/agents/remote.md | origin | chosen by you | fallback>)  [several remotes only]
+Remote:    <remote> (<named by you | origin | chosen by you | fallback>)  [several remotes only]
 Draft:     <yes/no>
-Reviewers: <handles or "none"> (<from docs/agents/merge.md | from CODEOWNERS | repo default | named by you | asked>)
+Reviewers: <handles or "none"> (<named by you | from CODEOWNERS | repo default | asked>)
 
 <description>
 ```
@@ -160,9 +158,8 @@ Commits (<base>..HEAD):
 ...
 ```
 
-Never just "N commits pushed". End with what the user still has to do, or "nothing needed from you": a remote
-chosen but not recorded (a `docs/agents/remote.md` would settle it), CI running, a reviewer not determined, a
-gate skipped under the reuse rule, a `docs/agents/*.md` that did not say what it seemed to mean.
+Never just "N commits pushed". End with what the user still has to do, or "nothing needed from you": CI running,
+a reviewer not determined, a gate skipped under the reuse rule.
 
 Follow `../_shared/references/git-safety.md`: never push to the base, never force-push unasked, never skip
 hooks, never add AI attribution.

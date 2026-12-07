@@ -15,7 +15,7 @@ Repo gardening, outside the feature line: `finish` tears down the one branch it 
 - Deletes local branches and their worktrees. **Never touches the remote**: no `push --delete`, no PR
   changes, no force-push. `git fetch --prune` (inside `branch-status.sh`) only updates remote-tracking refs.
 - **Keeps exactly the `protected` rows** `branch-status.sh` reports — the default branch (always, whatever
-  the keep list says), a local `develop`/`development`/`dev` (or the one `docs/agents/cleanup.md` names), and
+  the keep list says), a local `develop`/`development`/`dev` (or the one the user names), and
   every kept name that exists locally. Never re-derive or second-guess that set.
 - Ends on a kept branch, pulled from the resolved remote.
 
@@ -30,14 +30,15 @@ bash ../_shared/scripts/branch-status.sh --default <default_branch> [--develop <
 ```
 PowerShell (Windows): run it as `../_shared/references/powershell.md` says.
 
-**Kept branches** (`../_shared/references/repo-settings.md`): if `docs/agents/cleanup.md` exists, each
-branch it keeps goes to the second call as one `--keep <name>` (names, not patterns; added to what is
-protected, never substituted), and a develop branch it names as `--develop <name>`. No file → no `--keep`.
+**Kept branches**: each branch the user asks to keep goes to the second call as one `--keep <name>` (names,
+not patterns; added to what is protected, never substituted), and a develop branch they name as
+`--develop <name>`. None named → no `--keep`.
 
 Either call fails → stop, show its stderr. `default_branch=unknown` → ask for it; pass `--default <name>`.
 
-**Remote**: `remote_choice=ask` → ask *before* the second call, re-run the first with `--remote <answer>`, and
-pass `--remote <answer>` to the second (`../_shared/references/remote.md`).
+**Remote** (`../_shared/references/remote.md`): a remote the user names → re-run the first call with
+`--remote <name>` and pass `--remote <name>` to the second. Else `remote_choice=ask` → ask *before* the second
+call, then the same with `--remote <answer>`.
 
 From `facts.sh`: `branch=`, `clean=`, `default_branch=`, `cleanup_path=` (this session's own worktree). From
 `branch-status.sh`: `protected=` (for reading; the per-row `class` is exact), `develop=`, `keep=`,

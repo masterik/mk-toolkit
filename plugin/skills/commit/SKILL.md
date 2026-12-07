@@ -29,14 +29,14 @@ Keep the `run_dir=` literal as `<run-dir>` (no shell variable survives to the ne
 opens a second directory), `toplevel=` as `<toplevel>`, and `command -v git` as `<git>` — the absolute git
 binary for every call whose output you parse or judge (`../_shared/references/git-safety.md`).
 
-Then this repo's commit rules (rules for reading a setting: `../_shared/references/repo-settings.md`):
+Then this repo's commit rules, discovered every run:
 
-- **`<toplevel>/docs/agents/commit.md` exists** → its scope list is the repo's: pick from it, or say why none
-  fits; never re-derive scopes from history. Its subject limit is the limit.
-- **No file** → discover scopes: a repo document naming them (`CONTRIBUTING.md`, `.commitlintrc`), else
-  the `type(scope):` parentheses in `"<git>" -C "<toplevel>" log --format=%s -200`, else the changed paths'
-  top-level directory. Discovered scopes are a starting set, not a rule. Subject ~72 chars — never derived
-  from history.
+- **Scopes** — a repo document naming them (`CONTRIBUTING.md`, `.commitlintrc*`, `commitlint.config.*`) is
+  the repo's list: pick from it, or say why none fits. Else the `type(scope):` parentheses in
+  `"<git>" -C "<toplevel>" log --format=%s -200`, else the changed paths' top-level directory — a starting
+  set, not a rule.
+- **Subject length** — the limit commitlint names (`header-max-length`), else ~72 chars; never derived from
+  history.
 
 1. **Inspect before staging** — step 0 returned it all.
    - Confirm `branch=` is the intended one (matters with `linked=yes`).
@@ -98,11 +98,10 @@ block when a split was forced (a file committed whole). Then one line on where t
 is anything to say:
 
 ```
-Scopes: cli, core (from docs/agents/commit.md) · subject max 72 (from docs/agents/commit.md)
+Scopes: cli, core (from CONTRIBUTING.md) · subject max 100 (from commitlint.config.js)
 Scopes: derived from the last 200 commits · subject max ~72 (default)
 ```
 
-A `commit.md` that did not say what it seemed to mean is reported here in one line.
 
 Follow `../_shared/references/git-safety.md`: no config edits, no skipped hooks, no force-push, no AI
 attribution; a failed hook → fix it and make a NEW commit.

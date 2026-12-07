@@ -14,7 +14,8 @@ error at a skill's first call, which may not name the tool (no `git` reads as "n
 
 **Upgrading from a release with the `mkit` binary (≤ 0.28)?** Nothing calls it any more:
 `brew uninstall mkit`, and remove `~/.mkit` if you like. Files older releases left in a repo (`.mkit/`,
-mkit's lines in `.git/info/exclude`) can be deleted; for `.mkit/config.toml`, run `/mkit:setup` first.
+mkit's lines in `.git/info/exclude`) can be deleted, `.mkit/config.toml` and `docs/agents/{commit,review,merge,remote,gate,cleanup}.md` too:
+no skill reads them ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 
 ## Required
 
@@ -41,19 +42,6 @@ gh extension install github/gh-stack
 **Extra reviewers.** `review` uses three sources: CodeRabbit (CLI or plugin), Codex (CLI or plugin)
 and Claude. Any of them can be missing. The skill redistributes the work, says so, and never reports
 a partial review as clean.
-
-## Optional: repo config
-
-Run `/mkit:setup` in any agent: it looks at the repo, proposes answers, and writes a short prose file
-in `docs/agents/` only for a choice that differs from the default — `commit.md` (scopes, subject
-length), `review.md` (default mode), `merge.md` (merge style, reviewers), `remote.md`, `gate.md`,
-`cleanup.md` (branches to keep) — plus a `### mkit workflow` block under `## Agent skills` in
-`CLAUDE.md`/`AGENTS.md`. Edit the files by hand any time. The spec store is mattpocock's
-`docs/agents/issue-tracker.md`. Nothing requires any of it
-([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 7).
-
-An old `.mkit/config.toml` (from `mkit init`) is read by no skill: `setup` converts it and says to
-remove it; you (or `commit`) run `git rm`.
 
 ## Fewer permission prompts
 

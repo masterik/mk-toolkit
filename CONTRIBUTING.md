@@ -47,7 +47,7 @@ These are the ones changes break most often. The full list is the
   in every skill that reads it, in one commit.
 - **Scripts report and run.** They never stage, merge, push, or edit your files.
 - **Nothing writes state into the work tree.** Skills keep per-run files in `$TMPDIR` (`facts.sh --run`);
-  `setup` writes only `docs/agents/*.md`; `shorten` edits only the file you name; `branch-status.sh`
+  `shorten` edits only the file you name; `branch-status.sh`
   runs `git fetch --prune`.
 - **Skills are composable.** Each runs alone, in any order, and never sends the user to another
   skill first ([workflow contract](plugin/skills/_shared/references/workflow-contract.md)).

@@ -19,7 +19,6 @@ Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk]
 | `pr` | Commit, push, open a GitHub PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete branches and worktrees that are provably merged; ask about the rest. |
-| `setup` | Optional, once per repo: record non-default settings as prose in `docs/agents/`; converts an old `.mkit/config.toml`. Run as `/mkit:setup`. |
 | `explain` | Re-explain the last answer or one session item in plain English (`simpler`, `eli5`, `deeper`). |
 | `recap` | Branch status in plain English: done, changed, left, and waiting on you. |
 | `shorten` | Rewrite text shorter (returns it) or a doc file (edits it in place); input always named. |
@@ -34,9 +33,9 @@ edit → /mkit:commit → /mkit:review → /mkit:pr   (or /mkit:finish to merge 
 ```
 
 Skills discover gate commands, commit scopes, reviewers and the push remote from the repo (git history,
-`CODEOWNERS`, task runners, manifests); merge style defaults to a merge commit. To change a default,
-`/mkit:setup` writes short prose files in `docs/agents/` (`commit.md`, `review.md`, `merge.md`, `remote.md`,
-`gate.md`, `cleanup.md`); write or edit them by hand just as well. Each is optional. Skills keep per-run files in a temp dir; only `setup` (into `docs/agents/`) and `shorten` (the file you name) write into your work tree.
+`CODEOWNERS`, task runners, manifests); merge style defaults to a merge commit. There are no config files: to change one, say so in the
+request ("squash it", "reviewers @a", "push to upstream"). Skills keep per-run files in a temp dir; only
+`shorten` (the file you name) writes into your work tree.
 
 ## Install
 

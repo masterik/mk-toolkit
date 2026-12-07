@@ -16,8 +16,8 @@ re-derive the answer: `facts.sh` resolves it (`--remote <name>` → `origin` →
 
 ## The rule
 
-0. **The repo names one.** `docs/agents/remote.md` exists and names a remote → re-run the skill's own
-   `facts.sh` call with `--remote <name>` before anything uses the remote; say where the name came from.
+0. **The user names one** in the request → re-run the skill's own `facts.sh` call with `--remote <name>`
+   before anything uses the remote.
 1. **`remote_choice=no`** — use `remote=`. Do not ask.
 2. **`remote_choice=ask`** — ask once, before the first push or remote call, listing `remotes=` with their
    URLs (`git remote -v`), `remote=` first as the default. **Then re-run the facts for the answer**, even

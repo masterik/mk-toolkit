@@ -134,7 +134,7 @@ Documented, not fixed (#56). Per host, on top of the table above:
 - **All other hosts:** `model:` is ignored, so `commit`/`pr`/`finish` run on the session's
   model. Skill arguments (`review quick`, `explain eli5`) are read from the request text.
 - **Codex and Copilot CLI:** `disable-model-invocation:` and `argument-hint:` are ignored too, so
-  `setup` and `cleanup` may trigger on a plain request instead of only by name. Copilot VS Code
+  `cleanup` may trigger on a plain request instead of only by name. Copilot VS Code
   honours both.
 - **Codex:** default `workspace-write` sandbox — every `git commit`, `git push`, `git fetch` and `gh`
   call asks for approval (`.git` read-only, network off). Structured questions only in Plan mode,

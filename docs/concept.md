@@ -39,10 +39,9 @@ many tool calls into two small, tested scripts.
 - **Sandbox-aware.** Per-run files live in `$TMPDIR`, where the OS sandbox, the permission
   classifier and the worktree guard already allow writes; nothing goes in the work tree, and no grant is needed.
   A run dir that cannot be created stops the step and names the cause.
-- **Discover first, configure optionally.** Gate commands, scopes and reviewers are read from the repo;
-  the rest has a default. A repo changes one with a short prose file in `docs/agents/` (written by the
-  `setup` skill or by hand); nothing requires it
-  ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 7).
+- **Discover, never configure.** Gate commands, scopes and reviewers are read from the repo; the rest
+  has a default, or the user names it in the request. No config files
+  ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 - **Plugin first, portable next.** The skills install in Claude Code, Codex and Copilot; Windows
   (Git Bash) is next ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 9).
 
@@ -55,7 +54,6 @@ many tool calls into two small, tested scripts.
 | `pr` | Commit, push, open a PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete provably merged branches and worktrees; ask about the rest. |
-| `setup` | Optional, once per repo: record non-default settings as prose in `docs/agents/`. |
 | `explain` | Re-explain the last answer or one session item in plain English. |
 | `recap` | Branch status in plain English: done, changed, left, waiting on you. |
 | `shorten` | Rewrite text shorter (returns it) or a doc file (edits it in place); input always named. |
@@ -86,7 +84,6 @@ delegation, output discipline and plain-English writing.
 Each repo-scoped skill starts with the bundled `facts.sh <skill>`. The exceptions:
 
 - `explain` and `shorten` run no commands (`shorten` may edit the one file named).
-- `setup` explores with plain `git` calls and the repo's files.
 
 ## State
 
@@ -100,7 +97,7 @@ One write location, `$TMPDIR`:
 Nothing goes in the work tree, so there is no ignore rule to write and nothing to prune
 ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 5). mkit never stores state in
 your files, the home directory or `~/.claude` (sandbox-protected, so no allowlist entry can open it).
-The exceptions are user-confirmed: `setup` writes `docs/agents/*.md`, `shorten` edits the file you name.
+The one exception is user-named: `shorten` edits the file you name.
 
 ## Workflow
 
@@ -108,7 +105,7 @@ The exceptions are user-confirmed: `setup` writes `docs/agents/*.md`, `shorten` 
 commit → review → pr ──┐
                         ├─→ merged
                finish ──┘
-setup · cleanup · explain · recap · shorten   (outside the line)
+cleanup · explain · recap · shorten   (outside the line)
 ```
 
 This is the common path, not a required one. Someone else's branch starts at `review`, and most changes are just `commit`. A step learns what came before from the branch's
@@ -129,8 +126,9 @@ the GitHub Release is the changelog. Setup: [prerequisites](prerequisites.md).
   that ran on it. Toolchain, GoReleaser and a Homebrew tap for tools no workflow skill used
   ([ADR 0008](adr/0008-drop-the-binary.md)).
 - **`mkit init` and TOML pinning** (`.mkit/config.toml`). Replaced by prose files in `docs/agents/`
-  that the `setup` skill writes on any agent; the binary could only ever run on macOS
-  ([ADR 0006](adr/0006-standalone-skills-optional-binary.md)).
+  that a `setup` skill wrote ([ADR 0006](adr/0006-standalone-skills-optional-binary.md)); those went too:
+  every skill already discovered or defaulted without them
+  ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 - **`Stop` hook** prompting the agent to record its intent. Its output shows in the transcript every
   turn and can't be suppressed. `commit` derives intent from the diff instead. A transcript-mining
   alternative is parked in [`ideas/`](ideas/README.md).

@@ -29,7 +29,7 @@ Keep `run_dir=` as `<run-dir>` (no shell variable survives; re-running `--run` o
 
 1. **Branch** — `branch=` is a feature branch, not `default_branch=`; on the base, stop: nothing to finish.
 2. **Base** — the branch this one was cut from, usually `default_branch=`; ask if ambiguous.
-3. **Remote** — with `remote_choice=no` and no `docs/agents/remote.md`, use `remote=`; otherwise follow
+3. **Remote** — with `remote_choice=no` and none named by the user, use `remote=`; otherwise follow
    `../_shared/references/remote.md` **before routing** (`pr=` was computed for the fallback remote).
 4. **Route** — `pr=<url>` with `pr_state=OPEN` and `pr_draft=false` → the **PR path**. `gh-error` → stop,
    relay its `notes:` entry: an open PR may be hidden. Anything else → the **local path**:
@@ -55,14 +55,12 @@ and say so — never `gate=ok` for a gate that did not run.
 
 ### 3. How this repo merges
 
-Read `docs/agents/merge.md` if it exists (`../_shared/references/repo-settings.md`):
-
-- **Names a style** (`merge`, `squash`, `rebase`) → the **repo's style**, used without asking; name where it
-  came from.
-- **No file, or silent on style** → the **default style**, `merge`. It is not a repo statement: it gives way
-  without comment where the remote refuses it and never overrides the user's worktrunk config. Never mention
-  the missing file.
-- **A style `finish` doesn't know** (`squish`) → say so in one line, then behave as with no file.
+- **The user names a style** (`merge`, `squash`, `rebase`) → that style, used without asking.
+- **None named, a repo doc states one** (`CONTRIBUTING.md`, `AGENTS.md`/`CLAUDE.md` saying PRs are squashed
+  or rebased) → that style; name the doc.
+- **Neither** → the **default style**, `merge`. It is not a repo statement: it gives way without comment
+  where the remote refuses it and never overrides the user's worktrunk config.
+- **A style `finish` doesn't know** (`squish`) → say so in one line, then use the default.
 
 ### 4. Plan and go-ahead
 
@@ -74,7 +72,7 @@ fallback per `../_shared/references/summary-format.md`. If step 1 committed, re-
 
 ```
 Finish feature:   <feature-branch>
-Merge:            into <base> locally | via GitHub PR <url> (<method>, <from docs/agents/merge.md|default|asked>)
+Merge:            into <base> locally | via GitHub PR <url> (<method>, <named by you|default|asked>)
 Worktree:         <cleanup_path> @ <toplevel>
 Commits to merge: <the commits: block>
 After merge:      delete branch <feature-branch> [local + remote] + remove worktree (if any)[; switch to <base> and pull]
@@ -106,9 +104,9 @@ When step 5 removed a worktree, `<toplevel>` — and possibly the shell's cwd �
 Bold verdict (`**Verdict:** merged into main, branch and worktree removed.` — or where and why it stopped);
 form per `../_shared/references/summary-format.md`.
 
-- The path that ran — local, or the PR (URL, method) — and **where the method came from**: `merge.md`, the
-  default, or asked. Only when there is something to say: a file style the remote refused, a style `finish`
-  doesn't know, a `wt merge` whose output shows the user's config overrode the file.
+- The path that ran — local, or the PR (URL, method) — and **where the method came from**: named by you,
+  the default, or asked. Only when there is something to say: a named style the remote refused, a style
+  `finish` doesn't know, a `wt merge` whose output shows the user's config overrode the named style.
 - Stacked: every PR merged together, the `gh stack merge` outcome, the PRs still open above.
 - The gate verdict, or that it was skipped under the reuse rule and at which commit it passed.
 - What merged into what, the resulting base HEAD, branch and worktree removed.

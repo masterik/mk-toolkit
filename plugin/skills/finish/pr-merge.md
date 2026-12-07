@@ -14,8 +14,8 @@ below this one merges with it.
    (repo argument only when `remote_repo=` is not `none`) says what the remote accepts; `merge` →
    `--merge`, `squash` → `--squash`, `rebase` → `--rebase`. In order:
    - **The style is allowed** → use it, **do not ask**, and name where it came from.
-   - **The repo's style (from `merge.md`) is not allowed** → **report it, never substitute**, even when only
-     one method is allowed: what `merge.md` says, what the remote allows; the user picks.
+   - **The style the user or a repo doc named is not allowed** → **report it, never substitute**, even when
+     only one method is allowed: what was named, what the remote allows; the user picks.
    - **The default style is not allowed** → exactly one other allowed: use it; several: ask which. Either
      way without reporting a mismatch.
 

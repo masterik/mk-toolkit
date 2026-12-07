@@ -28,15 +28,14 @@ Breaking one is a design error, not a trade-off.
 4. **Every workflow step is entry-capable.** A step runs alone, in any order, derives what's missing,
    names its assumptions, and never sends the user to another step
    ([workflow contract](../plugin/skills/_shared/references/workflow-contract.md)).
-5. **Write locations, chosen by lifetime:** `$TMPDIR` (per-run files) only, plus `setup`'s
-   user-confirmed `docs/agents/*.md` and the one file `shorten` is given. Nothing else in the work tree,
+5. **Write locations, chosen by lifetime:** `$TMPDIR` (per-run files) only, plus the one file `shorten`
+   is given. Nothing else in the work tree,
    no `info/exclude` write, no state in `~/.claude`, the home dir or your files
    ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 5).
 6. **Degradation is named, never hit.** A path the sandbox would deny is reported with a working
    remedy, or the step says it is human-run. Each such sentence has one producer.
-7. **Config is an input, never a permission.** Everything runs without `docs/agents/*.md`; a missing
-   file means discover, default or ask
-   ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 7).
+7. **No config files.** Every setting is named in the request, discovered, defaulted or asked; nothing
+   is persisted ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 
 ## Next
 

@@ -15,11 +15,10 @@ are `tests/*.bats` at the repo root.
 | `workflow-contract.md` | how the steps compose; the five rules; what each step owes | `review` |
 | `git-safety.md` | the never-list, pinned `<git>`, inline shell shape, branches | every repo-scoped skill |
 | `output-discipline.md` | `facts.sh` contract, run dir, where a write lands, bounded output | every repo-scoped skill, for the `facts.sh` call |
-| `repo-settings.md` | reading a `docs/agents/<area>.md` setting; the areas and defaults | any skill reading a setting; `setup` |
 | `summary-format.md` | the closing message's form and how a decision is asked | every skill with a report |
-| `quality-gate.md` | find the gate, run it, the one reuse rule, a delegated diagnosis | `pr`, `finish`, `setup` |
+| `quality-gate.md` | find the gate, run it, the one reuse rule, a delegated diagnosis | `pr`, `finish` |
 | `worktree.md` | local merge and teardown per `cleanup_path`; `wt merge` style flags | `finish` (local path), `cleanup` |
-| `remote.md` | which remote: `facts.sh` keys, when to ask, `gh --repo` | `pr`, `finish`, `cleanup` (several remotes, or `docs/agents/remote.md`) |
+| `remote.md` | which remote: `facts.sh` keys, when to ask, `gh --repo` | `pr`, `finish`, `cleanup` (several remotes, or one the user names) |
 | `stacked-prs.md` | detecting a GitHub stack and the calls that change on one | `pr`, `finish` (stacked only) |
 | `agent-delegation.md` | briefs, return budgets, one writer per file, model per stage | `commit` (large tree), `review` |
 | `review-severity.md`, `lenses-correctness.md`, `lenses-craft.md` | the severity bar and the eight lenses | `review`'s reviewers |
@@ -27,7 +26,7 @@ are `tests/*.bats` at the repo root.
 | `plain-english.md` | register, levels, visuals | `explain`, `recap` |
 
 Skill-local files beside a `SKILL.md` hold a branch only that skill takes: `commit/patch-staging.md`,
-`finish/pr-merge.md`, `review/reviewers.md`, `review/closing.md`, `setup/migration.md` and `setup`'s templates.
+`finish/pr-merge.md`, `review/reviewers.md`, `review/closing.md`.
 
 Why the rules say what they say, and where each is enforced: `docs/skill-invariants.md` in the repo (not
 shipped).
