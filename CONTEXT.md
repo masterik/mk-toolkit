@@ -3,7 +3,7 @@
 ## Language
 
 **Plugin**:
-The product: the skills, their shared references and the two bundled scripts (`facts.sh`, `branch-status.sh`). Nothing else ships; the old `mkit` binary is gone (ADR 0008).
+The product: the skills, their shared references and the two bundled scripts (`facts.sh`, `branch-status.sh`). Nothing else ships in the plugin; mods ship separately (see **Mod**), and the old `mkit` binary is gone (ADR 0008).
 
 **Mod**:
 A theme or UI plugin for the Claude apps, listed in this marketplace but living in `masterik/mk-mods` (ADR 0007).

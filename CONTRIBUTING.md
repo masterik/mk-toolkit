@@ -10,7 +10,7 @@ This page is for changing the repo. For using mkit, see the [README](README.md) 
 
 ```bash
 brew install just bats-core
-just ci          # bats tests/: what CI runs (Linux, macOS, Windows)
+just ci          # bats tests/: CI's bats job (Linux, macOS, Windows Git Bash); the PowerShell smoke runs in CI only
 ```
 
 Run `just --list` to list every recipe. Bare `just` runs `ci`.

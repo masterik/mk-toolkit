@@ -9,8 +9,8 @@ This page covers what the skills need, and how to set them up under Claude Code'
 /plugin install mkit@masterik
 ```
 
-The plugin is all the skills need. Nothing checks prerequisites up front: a skill finds a missing tool
-at its first call and names the remedy.
+The plugin is all the skills need. Nothing checks prerequisites up front: a missing tool surfaces as an
+error at a skill's first call, which may not name the tool (no `git` reads as "not inside a git work tree").
 
 **Upgrading from a release with the `mkit` binary (≤ 0.28)?** Nothing calls it any more:
 `brew uninstall mkit`, and remove `~/.mkit` if you like. Files older releases left in a repo (`.mkit/`,

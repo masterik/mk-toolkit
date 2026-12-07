@@ -15,7 +15,8 @@ lockstep releases and most of `AGENTS.md`, for tools no workflow skill used.
 1. **The repo is a plugin marketplace:** the `mkit` plugin (skills + `_shared/` references + the two
    bash scripts), and mod entries pointing at `masterik/mk-mods` (ADR 0007). No compiled code.
 2. **The binary is removed:** `cmd/`, `internal/`, `go.mod`, `.goreleaser.yaml`, the vendored Go agent
-   skills. Its verbs have no replacement; `doctor`'s checks live on as prose in `prerequisites.md`.
+   skills. Its verbs have no replacement. Of `doctor`'s checks, only the git/bash version floors and the
+   sandbox notes survive, as prose in `prerequisites.md`; the plugin-payload and writability checks are dropped.
 3. **`sandbox-audit` is removed** with it (it was a front-end for `mkit audit sandbox`). So is the
    `~/.mkit` user dir and `facts.sh`'s `user_dir`/`user_dir_writable` probe, which existed for its ledger.
 4. **Release stays a tag:** `tools/release.sh` bumps every `plugin.json`, tags and pushes; the release
@@ -25,7 +26,8 @@ lockstep releases and most of `AGENTS.md`, for tools no workflow skill used.
 
 ## Consequences
 
-- CI is the bats suite only (Linux, macOS `/bin/bash` 3.2, Windows Git Bash).
+- CI is the bats suite (Linux, macOS `/bin/bash` 3.2, Windows Git Bash) plus a PowerShell smoke call of both
+  scripts on Windows.
 - The `masterik/homebrew-tap` `mkit` cask is no longer updated; delete it or leave it at 0.28.0.
 - Existing installs of the binary keep working until removed (`brew uninstall mkit`); nothing calls it.
 - Old ADRs keep their binary text as history; this one decides.

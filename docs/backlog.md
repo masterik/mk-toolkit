@@ -63,12 +63,12 @@ linked issues, the [Releases](https://github.com/masterik/mk-toolkit/releases) a
 | — | `audit sandbox` + `sandbox-audit` ([#36](https://github.com/masterik/mk-toolkit/issues/36)) | |
 | — | `explain` + `recap` ([#43](https://github.com/masterik/mk-toolkit/issues/43)) | |
 | — | Standalone skills, optional binary (epic [#59](https://github.com/masterik/mk-toolkit/issues/59): #48–#53, #60, #61, #47) | [ADR 0006](adr/0006-standalone-skills-optional-binary.md). Gate, worklog, findings, `.mkit/`, `facts`/`branch status`, `init`/`repo profile` left the binary; `setup` skill and two bundled scripts in; skill prose cut to ≤ ~8 KB per `SKILL.md` ([checklist](skill-invariants.md)). |
-
 | — | Binary removed: skills, plugins and mods only | [ADR 0008](adr/0008-drop-the-binary.md). `cmd/`, `internal/`, GoReleaser, the Homebrew cask, `sandbox-audit` and the `~/.mkit` probe gone. |
 
 ## Accepted gaps
 
 - **Nothing reports a missing tool unprompted.** The `SessionStart` hook that did this was removed in
-  0.15.0, and `mkit doctor` with the binary (ADR 0008); a skill finds a missing tool at its first call.
+  0.15.0, and `mkit doctor` with the binary (ADR 0008); a missing tool surfaces as an error at a skill's
+  first call, which may not name the tool.
   `prerequisites.md` lists what to install. Re-adding a hook is fine if this gap proves costly, but do
   it deliberately.
