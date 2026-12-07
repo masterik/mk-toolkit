@@ -6,52 +6,37 @@ This file holds the ordered work list and the rules every change must keep. Rati
 
 ## Decisions
 
-- **The plugin is the product; the binary is optional.** Every skill but `sandbox-audit` runs on the plugin
-  alone (its Markdown plus two bash 3.2 scripts). The binary is macOS + Claude Code power tools: `doctor`,
-  `audit sandbox`, `cache prune` ([ADR 0006](adr/0006-standalone-skills-optional-binary.md)).
-- **Go, one binary, subcommand tree.** It ships as a single static binary. The stdlib covers the
-  workload, and Go has the Charm TUI stack and GoReleaser's Homebrew support.
-- **The binary is macOS only.** Builds are darwin amd64 and arm64, and a cask can't install on Linux
-  anyway. The plugin's portability (Codex, Copilot, Windows via Git Bash) is the scripts' and the
-  prose's job, never the binary's.
-- **Two channels, one tag.** Homebrew ships the binary and the marketplace ships the plugin
-  ([ADR 0003](adr/0003-two-distribution-channels.md)); each release bumps every agent manifest and
-  builds the binary from the same tag. There is no installer: each channel is a one-time human step.
-- **Presence, not versions.** Only `sandbox-audit` calls the binary; `unknown command` is its too-old
-  signal, and the remedy is `brew upgrade mkit`.
+- **Skills, plugins and mods only** ([ADR 0008](adr/0008-drop-the-binary.md)). The repo is a plugin
+  marketplace: the `mkit` plugin (Markdown plus two bash 3.2 scripts) and mod entries pointing at
+  `masterik/mk-mods` ([ADR 0007](adr/0007-themes-in-their-own-repo.md)). No binary, no compiled code.
+- **One channel, one tag.** The marketplace ships the plugin; each release bumps every agent manifest
+  and tags; the GitHub Release (generated notes) is the changelog.
+- **Portability is the scripts' and the prose's job** (Codex, Copilot, Windows via Git Bash).
 
 ## Invariants
 
 Breaking one is a design error, not a trade-off.
 
-1. **Layering.** `core` returns data and never prints or assumes a terminal. `cli` formats; `tui`
-   renders. There is no logic in a Bubble Tea `Update`.
-2. **No TUI off a TTY.** If stdout is not a terminal, emit no ANSI and no alt-screen.
-3. **Every command is non-interactive-capable and takes `--json`.** Only `sandbox-audit` parses the
-   binary's output (`audit sandbox`). The skills' facts and branch classifier are the plugin's bundled
-   scripts (#52), whose `key=value` text changes in lockstep with the skills that read it.
-4. **Commands and scripts report and run; they never integrate.** No staging, merging, pushing, or
-   editing your files. Writes are bounded: `cache prune --apply` deletes stale Claude Code / Codex
-   storage, and only with `--apply`; `branch-status.sh` runs `git fetch --prune`.
-
-5. **Judgement stays in Markdown.** The binary owns mechanical invariants only. When the split is
-   unclear, the binary reports candidates and the skill chooses.
-6. **Skills stay as files.** They are Markdown in this repo, served from the marketplace, and never
-   embedded in the binary.
-7. **Every workflow step is entry-capable.** A step runs alone, in any order, derives what's missing,
+1. **Scripts report and run; they never integrate.** No staging, merging, pushing, or editing your
+   files. The one bounded write: `branch-status.sh` runs `git fetch --prune`. The skills' facts and
+   branch classifier are the bundled scripts (#52), whose `key=value` text changes in lockstep with the
+   skills that read it.
+2. **Judgement stays in Markdown.** Scripts own mechanical facts only. When the split is unclear, the
+   script reports candidates and the skill chooses.
+3. **Supporting code stays minimal and beside what it serves:** exactly two plugin scripts (a third
+   needs an ADR) and maintainer-only `tools/release.sh`.
+4. **Every workflow step is entry-capable.** A step runs alone, in any order, derives what's missing,
    names its assumptions, and never sends the user to another step
    ([workflow contract](../plugin/skills/_shared/references/workflow-contract.md)).
-8. **Write locations, chosen by lifetime:** `$TMPDIR` (per-run files) and `~/.mkit/`. Nothing in the
-   work tree, no `info/exclude` write. No state is kept in `~/.claude` or your files
-   (`cache prune --apply` only deletes there)
+5. **Write locations, chosen by lifetime:** `$TMPDIR` (per-run files) only, plus `setup`'s
+   user-confirmed `docs/agents/*.md` and the one file `shorten` is given. Nothing else in the work tree,
+   no `info/exclude` write, no state in `~/.claude`, the home dir or your files
    ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 5).
-9. **Degradation is named, never hit.** A path the sandbox would deny is reported with a working
-   remedy, or the command says it is human-run. Each such sentence has one producer.
-10. **Config is an input, never a permission.** Everything runs without `docs/agents/*.md`; a missing
-    file means discover, default or ask
-    ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 7).
-11. **No skill needs the binary but `sandbox-audit`.** A skill that stops because `mkit` is missing or
-    too old is a bug ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 1).
+6. **Degradation is named, never hit.** A path the sandbox would deny is reported with a working
+   remedy, or the step says it is human-run. Each such sentence has one producer.
+7. **Config is an input, never a permission.** Everything runs without `docs/agents/*.md`; a missing
+   file means discover, default or ask
+   ([ADR 0006](adr/0006-standalone-skills-optional-binary.md) decision 7).
 
 ## Next
 
@@ -59,18 +44,10 @@ Breaking one is a design error, not a trade-off.
   Windows: PowerShell hosts, scripts via Git Bash, and without it (#58).
 - **`review` inline mode** ([#57](https://github.com/masterik/mk-toolkit/issues/57)): standalone,
   moved out of #59 (2026-11-25).
-- **Signing and notarization**: [#28](https://github.com/masterik/mk-toolkit/issues/28). Until then,
-  the cask strips the quarantine flag on install
-  ([fallback](prerequisites.md#gatekeeper-blocks-the-binary)).
-
-## Later
-
-- **`mkit session show`**: reads earlier Claude Code transcript turns back, so `explain` can cover
-  compacted context when the binary is present, never requiring it.
 
 ## Done
 
-Milestone numbers are stable IDs, referenced from code comments and `AGENTS.md`. Details are in the
+Milestone numbers are stable IDs. M1–M7 built the Go binary, removed by ADR 0008. Details are in the
 linked issues, the [Releases](https://github.com/masterik/mk-toolkit/releases) and
 [`CHANGELOG.md`](../CHANGELOG.md) (frozen at 0.19.0).
 
@@ -87,8 +64,11 @@ linked issues, the [Releases](https://github.com/masterik/mk-toolkit/releases) a
 | — | `explain` + `recap` ([#43](https://github.com/masterik/mk-toolkit/issues/43)) | |
 | — | Standalone skills, optional binary (epic [#59](https://github.com/masterik/mk-toolkit/issues/59): #48–#53, #60, #61, #47) | [ADR 0006](adr/0006-standalone-skills-optional-binary.md). Gate, worklog, findings, `.mkit/`, `facts`/`branch status`, `init`/`repo profile` left the binary; `setup` skill and two bundled scripts in; skill prose cut to ≤ ~8 KB per `SKILL.md` ([checklist](skill-invariants.md)). |
 
+| — | Binary removed: skills, plugins and mods only | [ADR 0008](adr/0008-drop-the-binary.md). `cmd/`, `internal/`, GoReleaser, the Homebrew cask, `sandbox-audit` and the `~/.mkit` probe gone. |
+
 ## Accepted gaps
 
 - **Nothing reports a missing tool unprompted.** The `SessionStart` hook that did this was removed in
-  0.15.0. `mkit doctor` is human-run and optional. Re-adding a hook is fine if this gap proves costly,
-  but do it deliberately.
+  0.15.0, and `mkit doctor` with the binary (ADR 0008); a skill finds a missing tool at its first call.
+  `prerequisites.md` lists what to install. Re-adding a hook is fine if this gap proves costly, but do
+  it deliberately.

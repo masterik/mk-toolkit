@@ -22,8 +22,6 @@ reference lists.
 | A7 | A settings file that does not say → fall back and say so | `_shared/references/repo-settings.md` · "fall back to rule 2 for that setting and **say so in one line**" |
 | A8 | Spec store is `issue-tracker.md`, read never written | `_shared/references/repo-settings.md` · "mkit reads it, never writes it" |
 | A9 | `setup` never edits mattpocock's files | `setup/SKILL.md` · "**Never edits mattpocock's files**" |
-| A10 | No skill needs the binary but `sandbox-audit` | `_shared/references/workflow-contract.md` · "No skill needs the `mkit` binary but `sandbox-audit`." |
-| A11 | `sandbox-audit`: absent ≡ too old → stop with a `brew` remedy | `sandbox-audit/SKILL.md` · "absent and too old are the same answer" |
 | A12 | Scripts run as `bash <path>`, resolved against the SKILL.md directory | `_shared/references/output-discipline.md` · "against the directory of the `SKILL.md` you" |
 | A13 | Shared links stay relative | `_shared/README.md` · "Keep the relative links intact" |
 | A14 | Both diff stats are read | `commit/SKILL.md` · "Read **both** `unstaged_stat` and `staged_stat`" |
@@ -37,7 +35,6 @@ reference lists.
 | A22 | No `$RUN_DIR`; carry the literal; never re-run `--run` | `_shared/references/output-discipline.md` · "**There is no `$RUN_DIR`.**" |
 | A23 | `mktemp` always gets a template | `_shared/references/output-discipline.md` · "always gets a template" |
 | A24 | Never `/tmp`, never `~/.claude` | `_shared/references/output-discipline.md` · "never the literal `/tmp`, never `~/.claude/…`" |
-| A25 | `user_dir_writable=no` → remedy from `notes:`, never allowlist `~/.claude` | `_shared/references/output-discipline.md` · "`user_dir_writable=no` → report it" |
 | A26 | Gate commands discovered, never hardcoded | `_shared/references/quality-gate.md` · "**Nothing is hardcoded**" |
 | A27 | Scopes discovered; a file's list is never re-derived | `commit/SKILL.md` · "never re-derive scopes from" |
 | A28 | Reviewers discovered, never hardcoded | `pr/SKILL.md` · "Never hardcode handles" |
@@ -48,11 +45,9 @@ reference lists.
 | A33 | Parsed git output uses the absolute `<git>` | `_shared/references/git-safety.md` · "**absolute path of the real git binary**" |
 | A34 | Inline shell: plain calls, no `$(…)`/pipes/heredocs/`&&` | `_shared/references/git-safety.md` · "no `$(…)`, no pipes, no heredocs, no `&&` chains" |
 | A35 | Never assemble a program at runtime | `_shared/references/git-safety.md` · "Never assemble a program at runtime" |
-| A36 | `sandbox-audit` never writes a settings file | `sandbox-audit/SKILL.md` · "**Never writes a settings file**" |
-| A37 | `sandbox-audit`'s query file keeps its name (not re-counted) | `sandbox-audit/SKILL.md` · "Keep the `sandbox-audit.` name" |
 | A38 | `explain` runs nothing, `shorten` runs no commands (edits only the file named); `recap` writes nothing | `recap/SKILL.md` · "No `--run`: recap writes nothing."; `shorten/SKILL.md` · "Runs no commands, opens no run directory, works outside a repository"; "Touch only" |
 | A39 | No AI attribution anywhere | `_shared/references/git-safety.md` · "add AI/Claude co-authorship" |
-| A40 | A host-only tool or model is a tip with a fallback, never a requirement (outside `sandbox-audit`) | `_shared/references/summary-format.md` · "**No such tool** (Codex outside Plan mode"; `_shared/references/worktree.md` · "no such tool (another host) → `git-worktree`"; `_shared/references/agent-delegation.md` · "| the strongest available |" |
+| A40 | A host-only tool or model is a tip with a fallback, never a requirement | `_shared/references/summary-format.md` · "**No such tool** (Codex outside Plan mode"; `_shared/references/worktree.md` · "no such tool (another host) → `git-worktree`"; `_shared/references/agent-delegation.md` · "| the strongest available |" |
 | A41 | From PowerShell, scripts run under Git's own `bash.exe` by path, never a bare or WSL `bash`; no Git Bash → stop with the install remedy | `_shared/references/powershell.md` · "never a bare `bash`" |
 | A42 | PowerShell: `&` before a quoted command path, every data argument single-quoted, no `>` into a file a tool reads | `_shared/references/powershell.md` · "A quoted path that starts a command needs `&`"; "Single-quote every data argument"; "Never redirect a command's output into a file the next command reads" |
 
@@ -107,9 +102,6 @@ reference lists.
 | C45 | Cleanup: every `-D` states its proof | `cleanup/SKILL.md` · "stating the proof as you run it" |
 | C46 | Cleanup: `origin=claude-code` worktree → ask | `cleanup/SKILL.md` · "a worktree with `origin=claude-code`" |
 | C47 | Cleanup: a missing remote ref is not divergence | `cleanup/SKILL.md` · "never report \"couldn't find remote ref\" as divergence" |
-| C48 | Audit: unreadable transcripts → counts are a lower bound | `sandbox-audit/SKILL.md` · "**lower bound**" |
-| C49 | Audit: exclude is proposed, never recommended | `sandbox-audit/SKILL.md` · "**proposed, never recommended**" |
-| C50 | Audit: never `allowWrite` on credentials, rc files, `~/.claude` | `sandbox-audit/SKILL.md` · "Never propose `allowWrite` on a credentials directory" |
 | C51 | Recap: `pushed=` only says an upstream is set | `recap/SKILL.md` · "**`pushed=` only says whether an upstream is set.**" |
 | C52 | Recap: a review covers only the commits it saw | `recap/SKILL.md` · "**A PR review is current only for the commits it saw.**" |
 | C53 | No answer to a question = do nothing | `_shared/references/summary-format.md` · "**No answer, or an unclear one, is \"do nothing\"**" |
@@ -160,7 +152,7 @@ reference lists.
   round's sentences forever.
 - **Cleanup `-D` (C45).** `-d` checks against whatever is checked out — a `merged` branch may be an
   ancestor of `develop` while you stand on `main`; a `merged-pr` branch is by definition not a local ancestor.
-- **Protected paths (A24, C50).** `~/.claude` is a protected region: an allowlist entry there looked right and
+- **Protected paths (A24).** `~/.claude` is a protected region: an allowlist entry there looked right and
   did nothing.
 - **Host-neutral wording (A40, #55).** Codex and Copilot read SKILL.md but have no `AskUserQuestion` (Codex:
   Plan mode only), no `ExitWorktree`, no `$ARGUMENTS`, no skill-root env var, and other model names

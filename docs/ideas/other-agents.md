@@ -131,8 +131,7 @@ Follows from the table, for whoever ports a skill:
 
 Documented, not fixed (#56). Per host, on top of the table above:
 
-- **All other hosts:** `sandbox-audit` is Claude Code only (it reads Claude Code transcripts and
-  needs the macOS binary). `model:` is ignored, so `commit`/`pr`/`finish` run on the session's
+- **All other hosts:** `model:` is ignored, so `commit`/`pr`/`finish` run on the session's
   model. Skill arguments (`review quick`, `explain eli5`) are read from the request text.
 - **Codex and Copilot CLI:** `disable-model-invocation:` and `argument-hint:` are ignored too, so
   `setup` and `cleanup` may trigger on a plain request instead of only by name. Copilot VS Code

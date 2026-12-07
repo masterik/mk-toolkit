@@ -11,6 +11,8 @@ description: >
 
 # AI-native SDLC — how mkit could cover the whole loop
 
+> Written before [ADR 0008](../adr/0008-drop-the-binary.md) removed the binary and `sandbox-audit`: the "mkit today" inventory and every binary-command proposal are historical.
+
 **Status:** brainstorm, 2026-10-12. Not scheduled, not on [`backlog.md`](../backlog.md). Nothing built.
 M8 (`brainstorm`/`spec`/`implement`, `mkit plan`), which much of this note builds on, was dropped
 2026-11-14 ([#9](https://github.com/masterik/mk-toolkit/issues/9)): read its M8 proposals as void.
