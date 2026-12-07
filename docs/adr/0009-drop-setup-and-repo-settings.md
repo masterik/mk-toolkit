@@ -14,10 +14,11 @@ seventh skill with six templates and a migration, and a "what if the file does n
 ## Decision
 
 1. **`setup` is removed**, with its templates and the `.mkit/config.toml` migration.
-2. **No skill reads `docs/agents/<area>.md`.** A setting is discovered from the repo (history, commitlint,
-   `CONTRIBUTING.md`, `CODEOWNERS`, task runners, manifests, remotes), else the default, else asked — or
-   named by the user in the request (a merge style, reviewers, a remote, branches to keep, gate commands).
-   An answer is never persisted.
+2. **No skill reads `docs/agents/<area>.md`.** A setting resolves, first match wins: named by the user in
+   the request (a merge style, reviewers, a remote, branches to keep, gate commands) → discovered from the
+   repo's own files (history, commitlint, `CONTRIBUTING.md`, `CODEOWNERS`, task runners, manifests,
+   remotes) → the default → asked. Discovery may read the repo's tool config (commitlint, task runners);
+   what is gone is mkit's own config. An answer is never persisted.
 3. **`_shared/references/repo-settings.md` is removed.** The spec-store rule (mattpocock's
    `docs/agents/issue-tracker.md`, read never written) moves to `workflow-contract.md`.
 4. **Write locations:** skills write only to `$TMPDIR`, except `shorten` (the one file the user names).

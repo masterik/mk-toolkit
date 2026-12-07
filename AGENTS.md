@@ -76,8 +76,8 @@ The Go binary (M1–M7, removed by ADR 0008) and the earlier shell layer are gon
   `cleanup`, `explain`, `recap`, `shorten`. Steps **composable, not sequential**:
   entry-capable, any order/subset, derive a thin version of what's missing, name assumptions. Never tell the user to run another skill first
   or run a downstream step. Contract: `_shared/references/workflow-contract.md`.
-- **No repo settings** ([ADR 0009](docs/adr/0009-drop-setup-and-repo-settings.md)) — no skill reads a config
-  file. Each setting is named by the user in the request, else discovered from the repo, else defaulted, else
+- **No repo settings** ([ADR 0009](docs/adr/0009-drop-setup-and-repo-settings.md)) — no skill reads an mkit config
+  file (a repo's own tool config, e.g. commitlint, is discovery). Each setting is named by the user in the request, else discovered from the repo, else defaulted, else
   asked; each area's rule sits in the skill that uses it. Never persisted. Spec store = mattpocock's
   `docs/agents/issue-tracker.md`, read never written (`workflow-contract.md`).
 - **Skill prose** (#47): `SKILL.md` ≤ ~8 KB of instructions; a happy-path `commit`/`pr`/`finish` loads
@@ -167,5 +167,6 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root, created lazily. S
 
 ### mkit workflow
 
-mkit reads no settings files; it discovers or defaults (scopes from history, `full` review, `merge` style,
-`CODEOWNERS` reviewers, remote `origin`, gate `just ci`). Spec store: `docs/agents/issue-tracker.md`.
+mkit reads no settings files: a value named in the request wins, else it discovers, defaults or asks (scopes
+from history, `full` review, `merge` style, `CODEOWNERS` reviewers, remote by `origin` → lone remote → ask,
+gate `just ci`). Spec store: `docs/agents/issue-tracker.md`.

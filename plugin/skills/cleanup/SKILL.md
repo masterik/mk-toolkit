@@ -36,8 +36,9 @@ not patterns; added to what is protected, never substituted), and a develop bran
 
 Either call fails → stop, show its stderr. `default_branch=unknown` → ask for it; pass `--default <name>`.
 
-**Remote**: `remote_choice=ask` → ask *before* the second call, re-run the first with `--remote <answer>`, and
-pass `--remote <answer>` to the second (`../_shared/references/remote.md`).
+**Remote** (`../_shared/references/remote.md`): a remote the user names → re-run the first call with
+`--remote <name>` and pass `--remote <name>` to the second. Else `remote_choice=ask` → ask *before* the second
+call, then the same with `--remote <answer>`.
 
 From `facts.sh`: `branch=`, `clean=`, `default_branch=`, `cleanup_path=` (this session's own worktree). From
 `branch-status.sh`: `protected=` (for reading; the per-row `class` is exact), `develop=`, `keep=`,

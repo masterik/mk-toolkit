@@ -13,7 +13,7 @@ A value a skill reads off the repo (history, commitlint, `CODEOWNERS`, manifests
 _Avoid_: repo setting, pinned value, config (they name the retired `docs/agents/<area>.md` files and `.mkit/config.toml`, ADR 0009)
 
 **Default**:
-What a skill uses when there is no **Discovered value**: `full` review, `merge` style, ~72-char subjects. Not a repo statement: it gives way without comment (a remote refusing `merge`, the user's worktrunk config).
+What a skill uses when the user named no value and there is no **Discovered value**: `full` review, `merge` style, ~72-char subjects. Not a repo statement: it gives way without comment (a remote refusing `merge`, the user's worktrunk config).
 _Avoid_: form default (the retired `mkit init` wizard's pre-selection)
 
 **Remote**:

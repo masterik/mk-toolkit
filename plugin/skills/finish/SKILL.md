@@ -56,7 +56,9 @@ and say so — never `gate=ok` for a gate that did not run.
 ### 3. How this repo merges
 
 - **The user names a style** (`merge`, `squash`, `rebase`) → that style, used without asking.
-- **None named** → the **default style**, `merge`. It is not a repo statement: it gives way without comment
+- **None named, a repo doc states one** (`CONTRIBUTING.md`, `AGENTS.md`/`CLAUDE.md` saying PRs are squashed
+  or rebased) → that style; name the doc.
+- **Neither** → the **default style**, `merge`. It is not a repo statement: it gives way without comment
   where the remote refuses it and never overrides the user's worktrunk config.
 - **A style `finish` doesn't know** (`squish`) → say so in one line, then use the default.
 
