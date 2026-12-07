@@ -5,15 +5,15 @@ from the target repo.
 
 ## Find the gate
 
-Walk the table top to bottom; the first row that yields commands is the gate (rows 3 and 4 combine).
+Walk the table top to bottom; the first row that yields commands is the gate (rows 2 and 3 combine).
+Commands the user names in the request replace the table.
 
 | # | Source | The gate is |
 | --- | --- | --- |
-| 1 | `docs/agents/gate.md` | the commands it lists, in its order; nothing below is consulted |
-| 2 | a task-runner `check` or `ci` target | that one command (`just check`, `make ci`, `task check`, `deno task ci`) |
-| 3 | per-step task-runner recipes | laid over row 4, step by step (below) |
-| 4 | the ecosystem default | the manifest table's commands (below) |
-| 5 | nothing | code to check → ask the user which commands to run, never invent one; no code (Markdown only) → say `no gate`, never `gate=ok` |
+| 1 | a task-runner `check` or `ci` target | that one command (`just check`, `make ci`, `task check`, `deno task ci`) |
+| 2 | per-step task-runner recipes | laid over row 3, step by step (below) |
+| 3 | the ecosystem default | the manifest table's commands (below) |
+| 4 | nothing | code to check → ask the user which commands to run, never invent one; no code (Markdown only) → say `no gate`, never `gate=ok` |
 
 Say which row it came from in the report (`gate from: just check`, `gate from: go.mod + justfile`).
 
@@ -23,10 +23,10 @@ parse its `tasks` object after stripping JSONC comments and trailing commas (a g
 task). A recipe counts only if it runs bare (no required parameter); the first runner with a recipe wins for
 that name.
 
-**Row 2 — read the recipe first.** A `check` whose body plainly covers less than rows 3–4 (lint only) is not
-the whole gate: fall through to rows 3–4 and say why.
+**Row 1 — read the recipe first.** A `check` whose body plainly covers less than rows 2–3 (lint only) is not
+the whole gate: fall through to rows 2–3 and say why.
 
-**Row 4 — every manifest at the repo root contributes, in this order:**
+**Row 3 — every manifest at the repo root contributes, in this order:**
 
 | Manifest | Steps, in order |
 | --- | --- |
@@ -39,13 +39,13 @@ the whole gate: fall through to rows 3–4 and say why.
 
 Read only `package.json`'s `"scripts"` block. Unparseable = the gate is **undetected**, never a pass.
 
-**Row 3 over row 4**, for the steps `lint`, `typecheck`, `vet`, `test`, `build`: a runner recipe named for a
+**Row 2 over row 3**, for the steps `lint`, `typecheck`, `vet`, `test`, `build`: a runner recipe named for a
 step **replaces** that step's ecosystem command (once, in a polyglot repo); a step the runner lacks **keeps**
 the ecosystem's; a runner step no ecosystem proposes **joins** in that step order. Example: `go.mod` + a
 justfile with `lint` and `test` → `just lint`, `go vet ./...`, `just test`, `go build ./...`.
 
 A repo doc (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) naming another check command is evidence, not an
-override: run what the table gives, report the mismatch, suggest `docs/agents/gate.md`.
+override: run what the table gives and report the mismatch.
 
 ## Run it
 
@@ -56,7 +56,7 @@ output to a log in the run directory:
 bun run lint > "<run-dir>/gate-lint.log" 2>&1
 ```
 
-The tool result gives the exit status. `<step>` is the step's name; a row 1–2 command gets its own short
+The tool result gives the exit status. `<step>` is the step's name; a row 1 command gets its own short
 label (`check`); a repeated name gets `-2`, `-3`.
 
 One line per step in chat: `lint ok`, or `test FAIL exit=1 log=<run-dir>/gate-test.log`. On a failure read

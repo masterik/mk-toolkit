@@ -10,8 +10,7 @@
 #   facts.sh review --run --range HEAD~3..HEAD
 #
 # Reports; never acts. The only write: the run dir `--run` creates under $TMPDIR. Never
-# reads config: a remote named in
-# docs/agents/remote.md is applied by the skill re-running with `--remote <name>`.
+# reads config: a remote the user names is applied by the skill re-running with `--remote <name>`.
 #
 # Output: `key=value` lines, some packing several pairs, then `<name>:` blocks, then a
 # trailing `notes:` block of `- <key>=<value> — <cause and remedy>` entries, one line

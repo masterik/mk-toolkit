@@ -28,20 +28,20 @@ checked out, so you merge onto the current base.
 
 **`git-worktree`, worktrunk available** — `wt merge <base>` merges, fast-forwards the base, removes the
 worktree and deletes the branch, firing the user's hooks. Add `-y` only when non-interactive completion is
-authorized; `--no-remove` only on request. The repo's style (`docs/agents/merge.md`) goes on the command
-line where a flag can carry it:
+authorized; `--no-remove` only on request. A style the user named goes on the command line where a flag
+can carry it:
 
-| style in `merge.md` | run |
+| style named | run |
 | --- | --- |
-| no file | `wt merge <base>` — worktrunk's own config, unchallenged |
+| none | `wt merge <base>` — worktrunk's own config, unchallenged |
 | `squash` | `wt merge <base>` — squash is worktrunk's default; no flag forces it back on |
 | `rebase` | `wt merge <base> --no-squash` |
 | `merge` | `wt merge <base> --no-squash --no-ff` |
 
 `wt merge`'s flags only turn defaults off, and `--config-set` accepts unknown keys silently — never use it,
-never edit the user's worktrunk config. If `wt merge`'s output shows it did not do what `merge.md` asked (the
-user's config overrode it), say so in one line and leave it. A repo `.config/wt.toml` with `merge.*` keys that
-contradicts `merge.md` → report the contradiction, let the user settle it.
+never edit the user's worktrunk config. If `wt merge`'s output shows it did not do what the named style asked
+(the user's config overrode it), say so in one line and leave it. A repo `.config/wt.toml` with `merge.*` keys
+that contradicts the named style → report the contradiction, let the user settle it.
 
 **`exit-worktree`** — merge into the base from `primary=` (below), then **ExitWorktree** (`action:
 "remove"`); a host without it takes the `git-worktree` steps.

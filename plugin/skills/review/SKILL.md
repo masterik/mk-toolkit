@@ -41,9 +41,7 @@ confirm which, or review both and note the split. Ask only if genuinely ambiguou
 
 **Mode**: **full** (three reviewers, eight lenses — the default) or **quick** (CodeRabbit + Codex on
 `bugs`/`impl`; no Claude craft reviewer, no `adversarial`). In order: the text after the skill name (`quick`/`full`); an
-explicit signal ("quick review", "fast pass", "just check for bugs"); `docs/agents/review.md` naming a mode
-(`../_shared/references/repo-settings.md` — a default, never a ceiling; say when it decided; a mode it names
-that `review` doesn't know is reported in one line, then the run carries on as without it); else full. Quick is
+explicit signal ("quick review", "fast pass", "just check for bugs"); else full. Quick is
 a deliberate narrower scope, never described as a degraded run.
 
 Then one call; the path is relative to this skill's directory — resolve it and run it absolute

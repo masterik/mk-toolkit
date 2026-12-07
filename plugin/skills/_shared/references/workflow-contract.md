@@ -7,7 +7,6 @@ commit → review → pr ──┐
                         ├─→ (merged)
               finish ──┘
 
-setup     optional, once per repo: settings as prose in docs/agents/ (repo-settings.md)
 cleanup   repo-wide gardening, not a step in the line
 explain   reading aid: the last answer or one session item, in plain English (runs nothing)
 recap     reading aid: the branch's status in plain English (read-only, records nothing)
@@ -49,5 +48,5 @@ not a failure.
 
 ## Where specs live
 
-Where issues and specs live is **read, never assumed**: `docs/agents/issue-tracker.md` names it
-(`repo-settings.md`).
+Where issues and specs live is **read, never assumed**: `docs/agents/issue-tracker.md` (mattpocock's file)
+names it; mkit reads it, never writes it. Absent → no store assumed; a step that needs one asks.
