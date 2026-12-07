@@ -2,6 +2,7 @@
 
 **Status:** accepted · **Date:** 2026-11-13 · **Epic:** [#59](https://github.com/masterik/mk-toolkit/issues/59)
 **Binary half superseded by** [ADR 0008](0008-drop-the-binary.md) (2026-12-07): the binary and `sandbox-audit` are gone; the plugin rules stand.
+**Decision 7 superseded by** [ADR 0009](0009-drop-setup-and-repo-settings.md) (2026-12-07): no `setup`, no `docs/agents/<area>.md` settings.
 **Supersedes** [ADR 0001](0001-per-repo-config-and-init.md) (per-repo config, `mkit init`) and
 [ADR 0002](0002-state-locations-under-a-sandbox.md) (state locations).
 **Amends** [ADR 0003](0003-two-distribution-channels.md): `plugin/` may now carry two scripts.

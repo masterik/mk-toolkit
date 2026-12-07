@@ -18,10 +18,7 @@ reference lists.
 | A3 | Never send the user to another step; never run a downstream one | `_shared/references/workflow-contract.md` · "No step sends the user to another step." |
 | A4 | Name what was assumed | `_shared/references/workflow-contract.md` · "Say what you assumed" |
 | A5 | A missing source is one fewer input, never a stop | `_shared/references/workflow-contract.md` · "A missing source is one fewer input, never a" |
-| A6 | Config is an input, never a permission; missing file never stops or is mentioned | `_shared/references/repo-settings.md` · "**Never stop**, never mention the missing file" |
-| A7 | A settings file that does not say → fall back and say so | `_shared/references/repo-settings.md` · "fall back to rule 2 for that setting and **say so in one line**" |
-| A8 | Spec store is `issue-tracker.md`, read never written | `_shared/references/repo-settings.md` · "mkit reads it, never writes it" |
-| A9 | `setup` never edits mattpocock's files | `setup/SKILL.md` · "**Never edits mattpocock's files**" |
+| A8 | Spec store is `issue-tracker.md`, read never written | `_shared/references/workflow-contract.md` · "mkit reads it, never writes it" |
 | A12 | Scripts run as `bash <path>`, resolved against the SKILL.md directory | `_shared/references/output-discipline.md` · "against the directory of the `SKILL.md` you" |
 | A13 | Shared links stay relative | `_shared/README.md` · "Keep the relative links intact" |
 | A14 | Both diff stats are read | `commit/SKILL.md` · "Read **both** `unstaged_stat` and `staged_stat`" |
@@ -62,20 +59,20 @@ reference lists.
 | C5 | Delegated plan: coverage contract, checked by set comparison | `commit/SKILL.md` · "**Verify the plan by set comparison**" |
 | C6 | A gap goes back to the same subagent | `_shared/references/agent-delegation.md` · "**On a gap, send the missing paths back to the same subagent**" |
 | C7 | Hunk-level judgement is never delegated (>~3 mixed files) | `commit/SKILL.md` · "**more than ~3 files are mixed**" |
-| C8 | Subject length never derived from history | `commit/SKILL.md` · "Subject ~72 chars — never derived" |
+| C8 | Subject length never derived from history | `commit/SKILL.md` · "else ~72 chars; never derived from" |
 | C9 | `pr=` is tested for a URL, not non-emptiness | `pr/SKILL.md` · "Test for a URL, not non-emptiness." |
 | C10 | Re-count commits after an inline commit | `pr/SKILL.md` · "If step 1 committed, re-count" |
 | C11 | Never load the branch diff to write prose | `_shared/references/output-discipline.md` · "**Never load a full branch diff to write prose.**" |
-| C12 | `merge.md` reviewers → skip `CODEOWNERS` | `pr/SKILL.md` · "skip `CODEOWNERS` (no cross-check)" |
+| C12 | User-named reviewers → skip `CODEOWNERS` | `pr/SKILL.md` · "skip `CODEOWNERS` (no cross-check)" |
 | C13 | Gate reuse: one rule, never reported as `gate=ok` | `_shared/references/quality-gate.md` · "### Reusing a pass — one rule" |
-| C14 | A `check` recipe covering less falls through | `_shared/references/quality-gate.md` · "**Row 2 — read the recipe first.**" |
+| C14 | A `check` recipe covering less falls through | `_shared/references/quality-gate.md` · "**Row 1 — read the recipe first.**" |
 | C15 | Unparseable manifest = undetected, never a pass | `_shared/references/quality-gate.md` · "the gate is **undetected**, never a pass" |
 | C16 | Diagnosis subagent is read-only, ≤15 lines | `_shared/references/quality-gate.md` · "**returns at most 15 lines**" |
 | C17 | Never merge with uncommitted changes | `finish/SKILL.md` · "**Never merge with uncommitted changes.**" |
 | C18 | Remote resolved before routing on `pr=` | `finish/SKILL.md` · "**before routing**" |
 | C19 | Default merge style gives way silently; never overrides worktrunk | `finish/SKILL.md` · "It is not a repo statement" |
-| C20 | Unknown style in `merge.md` → one line, then default | `finish/SKILL.md` · "A style `finish` doesn't know" |
-| C21 | Repo style refused by the remote → report, never substitute | `finish/pr-merge.md` · "**report it, never substitute**" |
+| C20 | Unknown named style → one line, then default | `finish/SKILL.md` · "A style `finish` doesn't know" |
+| C21 | Named style refused by the remote → report, never substitute | `finish/pr-merge.md` · "**report it, never substitute**" |
 | C22 | Push explicitly to `<remote>`, never a bare `git push` | `finish/pr-merge.md` · "Never a bare `git push`" |
 | C23 | No `--admin` unasked | `finish/pr-merge.md` · "Never `--admin` unless the user explicitly asks." |
 | C24 | PR refusal → never a local-merge fallback | `finish/pr-merge.md` · "never fall back to a local merge" |
@@ -132,10 +129,10 @@ reference lists.
 - **`state=MERGED` (C25).** `gh pr merge` success can mean "enqueued" or "auto-merge enabled"; deleting the
   only copy of a branch on that signal risks losing it. A squash/rebase merge leaves the local branch looking
   unmerged, so the confirmed state is the stated reason for `-D`.
-- **Report, never substitute (C21).** A wrong setting is worth one interruption; a silent substitution
-  repeats on every run.
-- **Unknown style (C20) and unknown review mode.** Falling back silently leaves the only symptom a merge
-  shape or roster the team thought they had changed.
+- **Report, never substitute (C21).** The user asked for that style; a silent substitution merges a shape
+  they did not ask for.
+- **Unknown style (C20).** Falling back silently leaves the only symptom a merge shape the user thought they
+  had chosen.
 - **worktrunk (C34).** `wt merge` flags are negative only (checked against worktrunk 0.77), so `squash` with
   a user's `merge.squash = false` cannot be forced; `wt --config-set merge.bogus=true` exits 0, a remedy that
   only looks applied.

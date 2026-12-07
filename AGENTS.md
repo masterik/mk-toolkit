@@ -10,7 +10,8 @@ Targets Claude Code, Codex, Copilot; Windows: PowerShell hosts, scripts via Git 
 
 **Skills, plugins and mods only** ([ADR 0008](docs/adr/0008-drop-the-binary.md)): no binary, no compiled
 code, no Homebrew channel. Supporting scripts stay minimal and beside what they serve. No `.mkit/`, no
-gate ledger/worklog/findings pipeline; config is prose in lazy `docs/agents/*.md`, written by `setup`.
+gate ledger/worklog/findings pipeline, no config files: settings are discovered, defaulted or asked
+([ADR 0009](docs/adr/0009-drop-setup-and-repo-settings.md)).
 Open: Windows (#58); `review` inline (#57). Milestones: [`backlog.md`](docs/backlog.md); the *why*:
 [`concept.md`](docs/concept.md).
 
@@ -70,18 +71,15 @@ The Go binary (M1–M7, removed by ADR 0008) and the earlier shell layer are gon
 - `plugin/skills/<name>/SKILL.md` — workflow (`commit` → `review` → `pr`/`finish`) plus `cleanup`
   (branches/worktrees), `explain` and `recap` (plain English, share
   `_shared/references/plain-english.md`; `explain` runs nothing; `recap` read-only,
-  `facts.sh recap --gh` + `git log <base>..HEAD` bodies + the PR, records nothing), `setup` (user-only;
-  writes the repo-settings files below), `shorten` (rewrites pasted text, returning it, or a named doc file, editing it
-  in place; runs no commands). **Nine exist**: `commit`, `review`, `pr`, `finish`,
-  `cleanup`, `explain`, `recap`, `shorten`, `setup`. Steps **composable, not sequential**:
+  `facts.sh recap --gh` + `git log <base>..HEAD` bodies + the PR, records nothing), `shorten` (rewrites pasted text, returning it, or a named doc file, editing it
+  in place; runs no commands). **Eight exist**: `commit`, `review`, `pr`, `finish`,
+  `cleanup`, `explain`, `recap`, `shorten`. Steps **composable, not sequential**:
   entry-capable, any order/subset, derive a thin version of what's missing, name assumptions. Never tell the user to run another skill first
   or run a downstream step. Contract: `_shared/references/workflow-contract.md`.
-- **Repo settings** (ADR 0006 decision 7) — lazy prose `docs/agents/{commit,review,merge,remote,gate,cleanup}.md`
-  in the *target* repo, one per non-default choice, listed under `### mkit workflow` in `## Agent skills`.
-  Skills read the file if present, else discover/default — reading rules + defaults in
-  `_shared/references/repo-settings.md`, each area's detail in the skill that reads it; missing file never stops. Spec store = mattpocock's
-  `issue-tracker.md`. `setup` writes them (templates beside its `SKILL.md`), converts `.mkit/config.toml`,
-  never touches mattpocock's files. No script reads them.
+- **No repo settings** ([ADR 0009](docs/adr/0009-drop-setup-and-repo-settings.md)) — no skill reads a config
+  file. Each setting is named by the user in the request, else discovered from the repo, else defaulted, else
+  asked; each area's rule sits in the skill that uses it. Never persisted. Spec store = mattpocock's
+  `docs/agents/issue-tracker.md`, read never written (`workflow-contract.md`).
 - **Skill prose** (#47): `SKILL.md` ≤ ~8 KB of instructions; a happy-path `commit`/`pr`/`finish` loads
   ≤ ~6K tokens of skill text. No up-front reference list: each link at the step that uses it. A branch only
   one skill takes lives beside its `SKILL.md` (`finish/pr-merge.md`, `review/reviewers.md`). Inline shell =
@@ -107,17 +105,16 @@ The Go binary (M1–M7, removed by ADR 0008) and the earlier shell layer are gon
 - `branch-status.sh [--default] [--develop] [--keep]… [--remote] [--no-fetch] [--no-gh]` — `cleanup`'s
   classifier. Default, remote and each worktree's origin (`--worktrees`) come from `facts.sh` (one
   resolver), and its `--remote` note is relayed, not re-worded; a failed branch listing is exit 1, never
-  an empty `branches:`; `--keep` is what
-  `docs/agents/cleanup.md` keeps. **One batched `gh` call** (`--jq`, no `jq`). Default/develop tested by
+  an empty `branches:`; `--keep` is each
+  branch the user asks to keep. **One batched `gh` call** (`--jq`, no `jq`). Default/develop tested by
   name (may contain commas); a kept branch is never a merge target. `merged` PR refused unless the branch
   tip is its `headRefOid` or an ancestor of it. Failed worktree `git status` → `clean=error`.
 - Script contract is internal (ADR 0006 decision 4): change a key in the script and every parsing skill
   in one commit. bash 3.2 (`/bin/bash` on macOS) and Git Bash's 5: no assoc arrays, `${1+"$@"}`.
   Tests: `tests/*.bats`, throwaway repo under `$TMPDIR`, `commit_here` asserts the toplevel first.
 - **Nothing writes into the work tree** (ADR 0006 decision 5): no `.mkit/`, no ignore pair, no
-  `info/exclude` write; `git add -A` and `git worktree remove` never meet a run artefact (`setup`'s
-  `docs/agents/*.md` are user-confirmed docs, not state; `shorten` edits only the file the user names).
-  An old `.mkit/` (incl. `config.toml`) shows as untracked; `setup` names the remedy for `config.toml`.
+  `info/exclude` write; `git add -A` and `git worktree remove` never meet a run artefact (`shorten` edits only the file the user names).
+  An old `.mkit/` (incl. `config.toml`) shows as untracked; nothing reads it.
 - `<run-dir>` — `facts.sh --run` → `mktemp -d "$TMPDIR/mkit-<skill>-XXXXXX"` (`$TMPDIR` unset: bare
   `mktemp -d`, the system's choice; the script never names `/tmp`); dies with the session, nothing to prune.
 
@@ -134,7 +131,7 @@ The Go binary (M1–M7, removed by ADR 0008) and the earlier shell layer are gon
   `prerequisites.md` (tooling, allowlist, sandbox grants), `adr/` (one per decision; `0008` drops the
   binary; `0006` supersedes `0001`/`0002`, amends `0005`, withdraws `0004`; `0003` superseded),
   `ideas/` (researched, unscheduled).
-- `CONTEXT.md` — domain glossary (repo setting, discovered value, default, remote, plugin, mod).
+- `CONTEXT.md` — domain glossary (discovered value, default, remote, plugin, mod).
 - **`tests/*.bats`** — the bundled scripts (argv → stdout, exit status); CI runs them on Linux (bash 5),
   macOS (`/bin/bash` 3.2) and Windows (Git Bash, plus a PowerShell smoke call).
 - `tools/release.sh` — the only maintainer script.
@@ -147,7 +144,7 @@ The Go binary (M1–M7, removed by ADR 0008) and the earlier shell layer are gon
 - Scripts report and run; never stage, merge, push, edit. Parse stable output (`--porcelain`,
   `--shortstat`/`--name-only`, `--format`, `--json`); never call `rtk`.
 - **Write locations, by lifetime:** skills write only to `$TMPDIR` (per-run files in `<run-dir>`), except
-  `setup` (user-confirmed `docs/agents/*.md`) and `shorten` (the one file the user names);
+  `shorten` (the one file the user names);
   `branch-status.sh` runs `git fetch --prune`. State never goes in the work tree, user files, `/tmp`,
   `~/.claude` or another home-dir location.
 - **Degradation sentences name a working remedy or say "human-run".** (Allowlisting the protected
@@ -170,9 +167,5 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root, created lazily. S
 
 ### mkit workflow
 
-Settings for mkit's skills; a file not listed means the default, or what the skill discovers. Defaults
-throughout: scopes from history, `full` review, `merge` style, `CODEOWNERS` reviewers (else ask), remote by `origin` →
-lone remote → ask, gate detected (`just ci`), cleanup keeps the default and develop branches. Add a
-`docs/agents/<area>.md` file (or re-run `setup`) to change one.
-
-Spec store: `docs/agents/issue-tracker.md`.
+mkit reads no settings files; it discovers or defaults (scopes from history, `full` review, `merge` style,
+`CODEOWNERS` reviewers, remote `origin`, gate `just ci`). Spec store: `docs/agents/issue-tracker.md`.
