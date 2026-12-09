@@ -1,5 +1,6 @@
 ---
 name: recap
+disable-model-invocation: true
 description: >-
   Plain-English status of the work on this branch: what was done, what changed (committed vs not), what
   is left, and what is waiting on the user. Built from the session, commit messages, the PR and git state, so

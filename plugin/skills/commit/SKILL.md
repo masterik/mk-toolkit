@@ -1,5 +1,6 @@
 ---
 name: commit
+disable-model-invocation: true
 description: >-
   Stage and split local changes into logical Conventional Commits. Trigger on "commit", "split into
   commits", or a commit-message question. Commits only — merge is finish, PR is pr.

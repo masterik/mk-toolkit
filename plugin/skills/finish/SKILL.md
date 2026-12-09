@@ -1,5 +1,6 @@
 ---
 name: finish
+disable-model-invocation: true
 description: >-
   Commit, merge a feature branch into base, delete the branch, remove the worktree. Merges the open PR if
   one exists, else locally. Trigger on "finish this feature", "merge back and clean up", "merge into main

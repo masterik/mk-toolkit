@@ -1,5 +1,6 @@
 ---
 name: explain
+disable-model-invocation: true
 description: >-
   Re-explain the last response, or one item from this session (a term, file, finding, error, or a decision
   and why it was made), in plain English, with a diagram when a picture helps. Use it as

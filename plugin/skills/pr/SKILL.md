@@ -1,5 +1,6 @@
 ---
 name: pr
+disable-model-invocation: true
 description: >-
   Commit, push, and open a GitHub PR with description and reviewers. Trigger on "create/open/make a PR",
   "submit for review", "push a branch for merge". Remote path — local merge is finish.

@@ -1,5 +1,6 @@
 ---
 name: review
+disable-model-invocation: true
 description: >-
   Review local uncommitted changes or recent commits with CodeRabbit, Codex and Claude in parallel; verify
   findings, apply worthwhile fixes. Full (default) or quick (CodeRabbit + Codex). Trigger on "review my

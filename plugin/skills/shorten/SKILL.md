@@ -1,5 +1,6 @@
 ---
 name: shorten
+disable-model-invocation: true
 description: >-
   Rewrite text or a doc file shorter. Use as /mkit:shorten <text or file path>, or when the user asks to
   shorten, tighten, condense or trim something.

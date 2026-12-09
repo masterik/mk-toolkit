@@ -60,7 +60,8 @@ copilot plugin marketplace add masterik/mk-toolkit
 copilot plugin install mkit@masterik
 ```
 
-That is all the skills need. Outside Claude Code, call a skill by name ("use mkit's commit skill")
+That is all the skills need. Skills run only when you call them: in Claude Code type `/mkit:<skill>`;
+Claude never starts one on its own. Outside Claude Code, call a skill by name ("use mkit's commit skill")
 or the host's skill syntax. Known gaps per agent:
 [other agents](docs/ideas/other-agents.md#known-gaps). For optional tools, sandbox setup and a permission allowlist, see
 [Prerequisites](docs/prerequisites.md).
