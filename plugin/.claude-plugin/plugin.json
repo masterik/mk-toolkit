@@ -1,7 +1,7 @@
 {
   "name": "mkit",
   "description": "Coding-workflow skills for Claude Code that move work from edits \u2192 committed \u2192 reviewed \u2192 integrated: commit, review, finish, pr \u2014 plus cleanup for repo-wide branch/worktree gardening, explain and recap for plain-English re-explanations and branch status, and shorten for tightening text \u2014 over a shared git-safety + Conventional Commits reference bundle.",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "author": {
     "name": "Malik Amurlayev",
     "email": "malik.amurlayev@gmail.com"
