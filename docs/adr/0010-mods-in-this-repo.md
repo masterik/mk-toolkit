@@ -2,7 +2,8 @@
 
 **Status:** accepted · **Date:** 2026-12-24
 **Supersedes** [ADR 0007](0007-themes-in-their-own-repo.md) (themes in `masterik/mk-mods`).
-**Amends** [ADR 0008](0008-drop-the-binary.md) decision 1: the mods are here, not entries pointing elsewhere.
+**Amends** [ADR 0008](0008-drop-the-binary.md) decision 1 (the mods are here, not entries
+pointing elsewhere) and its CI consequence (a mods job joins the bats and PowerShell ones).
 
 ## Context
 

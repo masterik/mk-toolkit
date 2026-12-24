@@ -3,7 +3,8 @@
 **Status:** accepted · **Date:** 2026-12-07
 **Supersedes** [ADR 0003](0003-two-distribution-channels.md) (Homebrew channel) and the binary half of
 [ADR 0006](0006-standalone-skills-optional-binary.md) (its plugin rules stand).
-**Amended by** [ADR 0010](0010-mods-in-this-repo.md) (2026-12-24): the mods live in `mods/`, not `masterik/mk-mods`.
+**Amended by** [ADR 0010](0010-mods-in-this-repo.md) (2026-12-24): decision 1 (the mods live in
+`mods/`, not `masterik/mk-mods`) and the CI consequence (CI also validates and tests each mod).
 
 ## Context
 
