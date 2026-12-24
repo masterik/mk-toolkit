@@ -9,7 +9,7 @@ with a coding agent, in GitHub-hosted git repos, published as-is — **skills, p
 - **Plugin** (`plugin/`) — the product: Markdown skills that tell the agent *when* a task applies and
   *how* to do it safely, plus two bundled bash scripts that gather facts in one call. It stands alone.
 - **Mods** — theme plugins for the Claude apps, listed in the same marketplace, living in
-  `masterik/mk-mods` ([ADR 0007](adr/0007-themes-in-their-own-repo.md)).
+  `mods/` ([ADR 0010](adr/0010-mods-in-this-repo.md)).
 
 ## Why
 
@@ -115,7 +115,7 @@ re-deriving it.
 ## Distribution
 
 `/plugin marketplace add masterik/mk-toolkit`, then `/plugin install mkit@masterik` (mods:
-`/plugin install catppuccin@masterik`). One channel, one tag: every release bumps each agent manifest;
+`/plugin install catppuccin@masterik`). One channel, one tag: every release bumps every plugin's and mod's manifest to one version;
 the GitHub Release is the changelog. Setup: [prerequisites](prerequisites.md).
 
 ## Considered and dropped

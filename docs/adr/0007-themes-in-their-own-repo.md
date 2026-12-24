@@ -1,6 +1,6 @@
 # ADR 0007 — Themes in their own repo, listed in this marketplace
 
-**Status:** accepted · **Date:** 2026-11-26
+**Status:** superseded by [ADR 0010](0010-mods-in-this-repo.md) (2026-12-24): the themes live in `mods/`, on mkit's version · **Date:** 2026-11-26
 
 ## Context
 

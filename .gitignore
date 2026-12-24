@@ -4,3 +4,6 @@
 # Claude Code local config — ignore local state, keep a shared settings.json if one is added
 .claude/*
 !.claude/settings.json
+
+# Types the Claude Code engine lays beside a loaded mod
+mods/*/.claude-plugin/types/

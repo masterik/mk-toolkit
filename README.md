@@ -5,7 +5,7 @@ Opinionated, built for one setup (Claude Code, macOS, git + GitHub), shared as-i
 
 A plugin marketplace: the **mkit** plugin (Markdown skills that take work from edits to committed,
 reviewed and merged, plus two small bash scripts they share; needs nothing but `git`, `bash` and, for
-PRs, `gh`) and theme mods from [masterik/mk-mods](https://github.com/masterik/mk-mods).
+PRs, `gh`) and [theme mods](#themes-separate-plugins), all released together on one version.
 
 Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk](https://worktrunk.dev)
 (`wt`) rather than reimplementing them. Judgement lives in Markdown. Background: [concept](docs/concept.md).
@@ -68,11 +68,17 @@ or the host's skill syntax. Known gaps per agent:
 
 ## Themes (separate plugins)
 
-The same marketplace lists theme mods for the desktop and mobile apps from
-[masterik/mk-mods](https://github.com/masterik/mk-mods), released on their own:
+Theme mods for the Claude desktop and mobile apps, in the same marketplace (Claude Code only; the
+terminal draws no theme):
+
+| Theme | Does |
+| --- | --- |
+| [`catppuccin`](mods/catppuccin/README.md) | Catppuccin: Latte light; Frappé, Macchiato or Mocha dark; 14 accents. |
+| [`vscode`](mods/vscode/README.md) | VS Code's default Light 2026 / Dark 2026. |
 
 ```
 /plugin install catppuccin@masterik
+/plugin install vscode@masterik
 ```
 
 ## Docs
