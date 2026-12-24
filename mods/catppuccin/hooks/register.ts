@@ -144,14 +144,13 @@ export const register: Register = (on, options) => {
     if (words[0] === 'list') {
       return { text: `Flavors: ${DARK_FLAVORS.join(', ')}. Accents: ${ACCENTS.join(', ')}.` }
     }
-    if (words[0] === 'reset') {
-      await $.store.delete('flavor')
-      await $.store.delete('accent')
-    }
-
     const bad = words.filter(w => w !== 'reset' && !isFlavor(w) && !isAccent(w))
     if (bad.length > 0) {
       return { text: `Unknown: ${bad.join(', ')}. Try /catppuccin list.` }
+    }
+    if (words[0] === 'reset') {
+      await $.store.delete('flavor')
+      await $.store.delete('accent')
     }
     const flavor = words.find(isFlavor)
     const accent = words.find(isAccent)
