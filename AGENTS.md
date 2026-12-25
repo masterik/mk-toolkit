@@ -29,6 +29,9 @@ bash plugin/skills/_shared/scripts/branch-status.sh --no-fetch   # cleanup's cla
 CI runs bats on Linux (bash 5), macOS (bash 3.2) and Windows (Git Bash, plus a PowerShell smoke call), and
 the mods on Linux.
 
+**Commits**: Conventional Commits, scopes from `git log`. `just release` picks the version from them:
+breaking or `feat` → minor while pre-1.0, else patch.
+
 **Release**: `just release`, human-run (needs a terminal, asks before pushing). It bumps every `plugin.json`,
 changed or not; never bump one by hand. The GitHub Release is the changelog, one line per PR title;
 `CHANGELOG.md` is frozen.
@@ -81,6 +84,8 @@ Changing one of these needs an ADR.
 - **Composable, not sequential**: each runs alone, in any order, derives a thin version of what's missing and
   names its assumptions. Never tell the user to run another skill first, never run a downstream step.
   Contract: [`workflow-contract.md`](plugin/skills/_shared/references/workflow-contract.md).
+- **User-invoked only**: every `SKILL.md` sets `disable-model-invocation: true` (Codex and Copilot CLI
+  ignore it).
 - **Judgement in Markdown, mechanical facts in scripts.** Unclear → the script reports candidates, the skill
   chooses.
 - **Size**: `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`pr`/`finish` loads ≤ ~6K tokens of skill text. Link
