@@ -33,7 +33,7 @@ reference lists.
 | A23 | `mktemp` always gets a template | `_shared/references/output-discipline.md` · "always gets a template" |
 | A24 | Never `/tmp`, never `~/.claude` | `_shared/references/output-discipline.md` · "never the literal `/tmp`, never `~/.claude/…`" |
 | A26 | Gate commands discovered, never hardcoded | `_shared/references/quality-gate.md` · "**Nothing is hardcoded**" |
-| A27 | Scopes discovered; a file's list is never re-derived | `commit/SKILL.md` · "never re-derive scopes from" |
+| A27 | Scopes discovered; a file's list is never re-derived | `commit/SKILL.md` · "the repo's list: pick from it, or say why none fits" |
 | A28 | Reviewers discovered, never hardcoded | `pr/SKILL.md` · "Never hardcode handles" |
 | A29 | Default branch always protected; kept names add, never substitute | `cleanup/SKILL.md` · "the default branch (always, whatever" |
 | A30 | A kept branch is never a merge target | `cleanup/SKILL.md` · "a kept branch is never a merge target" |
