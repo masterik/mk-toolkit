@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cut a release: bump every agent's plugin.json, commit `chore(release): X.Y.Z`, tag vX.Y.Z, push both.
+# Cut a release: bump every plugin.json (mkit's per agent, each mod's) to one version, commit `chore(release): X.Y.Z`, tag vX.Y.Z, push both.
 # The tag starts the release workflow, which writes the GitHub Release with generated notes.
 #
 #   tools/release.sh [auto|patch|minor|major|X.Y.Z]    (default: auto)
@@ -23,11 +23,12 @@ below() {
 
 cd "$(git rev-parse --show-toplevel)"
 [[ -f plugin/.claude-plugin/plugin.json ]] || die "plugin/.claude-plugin/plugin.json is missing"
-# Every agent's plugin manifest that exists (Claude Code's, also read by Copilot; Codex's,
-# #56) — one tree, one version, bumped together. Globbed after the cd: run from
+# Every plugin manifest that exists: mkit's per agent (Claude Code's, also read by Copilot;
+# Codex's, #56) and each mod's — one repo, one version, bumped together (ADR 0010). Globbed after the cd: run from
 # tools/, the paths matched nothing.
 manifests=()
-for f in plugin/plugin.json plugin/.[!.]*/plugin.json plugin/.[!.]*/*/plugin.json; do
+for f in plugin/plugin.json plugin/.[!.]*/plugin.json plugin/.[!.]*/*/plugin.json \
+  mods/*/.claude-plugin/plugin.json; do
   if [[ -f $f ]]; then manifests+=("$f"); fi
 done
 [[ -t 0 ]] || die "needs a terminal to confirm on"

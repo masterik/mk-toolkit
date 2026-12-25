@@ -4,8 +4,8 @@ This file provides guidance to agents when working with code in this repository.
 
 **mk-toolkit** — personal agentic-coding toolkit, shipped as a **plugin marketplace**
 (`/plugin marketplace add masterik/mk-toolkit`): the **mkit** plugin (standalone skills + `_shared/`
-references + two bash 3.2 scripts `facts.sh`/`branch-status.sh`) and **mod** entries pointing at
-`masterik/mk-mods`. Skills orchestrate `git`, `gh`, review tools — no new git logic; `wt` optional.
+references + two bash 3.2 scripts `facts.sh`/`branch-status.sh`) and theme **mods** (`mods/`), all on
+one version. Skills orchestrate `git`, `gh`, review tools — no new git logic; `wt` optional.
 Targets Claude Code, Codex, Copilot; Windows: PowerShell hosts, scripts via Git Bash.
 
 **Skills, plugins and mods only** ([ADR 0008](docs/adr/0008-drop-the-binary.md)): no binary, no compiled
@@ -32,15 +32,18 @@ Open: Windows (#58); `review` inline (#57). Milestones: [`backlog.md`](docs/back
 `just` wraps these (`just --list`).
 
 ```bash
-just ci                          # bats tests/ — what CI runs (Linux, macOS bash 3.2, Windows Git Bash)
+just ci                          # what CI runs: bats tests/ (Linux, macOS bash 3.2, Windows Git Bash) + `just mods`
+just mods                        # `claude plugin validate` + `test` per mod (needs `claude`; CI: Linux only)
 bash plugin/skills/_shared/scripts/facts.sh commit   # starting facts, no run dir
 bash plugin/skills/_shared/scripts/branch-status.sh --no-fetch   # cleanup's classifier
 claude --plugin-dir plugin       # try the work tree's plugin instead of the installed copy
+claude --plugin-dir mods/catppuccin   # load one mod live
 ```
 
 **Release**: `just release` (`tools/release.sh`), needs a terminal. Picks version (auto: breaking/`feat` →
 minor pre-1.0, else patch; or `patch|minor|major|X.Y.Z`), shows PRs since last tag, **asks before
-pushing**, bumps every agent's `plugin.json` under `plugin/` that exists (Claude's required), commits
+pushing**, bumps every `plugin.json` to that one version — each agent's under `plugin/` that exists
+(Claude's required) and every `mods/*/`'s, changed or not — commits
 `chore(release): X.Y.Z`, tags, pushes. Tag → `release.yml` runs `gh release create --generate-notes`
 (**the Release is the changelog**; `CHANGELOG.md` frozen at 0.19.0).
 
@@ -118,18 +121,23 @@ The Go binary (M1–M7, removed by ADR 0008) and the earlier shell layer are gon
 - `<run-dir>` — `facts.sh --run` → `mktemp -d "$TMPDIR/mkit-<skill>-XXXXXX"` (`$TMPDIR` unset: bare
   `mktemp -d`, the system's choice; the script never names `/tmp`); dies with the session, nothing to prune.
 
-### Mods in the marketplace
-- `catppuccin`, `vscode` — theme mods, **not in this repo**: `.claude-plugin/marketplace.json` lists each
-  as a `git-subdir` source (`masterik/mk-mods`, `path: <theme>`) ([ADR 0007](docs/adr/0007-themes-in-their-own-repo.md)).
-  Own repo, CI, one repo-wide version and `v*` tags there; nothing here builds, tests or releases them. A
-  new mod there = one more `git-subdir` entry here. The plugin payload rules (no hooks, two scripts)
-  apply to `plugin/` only. Copilot CLI lists them too (same file) but runs no mods.
+### Mods
+- `mods/<name>/` — theme mods `catppuccin`, `vscode`, one plugin per folder ([ADR 0010](docs/adr/0010-mods-in-this-repo.md)); `marketplace.json`
+  lists each as `"./mods/<name>"`. New mod = its folder (`plugin.json` at any version ≤ the current one) +
+  one entry there. The plugin payload rules (no hooks, two scripts) apply to `plugin/` only. Claude Code
+  only: no Codex entry; Copilot CLI lists them too (same file) but runs no mods.
+- A theme: `.claude-plugin/plugin.json`, `hooks/hooks.json` → `hooks/register.ts` (`$.theme.set` at
+  `session.start`), tests in `tests/*.test.ts`.
+- `hooks/make-colors.js`/`.d.ts` are vendored verbatim from Claude Code's plugin-authoring kit; never edit;
+  re-copy when the build updates and rerun `just mods` (contrast rules move with the design system).
+- No colors key by hand: build with `makeColors`; keep every `"Desktop won't paint"` problem at zero (each
+  theme's test asserts it).
 
 ### Docs, tests, tools
 - `README.md` (users) and `CONTRIBUTING.md` (contributors) — short, pointing here.
 - `docs/` (not shipped) — `concept.md` (direction), `backlog.md` (work + invariants), `skill-invariants.md` (skill rules → enforcing line, and their why),
   `prerequisites.md` (tooling, allowlist, sandbox grants), `adr/` (one per decision; `0008` drops the
-  binary; `0006` supersedes `0001`/`0002`, amends `0005`, withdraws `0004`; `0003` superseded),
+  binary; `0006` supersedes `0001`/`0002`, amends `0005`, withdraws `0004`; `0003` superseded; `0010` supersedes `0007`),
   `ideas/` (researched, unscheduled).
 - `CONTEXT.md` — domain glossary (discovered value, default, remote, plugin, mod).
 - **`tests/*.bats`** — the bundled scripts (argv → stdout, exit status); CI runs them on Linux (bash 5),

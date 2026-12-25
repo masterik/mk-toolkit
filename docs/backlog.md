@@ -7,10 +7,10 @@ This file holds the ordered work list and the rules every change must keep. Rati
 ## Decisions
 
 - **Skills, plugins and mods only** ([ADR 0008](adr/0008-drop-the-binary.md)). The repo is a plugin
-  marketplace: the `mkit` plugin (Markdown plus two bash 3.2 scripts) and mod entries pointing at
-  `masterik/mk-mods` ([ADR 0007](adr/0007-themes-in-their-own-repo.md)). No binary, no compiled code.
-- **One channel, one tag.** The marketplace ships the plugin; each release bumps every agent manifest
-  and tags; the GitHub Release (generated notes) is the changelog.
+  marketplace: the `mkit` plugin (Markdown plus two bash 3.2 scripts) and the theme mods in
+  `mods/` ([ADR 0010](adr/0010-mods-in-this-repo.md)). No binary, no compiled code.
+- **One channel, one tag.** The marketplace ships the plugin and the mods; each release bumps every
+  `plugin.json` to one version and tags; the GitHub Release (generated notes) is the changelog.
 - **Portability is the scripts' and the prose's job** (Codex, Copilot, Windows via Git Bash).
 
 ## Invariants

@@ -6,7 +6,7 @@
 The product: the skills, their shared references and the two bundled scripts (`facts.sh`, `branch-status.sh`). Nothing else ships in the plugin; mods ship separately (see **Mod**), and the old `mkit` binary is gone (ADR 0008).
 
 **Mod**:
-A theme or UI plugin for the Claude apps, listed in this marketplace but living in `masterik/mk-mods` (ADR 0007).
+A theme or UI plugin for the Claude apps, living in `mods/<name>/`, listed in this marketplace beside the plugin and released on the same version (ADR 0010).
 
 **Discovered value**:
 A value a skill reads off the repo (history, commitlint, `CODEOWNERS`, manifests, task runners, remotes) when the user named none in the request. Re-read on every run; nothing freezes it.

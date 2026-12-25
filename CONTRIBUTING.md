@@ -10,22 +10,23 @@ This page is for changing the repo. For using mkit, see the [README](README.md) 
 
 ```bash
 brew install just bats-core
-just ci          # bats tests/: CI's bats job (Linux, macOS, Windows Git Bash); the PowerShell smoke runs in CI only
+just ci          # bats tests/ + every mod's validate and tests (needs `claude`); the PowerShell smoke runs in CI only
 ```
 
 Run `just --list` to list every recipe. Bare `just` runs `ci`.
 
 To try plugin changes, load the work tree's `plugin/` instead of the installed copy:
-`claude --plugin-dir plugin`.
+`claude --plugin-dir plugin`. For a mod: `claude --plugin-dir mods/catppuccin`.
 
 ## Layout
 
 | Path | What | Ships in |
 | --- | --- | --- |
-| `.claude-plugin/marketplace.json` | the marketplace: `mkit`, plus theme mods from `masterik/mk-mods` | — |
+| `.claude-plugin/marketplace.json` | the marketplace: `mkit` and the mods | — |
 | `plugin/skills/<name>/SKILL.md` | skills | plugin |
 | `plugin/skills/_shared/references/` | shared references | plugin |
 | `plugin/skills/_shared/scripts/` | `facts.sh`, `branch-status.sh` (bash 3.2) | plugin |
+| `mods/<name>/` | theme mods, one plugin per folder, with their own `tests/` | mod |
 | `tests/` | bats tests for the two scripts | — |
 | `docs/` | concept, backlog, prerequisites, ADRs, ideas | — |
 | `tools/` | maintainer scripts (`release.sh`) | — |
@@ -57,7 +58,7 @@ These are the ones changes break most often. The full list is the
 ## Tests
 
 `tests/*.bats` test the plugin's two scripts: argv goes in; stdout and the exit status come out, in a
-throwaway repo under `$TMPDIR` (`bats tests/`).
+throwaway repo under `$TMPDIR` (`bats tests/`). `mods/*/tests/*.test.ts` test each mod (`just mods`).
 
 - **Never touch the real home directory.** Don't point `HOME` or any other variable at it.
 - Don't simplify an assertion whose comment names a measured failure.
@@ -75,8 +76,7 @@ throwaway repo under `$TMPDIR` (`bats tests/`).
 ## Releases (maintainer)
 
 `just release` picks the version, shows the PRs since the last tag, and asks for confirmation. Then it
-bumps every agent's `plugin.json` that exists, commits, tags and pushes; plugin-only changes still get
-a tag. The tag triggers the release workflow, which creates the GitHub Release with notes generated
+bumps every `plugin.json` (mkit's per agent, each mod's) to that one version, commits, tags and pushes. The tag triggers the release workflow, which creates the GitHub Release with notes generated
 from the merged PRs. The GitHub Release is the changelog; `CHANGELOG.md` is frozen at 0.19.0.
 
 ## License
