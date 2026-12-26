@@ -66,7 +66,9 @@ Then this repo's commit rules, discovered every run:
 4. **Review what will be committed.** `"<git>" -C "<toplevel>" diff --cached --stat`, then
    `"<git>" -C "<toplevel>" diff --cached -- "<path>"` **file by file, skipping none, never truncated**.
    Check for secrets or tokens, personal or production data, debug logging, commented-out code, unrelated
-   formatting churn. A secret or such data → stop and tell the user where, never the value.
+   formatting churn. **Then run the secret search** on the staged layer, before every commit:
+   `../_shared/references/secret-search.md`. A secret or such data, or a failed search → stop and tell the user
+   where, never the value. Only on a removed line → commit, and say it is still in the history.
 5. **Describe the staged change in 1–2 sentences** (what, why). Can't do it cleanly → too big or mixed:
    back to step 2.
 6. **Write the message** (format below). Single line: `git commit -m "<subject>"`. Multi-line: write the
