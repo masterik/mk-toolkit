@@ -1,9 +1,9 @@
 ---
 name: commit
-disable-model-invocation: true
 description: >-
-  Stage and split local changes into logical Conventional Commits. Trigger on "commit", "split into
-  commits", or a commit-message question. Commits only — merge is finish, a PR is create-pr.
+  Stage and split local changes into logical Conventional Commits. Use only when the user asks to commit now,
+  to split changes into commits, or for a commit message. Never because work looks finished, a commit is merely
+  mentioned, or another skill is already committing. Commits only — merge is finish, a PR is create-pr.
 model: sonnet
 ---
 

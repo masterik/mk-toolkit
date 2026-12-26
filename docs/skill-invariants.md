@@ -99,7 +99,7 @@ reference lists.
 | C55 | Coverage is checked for every commit plan, delegated or not, against `status:` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
 | C56 | PR test evidence is only what ran or a commit records | `create-pr/SKILL.md` · "**How tested is evidence, never a claim**" |
 | C57 | A created PR is read back against the preview | `create-pr/SKILL.md` · "**Read it back**" |
-| C64 | `create-pr` alone is model-invocable, and only on an explicit request | `create-pr/SKILL.md` · "Use only when the user asks to create or" |
+| C64 | Only `commit` and `create-pr` are model-invocable, and only on an explicit request | `commit/SKILL.md` · "Use only when the user asks to commit now"; `create-pr/SKILL.md` · "Use only when the user asks to create or" |
 | C58 | Review: secrets are searched in every review; a hit or a failed search holds back external reviewers | `review/SKILL.md` · "**Search for secrets first, in every review**"; "no external reviewer runs**" |
 | C65 | Secret search: each commit, not only the net diff; an error is not "none"; never the value | `_shared/references/secret-search.md` · "**Each commit, not only the net diff**"; "**a failed search, never "; "**Never repeat the" |
 | C66 | Commit: the secret search runs on the staged layer before every commit | `commit/SKILL.md` · "**Then run the secret search**" |
@@ -138,10 +138,11 @@ reference lists.
   main session paid for the delegation twice. Per-hunk assignment does not survive a 20-line budget.
 - **`pr=` sentinels (C9).** Every sentinel is non-empty; a non-empty test showed `none` as a PR. A failed
   lookup is `gh-error`, never `none`: `none` is what `create-pr` opens a PR on, and what `finish` merges locally on.
-- **Model-invocable `create-pr` (C64).** The Claude desktop app's Create PR button sends its own
-  `<create-pr-command>` prompt (shown as `/create-pr`): no gate, reviewers or read-back, and no setting to
-  change it. A user's `CLAUDE.md` rule can hand that prompt to this skill, but only if the model may load it.
-  The skill commits and pushes, so the description rules out every looser trigger.
+- **Model-invocable `commit` and `create-pr` (C64).** The Claude desktop app's buttons send their own prompts:
+  Create PR a `<create-pr-command>` block (shown as `/create-pr`), Commit the plain sentence "Commit the working
+  tree changes with a sensible message." Neither has the skill's checks, or a setting to change it. A user's
+  `CLAUDE.md` rule can hand both to these skills, but only if the model may load them. They commit and push, so
+  the descriptions rule out every looser trigger.
 - **Explicit push (C22).** `pushed=yes` only proves *some* upstream, possibly on another remote.
 - **`state=MERGED` (C25).** `gh pr merge` success can mean "enqueued" or "auto-merge enabled"; deleting the
   only copy of a branch on that signal risks losing it. A squash/rebase merge leaves the local branch looking
