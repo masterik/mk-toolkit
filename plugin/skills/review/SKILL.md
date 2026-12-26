@@ -2,51 +2,30 @@
 name: review
 disable-model-invocation: true
 description: >-
-  Review local uncommitted changes or recent commits with CodeRabbit, Codex and Claude in parallel; verify
-  findings, apply worthwhile fixes. Full (default) or quick (CodeRabbit + Codex). Trigger on "review my
-  changes", "review the diff", "quick review", "review last N commits", "run codex and coderabbit", or before a
-  commit/PR. Local work only — not for GitHub PRs.
-argument-hint: "[quick|full]"
+  Review local uncommitted changes, recent commits or a branch for bugs, code smells and wrong docs, with fresh
+  subagents: the built-in /code-review, plus CodeRabbit and Codex when installed. Verifies findings, applies safe
+  fixes. Trigger on "review my changes", "review the diff", "review this branch", "review last N commits", "run
+  codex and coderabbit", or before a commit/PR. Local work only — not for GitHub PRs.
+argument-hint: "[range | paths] [without <reviewer>]"
 model: opus
 ---
 
-# Review changes (reviewers → verify → fix)
+# Review changes (find → verify → fix)
 
-A multi-source review of local work: independent reviewers find, this session reconciles, verifiers judge,
-this session fixes safe findings and asks on risky ones, then reports. Pipeline: **find → reconcile → verify →
-fix → report** — never collapse stages (a reviewer that fixes anchors on itself; a fixer that decides what is
-real rejects nothing). `review` runs no gate.
+Fresh reviewers find, a fresh verifier judges, this session fixes what is safe and asks about the rest. Never
+collapse the stages: this session may have written the code, so it neither reviews nor judges. **Never read a
+diff into this session.** Every subagent is fresh, never a fork of this conversation.
 
-**Read nothing up front.** `<refs>` is the absolute path of `../_shared/references/`, resolved against this
-skill's directory; reviewers and verifiers get reference paths under it and read them themselves
-(`../_shared/references/agent-delegation.md` has the brief rules). **Never read a diff into this session.**
-
-Every finding carries `[surface, severity]`: surface `code` · `comments` · `docs` · `tests` ·
-`config`/`build`; severity `critical` (data loss, security hole, crash on a reachable path) · `major` (wrong
-runtime behaviour, broken contract) · `minor` (real defect, contained impact; prose defects are always minor).
-Counts are always by tag.
-
-| stage | who | enters this session |
-| --- | --- | --- |
-| 1 scope | this session, one `facts.sh` call | run dir, stat, file list |
-| 2 screen, find | 1 secret screen, then 2 (quick) or 4 (full) subagents, parallel, strongest model | ≤10 lines each: path written, counts by tag, lenses not covered |
-| 3 reconcile | this session, by `triage-reconcile.md` | the capped findings; out: `reconciled.md` |
-| 4 verify | 1 fresh subagent per batch (strongest model) | one line per finding: id + verdict |
-| 5 fix | this session | the findings acted on, in full |
-| 6 report | this session | the summary |
+Not covered, and the report says so: whether the change does what a spec asked, whether tests are missing or weak,
+and, when only code changed, whether it made any docs stale. `review` runs no gate.
 
 ## 1. Scope
 
 **What**: uncommitted changes (default when dirty) or commits (`HEAD~3..HEAD`; a branch: `<merge-base>..HEAD`
 from `git merge-base <base> HEAD`, or the base's newer commits read as removals), limited to any paths the user
-names. Both in play → confirm which, or review both and note the split. Ask only if genuinely ambiguous.
+names. Both in play → ask which, or review both. Nothing in scope → say so and stop.
 
-**Mode**: **full** (four reviewers, eight lenses — the default) or **quick** (CodeRabbit + Codex on
-`bugs`/`impl`; no Claude craft reviewer, no built-in `/code-review`, no `adversarial`). In order: the text
-after the skill name (`quick`/`full`); an explicit signal ("quick review", "fast pass", "just check for bugs");
-else full. Quick is a deliberate narrower scope, never described as a degraded run.
-
-Then one call; the path is relative to this skill's directory — resolve it and run it absolute
+One call; the path is relative to this skill's directory — resolve it and run it absolute
 (`../_shared/references/output-discipline.md`):
 
 ```bash
@@ -54,14 +33,12 @@ bash ../_shared/scripts/facts.sh review --run --range <range>
 ```
 PowerShell (Windows): run it as `../_shared/references/powershell.md` says.
 
-Omit `--range` for a dirty tree. Keep `run_dir=` as `<run-dir>` and `<refs>` for every later step and brief
-(re-running `--run` opens a second directory).
+Omit `--range` for uncommitted changes. Keep `run_dir=` as `<run-dir>`; re-running `--run` opens a second
+directory.
 
-**Goal** (one or two lines), in order: the user or a spec/plan agreed this session; the branch name; the
-commit messages; the ticket. Say which; with none, say so and expect lower confidence
-(`../_shared/references/workflow-contract.md`, rule 3).
-
-Write `<run-dir>/scope.md`: range, stat, file list, goal, **mode**, and **one diff command per layer** in scope:
+Write `<run-dir>/scope.md`: the range, the paths, the file list split into **docs** (Markdown and other prose,
+skills and agent instructions included) and **code** (everything else), and **one diff command per layer** in
+scope:
 
 | layer | command |
 | --- | --- |
@@ -72,62 +49,68 @@ Write `<run-dir>/scope.md`: range, stat, file list, goal, **mode**, and **one di
 
 Never `git diff HEAD` for uncommitted work: it omits new files and hides a staged edit undone in the tree.
 
-## 2. Run the reviewers in parallel
+## 2. Find
 
-Read [reviewers.md](reviewers.md) now — the secret screen, the roster per mode, each brief, the findings file
-shape, invocation details, fallback and the wait bound. **Screen first: no external reviewer starts before it
-returns `clean`.** Then spawn every reviewer **in one message**. All are **read-only**.
+**Search for secrets first, in every review**: `../_shared/references/secret-search.md`, every layer in scope. Write
+the hits to `<run-dir>/findings-secrets.md` in the reviewers' format, severity critical. **A hit or a failed search
+→ no external reviewer runs**; the others still do. The user may clear the hits as harmless and ask for them.
 
-## 3. Reconcile
+Read [reviewers.md](reviewers.md): each reviewer's brief, the findings file, failures. Brief rules: `../_shared/references/agent-delegation.md`.
 
-Read `<refs>/triage-reconcile.md`, then every `findings-<source>.md` that exists. Apply **its** rule — the only
-dedupe rule — and write `<run-dir>/reconciled.md`. No subagent, no reading the code. In doubt whether two
-entries are one problem, keep both and flag.
+| reviewer | looks for | runs |
+| --- | --- | --- |
+| **bugs** | wrong behaviour, through the built-in `/code-review` | code changed |
+| **smells** | the smell list, and the repo's own written rules | code changed |
+| **docs** | claims that don't match reality, contradictions | docs changed |
+| **CodeRabbit**, **Codex** | anything wrong, broadly | installed, signed in, and no secret found |
 
-**Count sources honestly**: expected = reviewers **launched** (normally 2 quick, 4 full). A source
-with no file is missing; never create an empty file to make the count line up.
+The user can leave any out ("without Codex") or name the only ones to run. Spawn every reviewer **in one
+message**, so none sees another's findings.
 
-## 4. Verify
+## 3. Verify
 
-Batch the `F` findings **by file** (a file's findings stay together; fold small files until each batch holds
-≥3; ≤~8 batches; a handful in total is one batch). Write each batch to `<run-dir>/verify-<batch>.md` (ids,
-locations, every source's wording, reviewers, flags) and spawn **one subagent per batch in one message**, each
-given only its batch file, `scope.md` and `<refs>/triage-verify.md`. **Never verify in this session, however
-few**: it may have written the code. Subagents must be fresh, never a fork of this conversation. A host with no
-subagents → verify here and say so in the report. No findings → skip to step 6.
+**Never verify in this session, however few the findings.** Every file empty → skip to step 5. Otherwise spawn
+one fresh subagent (strongest model) with `scope.md`, the `findings-*.md` paths and the absolute path of
+[verify.md](verify.md), which it follows: it merges duplicates, judges each finding against the code, and writes
+`<run-dir>/verified.md`. More than ~20 findings → split the changed files between 2–4 verifiers in one message,
+each with its own output file (`verified-<n>.md`) and first id (`F1`, `F101`, …); the last also takes findings
+outside the listed files.
 
-Each writes `<run-dir>/verdicts-<batch>.md` and returns one line per finding:
-`id → confirmed | refined | rejected | immaterial | pre_existing | duplicate of F<n>` (corrected fields on
-`refined`, one clause on `rejected`/`immaterial`). Verifiers **look for no new problems**.
+**Check the tally**: findings in = the secret hits + the sum the reviewers reported, and in + extra from splits = `F` entries +
+merged away + not worth it + rejected. A gap goes back to the same verifier; what stays unjudged is reported as unverified,
+above the findings.
 
-`rejected` leaves the report; `duplicate of F<n>` folds into `F<n>` (reviewers join); `immaterial` and
-`pre_existing` get their own sections, **out of the counts**.
+## 4. Fix
 
-## 5. Fix — auto-fix safe, ask on risky
+- **Safe → fix**: unambiguous, small, behaviour-preserving, or a clearly correct missing check.
+- **Risky → ask first**: changes intended behaviour, a public contract, data or migrations, concurrency or
+  security posture; or a refactor beyond the finding's site (most smells).
+- **A secret** → ask, never edit: the finding's remedy depends on how far it got (`secret-search.md`).
+- **`question`** → ask, never edit. **`pre-existing`** → report, leave alone.
 
-Read bodies from `reconciled.md` **only for findings being acted on**.
+Every fix passes three checks:
 
-- **Safe → fix**: unambiguous, low-risk, behaviour-preserving (typo, a clearly correct missing check, an
-  obvious off-by-one, dead code, lint, a missing `await`, a stale comment, a tighter type).
-- **Risky → ask first**: changes behaviour, public API/contracts, data/migrations, concurrency or security
-  posture, or the fix is a judgement call or a broad refactor.
-- **Not worth fixing → skip**, one-line reason.
+1. **Sweep for the shape, not the site.** Name the defect as a construct ("a switch testing only one end") and
+   search the repo for the pattern. Fix every occurrence in the changed code; report the others.
+2. **Enumerate what you touched**: every enum value, branch, copied field and error case (absent, malformed,
+   empty), not only the one that prompted the fix. A docs fix: every file stating the same fact.
+3. **Re-read the finding, then the fix**: it must remove the mechanism named, not just the example.
 
-Read `<refs>/fix-checks.md` before the first fix; **every fix passes its three checks**. The shape sweep is
-one `rg` call here when the shape greps; delegate to a cheaper-model subagent (file:line list back) only when it
-needs judgement to recognise or spans the whole repo. Group related safe fixes, in the surrounding style.
+Fixes go to the working tree only. Do not commit unless asked; `../_shared/references/git-safety.md` applies.
 
-**Optional second round** over the fixes: a new run directory, `bugs` + `impl` only, nothing below `major`,
-never a `docs` pass over prose you just wrote, and reviewers never see the previous round's findings.
+## 5. Report
 
-## 6. Report
+Form: `../_shared/references/summary-format.md`. In order:
 
-Apply the verdicts onto `reconciled.md` (refine, drop `rejected`, fold duplicates, split `F3a`/`F3b`). **Every
-`F` id needs exactly one verdict**: an id with none goes back to verification; only one that cannot be
-re-verified is reported unverified, named above the counts.
-
-Then write the closing message by [closing.md](closing.md).
-
-Do not commit unless asked. Follow `../_shared/references/git-safety.md`: fixes go to the working tree only;
-never rewrite pushed history, force-push, commit or push as a side effect. This skill's own files go in
-`<run-dir>` or `$TMPDIR`, never the working tree.
+1. The verdict in one bold line: `**Verdict:** 3 findings — 2 fixed, 1 needs your decision.`
+2. Anything that weakens it: a reviewer that failed or was held back, secrets found (location and kind,
+   never the value) or a search that failed, unverified findings. **Never call a partial review clean.**
+3. The findings: `id | severity | file:line | problem | status` (`fixed`, `needs decision`, `skipped`), by
+   severity. Below the table, for each one not self-evident from its row: trigger, consequence, fix, and the
+   reviewers when more than one raised it.
+4. Pre-existing problems, and findings skipped or judged not worth fixing: one line each, with the reason. The
+   number rejected.
+5. Scope: the range or layers, who ran and who was not installed, not signed in or left out; not checked: spec fit, test
+   quality, docs left stale (when the docs reviewer didn't run), and the gate (fixes are unbuilt and untested here); the run directory.
+6. The decisions, last: per risky finding or question, the proposed fix, the alternative, and leaving it as is.
+   None → "nothing needed from you".

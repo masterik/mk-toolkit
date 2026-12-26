@@ -87,25 +87,28 @@ reference lists.
 | C33 | Verify against the surviving root after a worktree removal | `finish/SKILL.md` · "`<surviving-root>` once (`primary=`)" |
 | C34 | `wt merge` flags only turn defaults off; never `--config-set` | `_shared/references/worktree.md` · "`--config-set` accepts unknown keys silently" |
 | C35 | Never `git worktree remove` the harness's own worktree | `_shared/references/worktree.md` · "never `git worktree remove` it from inside itself" |
-| C36 | Review: never read a diff into the main session | `review/SKILL.md` · "**Never read a diff into this session.**" |
-| C37 | Review: an empty findings file means "looked, found nothing" | `review/reviewers.md` · "**Nothing at or above the bar → write the file empty and say so.**" |
-| C38 | Codex: `--wait --write`, launched inside the reviewed tree | `review/reviewers.md` · "**`--wait --write`, appended to the task text.**" |
-| C39 | Silent reviewer: ask once, ~10 min, then missing | `review/reviewers.md` · "Still no file after ~10 minutes" |
-| C40 | Expected sources = launched; never fake an empty file | `review/SKILL.md` · "expected = reviewers **launched**" |
-| C41 | Every `F` id needs exactly one verdict | `review/SKILL.md` · "`F` id needs exactly one verdict**" |
-| C42 | Quick is by design, never described as degraded | `review/closing.md` · "never a partial run" |
-| C43 | Second round: narrow, never sees the last round's findings | `review/SKILL.md` · "**Optional second round**" |
-| C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked." |
+| C36 | Review: never read a diff into the main session | `review/SKILL.md` · "diff into this session.**" |
+| C37 | Review: an empty findings file means "looked, found nothing" | `review/reviewers.md` · "**Nothing found → write the file empty and say so.**" |
+| C38 | Codex: `--wait --write`, launched inside the reviewed tree | `review/reviewers.md` · "**`--wait --write`, appended to the task"; "launched **from inside the reviewed" |
+| C39 | Silent reviewer: ask once, ~10 min, then missing | `review/reviewers.md` · "**Still no file after ~10 minutes → missing.**" |
+| C40 | A missing reviewer is reported, never faked; a partial review is never clean | `review/reviewers.md` · "create its file for it"; `review/SKILL.md` · "**Never call a partial review clean.**" |
+| C41 | Every raw finding is accounted for: listed, merged or rejected | `review/SKILL.md` · "**Check the tally**"; `review/verify.md` · "In + splits = the other four added up." |
+| C42 | Spec fit, test quality, and docs made stale by a code-only change are out of scope, and the report says so | `review/SKILL.md` · "Not covered, and the report says so" |
+| C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked" |
 | C54 | Never commit on the base; stop before staging and propose a branch | `commit/SKILL.md` · "**Never commit on the base.**" |
 | C55 | Coverage is checked for every commit plan, delegated or not, against `status:` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
 | C56 | PR test evidence is only what ran or a commit records | `create-pr/SKILL.md` · "**How tested is evidence, never a claim**" |
 | C57 | A created PR is read back against the preview | `create-pr/SKILL.md` · "**Read it back**" |
 | C64 | `create-pr` alone is model-invocable, and only on an explicit request | `create-pr/SKILL.md` · "Use only when the user asks to create or" |
-| C58 | Review: no external reviewer before a clean secret screen; hits never quote the value | `review/SKILL.md` · "**Screen first: no external reviewer starts before it"; `review/reviewers.md` · "**never the value**" |
+| C58 | Review: secrets are searched in every review; a hit or a failed search holds back external reviewers | `review/SKILL.md` · "**Search for secrets first, in every review**"; "no external reviewer runs**" |
+| C65 | Secret search: each commit, not only the net diff; an error is not "none"; never the value | `_shared/references/secret-search.md` · "**Each commit, not only the net diff**"; "**a failed search, never "; "**Never repeat the" |
+| C66 | Commit: the secret search runs on the staged layer before every commit | `commit/SKILL.md` · "**Then run the secret search**" |
+| C67 | CodeRabbit and Codex: sign-in is checked before spawning | `review/reviewers.md` · "**Check the sign-in before spawning**" |
 | C59 | Review: one diff command per layer, never `git diff HEAD` | `review/SKILL.md` · "Never `git diff HEAD` for uncommitted work" |
-| C60 | Review: verdicts come from fresh subagents, however few findings | `review/SKILL.md` · "**Never verify in this session, however" |
+| C60 | Review: verdicts come from a fresh subagent, however few findings | `review/SKILL.md` · "**Never verify in this session, however few the findings.**" |
 | C61 | Built-in `/code-review`: explicit `medium`, in a subagent, with a fallback | `review/reviewers.md` · "Always pass the level: `medium`"; "**No such skill (another host, or it cannot run in a subagent)**" |
-| C62 | A smell is minor and names the next change it makes harder | `_shared/references/lenses-craft.md` · "A smell is a **judgement call**"; `_shared/references/review-severity.md` · "### A code smell is minor" |
+| C62 | A smell is minor and names the next change it makes harder | `review/reviewers.md` · "A smell is a **judgement call**"; "A smell is always minor." |
+| C63 | The verifier adds no findings and fixes nothing | `review/verify.md` · "**Don't look for new problems**" |
 | C45 | Cleanup: every `-D` states its proof | `cleanup/SKILL.md` · "stating the proof as you run it" |
 | C46 | Cleanup: `origin=claude-code` worktree → ask | `cleanup/SKILL.md` · "a worktree with `origin=claude-code`" |
 | C47 | Cleanup: a missing remote ref is not divergence | `cleanup/SKILL.md` · "never report \"couldn't find remote ref\" as divergence" |
@@ -155,14 +158,22 @@ reference lists.
   (`PUT …/pulls/{n}/merge-async`, states `pending`/`merged`/`enqueued`/`failed`) is what `gh stack` wraps.
 - **Surviving root (C33).** The feature worktree directory is gone after removal; a call pinned to it, or a
   cwd inside it, fails instead of verifying.
-- **Review independence (C36–C44).** A full review is tens of thousands of tokens; reviewers that see each
+- **Review independence (C36–C44, C60).** A full review is tens of thousands of tokens; reviewers that see each
   other anchor; a reviewer that fixes anchors on itself. An absent findings file and an empty one mean
   different things downstream. `codex:codex-rescue` must not poll a job it backgrounded and, without
   `--wait`, ends its turn while Codex runs; without `--write` Codex runs read-only and the write fails with
-  "session filesystem policy prohibits writes". A `docs` pass over fresh prose finds defects in the last
-  round's sentences forever.
-- **Secret screen (C58).** `commit` checks for secrets, but `review` usually runs first and sends the change to
-  outside services. The screen covers the change, not the repo.
+  "session filesystem policy prohibits writes".
+- **Three questions, one verifier (C41, C42, C63).** `review` had two modes, eight lenses, six shared references
+  and a merge stage in the main session. Now: bugs, smells, docs, and one fresh verifier that merges and
+  judges. Spec fit and test quality are left for a `validate` skill (`backlog.md`); the report names them so
+  silence isn't read as approval.
+- **Secret search (C58, C65, C66).** A secret is a problem whether or not an outside service sees the change, so
+  the search runs in every review and before every commit. It replaced a screening subagent: about 160,000 tokens
+  a run, and its only hit was the author line of a public manifest, unchanged by the change. `-G` skips unchanged
+  lines. Personal data has no pattern: reviewers report it, too late to hold back CodeRabbit and Codex (accepted).
+  Measured: a secret added and removed inside a branch shows in `git log -G`, not in `git diff -G`.
+- **Sign-in first (C67).** An installed, signed-out tool costs a subagent only to fail. `codex login status` exits
+  1 when signed out; what `coderabbit auth status` exits with was not checked, hence "go by the text".
 - **Layers (C59).** `git diff HEAD` nets staged and unstaged edits: a staged edit undone in the tree shows as no
   change while the next commit still contains it. No `git diff` lists untracked files.
 - **Fresh verifiers (C60).** The session that wrote the code is the worst judge of findings against it; small
@@ -181,5 +192,5 @@ reference lists.
   (`docs/ideas/other-agents.md`). A skill that names one as required stalls there; name the capability,
   mark the Claude Code tool as one way to get it, and give the fallback.
 - **Bundle design.** Nothing project-specific is hardcoded; compose `git`/`gh`/`wt`, never re-encode git
-  logic; a missing review tool's lenses go to a Claude subagent; the main session holds decisions, evidence
+  logic; an uninstalled review tool is named, not replaced; the main session holds decisions, evidence
   lives in the run directory; a script only for a mechanical invariant.

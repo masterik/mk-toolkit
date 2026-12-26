@@ -41,6 +41,9 @@ Breaking one is a design error, not a trade-off.
 
 - **Rest of epic [#59](https://github.com/masterik/mk-toolkit/issues/59)**:
   Windows: PowerShell hosts, scripts via Git Bash, and without it (#58).
+- **`validate` skill** (no issue yet): what `review` leaves out. Does the change do what the spec, issue or plan
+  asked (missing, partial, wrong, unrequested), and would the tests catch it breaking? Adding a skill
+  touches the workflow contract.
 - **`review` inline mode** ([#57](https://github.com/masterik/mk-toolkit/issues/57)): standalone,
   moved out of #59 (2026-11-25).
 

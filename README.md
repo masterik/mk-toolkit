@@ -15,7 +15,7 @@ Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk]
 | Skill | Does |
 | --- | --- |
 | `commit` | Stage intentionally; split into logical Conventional Commits. |
-| `review` | Review the diff or recent commits with CodeRabbit, Codex, Claude and the built-in `/code-review` (`quick` uses the first two), after a secret screen; verify findings; apply worthwhile fixes. |
+| `review` | Review the diff, recent commits or a branch for bugs, smells and wrong docs: fresh subagents, the built-in `/code-review`, a secret search, and CodeRabbit and Codex when installed; verify findings; apply safe fixes. |
 | `create-pr` | Commit, push, open a GitHub PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete branches and worktrees that are provably merged; ask about the rest. |
@@ -26,7 +26,7 @@ Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk]
 Each skill runs alone, in any order.
 
 **Usage.** Ask in plain words ("commit this", "review my changes", "open a PR", "where are we?"),
-or call a skill directly as `/mkit:<skill>`, for example `/mkit:review quick`. A typical branch:
+or call a skill directly as `/mkit:<skill>`, for example `/mkit:review without codex`. A typical branch:
 
 ```
 edit → /mkit:commit → /mkit:review → /mkit:create-pr   (or /mkit:finish to merge locally)

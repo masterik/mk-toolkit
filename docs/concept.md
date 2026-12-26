@@ -23,7 +23,7 @@ many tool calls into two small, tested scripts.
 
 - **Judgement in Markdown, mechanics in code only where it saves calls.** Skills decide commit
   boundaries, severity, and whether a fix is safe. Two bundled scripts gather facts and classify
-  branches; skills find and run the gate themselves; `review` dedupes its findings in prose. When the
+  branches; skills find and run the gate themselves; `review` dedupes and verifies its findings in prose. When the
   split is unclear, a script reports candidates and the skill picks.
 - **Compose, don't replace.** Orchestrate `git`, `gh`, CodeRabbit, Codex and (optionally) `wt`. The
   scripts never stage, merge, push or edit your files. Their writes are limited to remote-tracking refs
@@ -50,7 +50,7 @@ many tool calls into two small, tested scripts.
 | Skill | Does |
 | --- | --- |
 | `commit` | Stage intentionally; split into logical Conventional Commits. |
-| `review` | CodeRabbit, Codex, Claude and the built-in `/code-review` (or `quick`: the first two) over the diff or recent commits; verify findings, fix the worthwhile ones. |
+| `review` | Bugs (built-in `/code-review`), smells and docs, plus CodeRabbit and Codex when installed, over the diff, recent commits or a branch; verify findings, fix the safe ones. |
 | `create-pr` | Commit, push, open a PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete provably merged branches and worktrees; ask about the rest. |
@@ -59,8 +59,8 @@ many tool calls into two small, tested scripts.
 | `shorten` | Rewrite text shorter (returns it) or a doc file (edits it in place); input always named. |
 
 Every skill but `shorten` shares one reference bundle, [`_shared/`](../plugin/skills/_shared/README.md). It covers git
-safety, Conventional Commits, gate detection, worktrees, review severity and lenses, triage, agent
-delegation, output discipline and plain-English writing.
+safety, Conventional Commits, gate detection, worktrees, agent delegation, output discipline and plain-English
+writing.
 
 ## How it fits
 

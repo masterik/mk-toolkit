@@ -30,7 +30,7 @@ no skill reads them ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 | --- | --- | --- |
 | `gh` | `create-pr`, `finish`, `cleanup` | `create-pr` can't open a PR; `cleanup` classifies from git alone (`gh=gh-missing`) |
 | `wt` ([Worktrunk](https://worktrunk.dev)) | `finish`, worktree classification | plain `git worktree remove` |
-| `rg` (ripgrep) | `review`'s fix-checks sweep | slower `grep -E` |
+| `rg` (ripgrep) | `review`'s sweep for a fixed defect's other sites | slower `grep -E` |
 | `gh stack` ([github/gh-stack](https://github.com/github/gh-stack)) | `create-pr`/`finish` on stacked PRs | no stacked PRs |
 
 ```bash
@@ -39,10 +39,10 @@ gh auth login
 gh extension install github/gh-stack
 ```
 
-**Extra reviewers.** `review` uses four sources: CodeRabbit (CLI or plugin), Codex (CLI or plugin),
-Claude, and Claude Code's built-in `/code-review`. Any of them can be missing. CodeRabbit and Codex get code
-only after a secret screen of the change comes back clean. The skill redistributes the work, says so, and never reports
-a partial review as clean.
+**Extra reviewers.** `review` runs its own Claude reviewers (bugs and smells when code changed, docs when docs
+changed), and adds CodeRabbit and Codex (each CLI or plugin) when installed and signed in. Those two get code
+only when the secret search of the change finds nothing. One that can't run is named in the report, not replaced; a
+partial review is never reported as clean.
 
 ## Fewer permission prompts
 

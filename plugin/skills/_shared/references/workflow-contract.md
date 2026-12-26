@@ -39,7 +39,7 @@ A run directory (`facts.sh --run`, under `$TMPDIR`) belongs to one call: scratch
 | step | needs | derives when absent | leaves behind |
 | --- | --- | --- | --- |
 | `commit` | a dirty tree | — | the commits, messages saying why |
-| `review` | a diff + a goal | goal from the user or a spec in the session, then branch, commits, ticket | findings, verdicts, fixes applied |
+| `review` | a diff | — | findings, verdicts, fixes applied |
 | `create-pr` | commits + a branch | commits first, inline | the PR: its body, gate verdict |
 | `finish` | a merge-able branch | commits first, inline | the merge, the cleanup |
 
