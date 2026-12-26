@@ -50,7 +50,7 @@ many tool calls into two small, tested scripts.
 | Skill | Does |
 | --- | --- |
 | `commit` | Stage intentionally; split into logical Conventional Commits. |
-| `review` | CodeRabbit, Codex and Claude (or `quick`: the first two) over the diff or recent commits; verify findings, fix the worthwhile ones. |
+| `review` | CodeRabbit, Codex, Claude and the built-in `/code-review` (or `quick`: the first two) over the diff or recent commits; verify findings, fix the worthwhile ones. |
 | `pr` | Commit, push, open a PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete provably merged branches and worktrees; ask about the rest. |

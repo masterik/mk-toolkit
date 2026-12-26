@@ -55,6 +55,25 @@ Duplication is often deliberate and right: two occurrences are not yet a pattern
 readable, and repetition keeping two modules independent buys something real. Flag it only when you can name
 the shared form and show it costs nothing.
 
+**Smells** (Fowler, *Refactoring*), beside the duplication and needless generality above:
+
+| smell | looks like | usual fix |
+| --- | --- | --- |
+| mysterious name | the name doesn't say what it does or holds | rename |
+| feature envy | a method working mostly on another type's data | move it to that data |
+| data clumps | the same few values always passed together | one type |
+| primitive obsession | a bare string or number standing for a domain concept | a small type |
+| repeated switches | the same branching on one type in several places | polymorphism or one shared map |
+| shotgun surgery | one logical change needs edits in many files | gather it in one module |
+| divergent change | one module changes for unrelated reasons | split it |
+| message chains | `a.b().c().d()` through objects the caller shouldn't know | hide the walk |
+| middle man | a type that mostly forwards | call the target |
+| refused bequest | a subtype ignoring or disabling what it inherits | composition |
+
+A smell is a **judgement call**: report it only when the change introduces or worsens it **and** you can name
+the next change it makes harder or riskier. Start the title with the smell's name. Always `minor`. A documented
+project rule or an established local pattern overrides the list.
+
 ## tests — whether they would catch anything
 
 Review the tests, not the production code behind them. Read a neighbouring test file first, so what you call a

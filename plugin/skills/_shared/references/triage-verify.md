@@ -48,7 +48,7 @@ finding is rejected, not dismissed as minor.
 1. **Can it happen?** Name the input or state that triggers it. A path no caller reaches, a branch guarded
    upstream, or a condition the type system excludes is immaterial.
 2. **Does it matter when it happens?** Name the consequence — wrong output, data loss, a crash, a security
-   hole, a maintainer misled. An outcome nobody would observe is immaterial.
+   hole, a maintainer misled, or for a code smell the named next change it makes harder. An outcome nobody would observe is immaterial.
 3. **Is the fix worth it?** Severity measures the value of fixing; **blast radius measures the cost.** Name
    the fix, then its reach: does it stay at the finding's site, or edit shared code, alter a signature,
    restructure control flow, change what callers see? A restructuring larger than the problem it removes is

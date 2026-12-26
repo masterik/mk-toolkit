@@ -96,6 +96,15 @@ reference lists.
 | C42 | Quick is by design, never described as degraded | `review/closing.md` · "never a partial run" |
 | C43 | Second round: narrow, never sees the last round's findings | `review/SKILL.md` · "**Optional second round**" |
 | C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked." |
+| C54 | Never commit on the base; stop before staging and propose a branch | `commit/SKILL.md` · "**Never commit on the base.**" |
+| C55 | Coverage is checked for every commit plan, delegated or not, against `status:` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
+| C56 | PR test evidence is only what ran or a commit records | `pr/SKILL.md` · "**How tested is evidence, never a claim**" |
+| C57 | A created PR is read back against the preview | `pr/SKILL.md` · "**Read it back**" |
+| C58 | Review: no external reviewer before a clean secret screen; hits never quote the value | `review/SKILL.md` · "**Screen first: no external reviewer starts before it"; `review/reviewers.md` · "**never the value**" |
+| C59 | Review: one diff command per layer, never `git diff HEAD` | `review/SKILL.md` · "Never `git diff HEAD` for uncommitted work" |
+| C60 | Review: verdicts come from fresh subagents, however few findings | `review/SKILL.md` · "**Never verify in this session, however" |
+| C61 | Built-in `/code-review`: explicit `medium`, in a subagent, with a fallback | `review/reviewers.md` · "Always pass the level: `medium`"; "**No such skill (another host, or it cannot run in a subagent)**" |
+| C62 | A smell is minor and names the next change it makes harder | `_shared/references/lenses-craft.md` · "A smell is a **judgement call**"; `_shared/references/review-severity.md` · "### A code smell is minor" |
 | C45 | Cleanup: every `-D` states its proof | `cleanup/SKILL.md` · "stating the proof as you run it" |
 | C46 | Cleanup: `origin=claude-code` worktree → ask | `cleanup/SKILL.md` · "a worktree with `origin=claude-code`" |
 | C47 | Cleanup: a missing remote ref is not divergence | `cleanup/SKILL.md` · "never report \"couldn't find remote ref\" as divergence" |
@@ -147,6 +156,17 @@ reference lists.
   `--wait`, ends its turn while Codex runs; without `--write` Codex runs read-only and the write fails with
   "session filesystem policy prohibits writes". A `docs` pass over fresh prose finds defects in the last
   round's sentences forever.
+- **Secret screen (C58).** `commit` checks for secrets, but `review` usually runs first and sends the change to
+  outside services. The screen covers the change, not the repo.
+- **Layers (C59).** `git diff HEAD` nets staged and unstaged edits: a staged edit undone in the tree shows as no
+  change while the next commit still contains it. No `git diff` lists untracked files.
+- **Fresh verifiers (C60).** The session that wrote the code is the worst judge of findings against it; small
+  reviews used to be verified there to save one subagent.
+- **Built-in level (C61).** With no level, `/code-review` reuses the one the user typed last, which can be a
+  costly one.
+- **No zero-context patches (C4).** `git diff -U0` with `git apply --unidiff-zero` splits finer, but dropping an
+  earlier hunk silently shifts the later ones: measured, a line meant to follow line 8 landed after line 11,
+  exit 0.
 - **Cleanup `-D` (C45).** `-d` checks against whatever is checked out — a `merged` branch may be an
   ancestor of `develop` while you stand on `main`; a `merged-pr` branch is by definition not a local ancestor.
 - **Protected paths (A24).** `~/.claude` is a protected region: an allowlist entry there looked right and

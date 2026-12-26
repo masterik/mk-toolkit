@@ -21,7 +21,7 @@ are `tests/*.bats` at the repo root.
 | `remote.md` | which remote: `facts.sh` keys, when to ask, `gh --repo` | `pr`, `finish`, `cleanup` (several remotes, or one the user names) |
 | `stacked-prs.md` | detecting a GitHub stack and the calls that change on one | `pr`, `finish` (stacked only) |
 | `agent-delegation.md` | briefs, return budgets, one writer per file, model per stage | `commit` (large tree), `review` |
-| `review-severity.md`, `lenses-correctness.md`, `lenses-craft.md` | the severity bar and the eight lenses | `review`'s reviewers |
+| `review-severity.md`, `lenses-correctness.md`, `lenses-craft.md` | the severity bar, the eight lenses and the smell list | `review`'s reviewers |
 | `triage-reconcile.md`, `triage-verify.md`, `fix-checks.md` | dedupe rule, verdicts, the three checks per fix | `review` steps 3–5 |
 | `plain-english.md` | register, levels, visuals | `explain`, `recap` |
 

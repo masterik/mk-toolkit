@@ -11,10 +11,11 @@ decision.`), then one `##` heading per section:
 
 1. **Verdict** — real findings, fixed, needing a decision, anything blocking.
 2. **Mode** — which ran and what was **not run by design** ("Mode: quick — CodeRabbit + Codex (bugs, impl);
-   architecture/quality/tests/docs/comments and adversarial not run"). Worded unlike item 3: a deliberate
+   built-in /code-review, architecture/quality/tests/docs/comments and adversarial not run"). Worded unlike item 3: a deliberate
    scope, never a partial run.
 3. **Completeness** — sources expected vs reported. A failed or missing source, and its uncovered lenses, go
-   above every finding.
+   above every finding. So do secret-screen hits (location and kind, never the value) and the reviewers they
+   held back.
 4. **Scope** — range, shortstat, reviewers that actually ran, lenses no source carried.
 5. **Counts** — one line by tag: "2 `[code, major]`, 1 `[docs, minor]`". Never a bare "3 findings".
 6. **Findings** — a table first, one row per finding: `id | [surface, severity] | file:line | title |

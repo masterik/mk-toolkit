@@ -24,6 +24,11 @@ wrong the claim is. Report it; never promote it for being badly wrong.
 consumer does wrong. Human-facing prose is never that, however prominent. (In a repo whose product *is*
 agent-executed markdown — skills, prompts, schema descriptions — the exception is the normal case.)
 
+### A code smell is minor
+
+A smell from the `quality` lens's list breaks nothing when it runs, so it is **minor**, and a finding only when
+its body names the concrete next change it makes harder or riskier. Without that it is a style preference.
+
 ## Tag every finding `[surface, severity]`
 
 One bracket before the title. Surface says *where the risk is*, severity *how bad*:
@@ -62,7 +67,8 @@ Every reviewer gets these, whichever tool it is:
 - a defect on a line this change did not touch — **unless the change makes it reachable**
 - anything a linter, compiler or type checker catches — mechanical, and out of scope for a reviewer
 - a lint or vet rule the code silences deliberately, directive visible
-- a missing test, missing doc or general-quality observation the project's own rules do not ask for
+- a missing test, missing doc or general-quality observation the project's own rules do not ask for (a listed
+  smell with its cost named, or a missing test with its defect named, is allowed)
 - a nitpick a senior engineer reading this diff would not raise
 - a behaviour change that is plainly the point of the change
 

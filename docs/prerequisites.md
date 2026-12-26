@@ -39,8 +39,9 @@ gh auth login
 gh extension install github/gh-stack
 ```
 
-**Extra reviewers.** `review` uses three sources: CodeRabbit (CLI or plugin), Codex (CLI or plugin)
-and Claude. Any of them can be missing. The skill redistributes the work, says so, and never reports
+**Extra reviewers.** `review` uses four sources: CodeRabbit (CLI or plugin), Codex (CLI or plugin),
+Claude, and Claude Code's built-in `/code-review`. Any of them can be missing. CodeRabbit and Codex get code
+only after a secret screen of the change comes back clean. The skill redistributes the work, says so, and never reports
 a partial review as clean.
 
 ## Fewer permission prompts

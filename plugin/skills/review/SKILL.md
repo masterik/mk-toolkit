@@ -29,21 +29,22 @@ Counts are always by tag.
 | stage | who | enters this session |
 | --- | --- | --- |
 | 1 scope | this session, one `facts.sh` call | run dir, stat, file list |
-| 2 find | 2 (quick) or 3 (full) subagents, parallel, strongest model | ≤10 lines each: path written, counts by tag, lenses not covered |
+| 2 screen, find | 1 secret screen, then 2 (quick) or 4 (full) subagents, parallel, strongest model | ≤10 lines each: path written, counts by tag, lenses not covered |
 | 3 reconcile | this session, by `triage-reconcile.md` | the capped findings; out: `reconciled.md` |
-| 4 verify | 1 subagent per batch (strongest model), or this session on a handful | one line per finding: id + verdict |
+| 4 verify | 1 fresh subagent per batch (strongest model) | one line per finding: id + verdict |
 | 5 fix | this session | the findings acted on, in full |
 | 6 report | this session | the summary |
 
 ## 1. Scope
 
-**What**: uncommitted changes (default when dirty) or commits (`HEAD~3..HEAD`, `<base>..HEAD`). Both in play →
-confirm which, or review both and note the split. Ask only if genuinely ambiguous.
+**What**: uncommitted changes (default when dirty) or commits (`HEAD~3..HEAD`; a branch: `<merge-base>..HEAD`
+from `git merge-base <base> HEAD`, or the base's newer commits read as removals), limited to any paths the user
+names. Both in play → confirm which, or review both and note the split. Ask only if genuinely ambiguous.
 
-**Mode**: **full** (three reviewers, eight lenses — the default) or **quick** (CodeRabbit + Codex on
-`bugs`/`impl`; no Claude craft reviewer, no `adversarial`). In order: the text after the skill name (`quick`/`full`); an
-explicit signal ("quick review", "fast pass", "just check for bugs"); else full. Quick is
-a deliberate narrower scope, never described as a degraded run.
+**Mode**: **full** (four reviewers, eight lenses — the default) or **quick** (CodeRabbit + Codex on
+`bugs`/`impl`; no Claude craft reviewer, no built-in `/code-review`, no `adversarial`). In order: the text
+after the skill name (`quick`/`full`); an explicit signal ("quick review", "fast pass", "just check for bugs");
+else full. Quick is a deliberate narrower scope, never described as a degraded run.
 
 Then one call; the path is relative to this skill's directory — resolve it and run it absolute
 (`../_shared/references/output-discipline.md`):
@@ -60,12 +61,22 @@ Omit `--range` for a dirty tree. Keep `run_dir=` as `<run-dir>` and `<refs>` for
 commit messages; the ticket. Say which; with none, say so and expect lower confidence
 (`../_shared/references/workflow-contract.md`, rule 3).
 
-Write `<run-dir>/scope.md`: range, the command producing the diff, stat, file list, goal, **mode**.
+Write `<run-dir>/scope.md`: range, stat, file list, goal, **mode**, and **one diff command per layer** in scope:
+
+| layer | command |
+| --- | --- |
+| commits | `git diff <range>` |
+| staged | `git diff --cached` |
+| unstaged | `git diff` |
+| untracked | `git ls-files --others --exclude-standard`, then read each file whole |
+
+Never `git diff HEAD` for uncommitted work: it omits new files and hides a staged edit undone in the tree.
 
 ## 2. Run the reviewers in parallel
 
-Read [reviewers.md](reviewers.md) now — the roster per mode, each brief, the findings file shape, Codex's
-invocation, fallback and the wait bound — then spawn every reviewer **in one message**. All are **read-only**.
+Read [reviewers.md](reviewers.md) now — the secret screen, the roster per mode, each brief, the findings file
+shape, invocation details, fallback and the wait bound. **Screen first: no external reviewer starts before it
+returns `clean`.** Then spawn every reviewer **in one message**. All are **read-only**.
 
 ## 3. Reconcile
 
@@ -73,16 +84,17 @@ Read `<refs>/triage-reconcile.md`, then every `findings-<source>.md` that exists
 dedupe rule — and write `<run-dir>/reconciled.md`. No subagent, no reading the code. In doubt whether two
 entries are one problem, keep both and flag.
 
-**Count sources honestly**: expected = reviewers **launched** (2 quick, 3 full, per `scope.md`). A source
+**Count sources honestly**: expected = reviewers **launched** (normally 2 quick, 4 full). A source
 with no file is missing; never create an empty file to make the count line up.
 
 ## 4. Verify
 
 Batch the `F` findings **by file** (a file's findings stay together; fold small files until each batch holds
-≥3; ≤~8 batches). About five or fewer in total → verify here after reading `<refs>/triage-verify.md`, into
-`<run-dir>/verdicts-all.md`. Otherwise write each batch to `<run-dir>/verify-<batch>.md` (ids, locations,
-every source's wording, reviewers, flags) and spawn **one subagent per batch in one message**, each given only
-its batch file, `scope.md` and `<refs>/triage-verify.md`.
+≥3; ≤~8 batches; a handful in total is one batch). Write each batch to `<run-dir>/verify-<batch>.md` (ids,
+locations, every source's wording, reviewers, flags) and spawn **one subagent per batch in one message**, each
+given only its batch file, `scope.md` and `<refs>/triage-verify.md`. **Never verify in this session, however
+few**: it may have written the code. Subagents must be fresh, never a fork of this conversation. A host with no
+subagents → verify here and say so in the report. No findings → skip to step 6.
 
 Each writes `<run-dir>/verdicts-<batch>.md` and returns one line per finding:
 `id → confirmed | refined | rejected | immaterial | pre_existing | duplicate of F<n>` (corrected fields on

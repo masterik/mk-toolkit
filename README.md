@@ -15,7 +15,7 @@ Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk]
 | Skill | Does |
 | --- | --- |
 | `commit` | Stage intentionally; split into logical Conventional Commits. |
-| `review` | Review the diff or recent commits with CodeRabbit, Codex and Claude (`quick` uses the first two); verify findings; apply worthwhile fixes. |
+| `review` | Review the diff or recent commits with CodeRabbit, Codex, Claude and the built-in `/code-review` (`quick` uses the first two), after a secret screen; verify findings; apply worthwhile fixes. |
 | `pr` | Commit, push, open a GitHub PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete branches and worktrees that are provably merged; ask about the rest. |
