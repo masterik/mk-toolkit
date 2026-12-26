@@ -11,7 +11,7 @@ description: >-
 
 # Recap the work, in plain English
 
-Part of the **mkit** bundle, but outside the edit → commit → review → finish/pr line, like `cleanup`. This
+Part of the **mkit** bundle, but outside the edit → commit → review → finish/create-pr line, like `cleanup`. This
 is a status read, not a step. It is **read-only**: it opens no run directory, records nothing and
 changes nothing in the repo. Running it leaves no trace.
 

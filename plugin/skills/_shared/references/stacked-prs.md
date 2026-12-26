@@ -1,7 +1,7 @@
 # Stacked PRs (GitHub native)
 
 A stack is an ordered chain of PRs in one repo, each targeting the branch below it. GitHub owns the stack,
-its retargeting and rebasing; `pr` and `finish` only detect it and route around the calls that break on it.
+its retargeting and rebasing; `create-pr` and `finish` only detect it and route around the calls that break on it.
 No stack detected → the skill runs as usual.
 
 **Stacked work needs the `gh stack` extension** (`gh extension install github/gh-stack`; probe with
@@ -48,7 +48,7 @@ and **force-pushes** them, so it needs the user's explicit OK naming the branche
 stack is tracked (`gh stack view` exits 2 when none — then tell the user the upper branches need a fetch and
 rebase). Exit 3 = rebase conflict (state restored; resolve with `gh stack rebase`).
 
-## Create (for `pr`)
+## Create (for `create-pr`)
 
 Open the layer with `gh pr create --base <lower-branch>` as usual, then `gh stack link` (or `gh stack submit`
 when the stack is tracked locally). Same-repo branches only. A merged or queued PR cannot be unstacked.

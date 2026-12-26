@@ -3,9 +3,9 @@
 How mkit's steps compose. Every skill in the bundle is held to it.
 
 ```
-commit → review → pr ──┐
-                        ├─→ (merged)
-              finish ──┘
+commit → review → create-pr ──┐
+                              ├─→ (merged)
+                     finish ──┘
 
 cleanup   repo-wide gardening, not a step in the line
 explain   reading aid: the last answer or one session item, in plain English (runs nothing)
@@ -20,7 +20,7 @@ any order, with any subset of the others skipped.
 1. **Discover, then derive. Never demand.** Establish what you need by looking — the repo, its history and
    PR, the conversation. What you cannot find, derive a **thin version** of inline, and carry on.
 2. **No step sends the user to another step.** Do the thin version and say what you did. A step may inline
-   the minimum of the step immediately upstream (`pr` and `finish` commit); it never runs the whole of another
+   the minimum of the step immediately upstream (`create-pr` and `finish` commit); it never runs the whole of another
    skill, and never a step **downstream** of itself.
 3. **Say what you assumed**, in one clause: "no spec found — goal taken from the branch name, confidence
    lowered". A run that assumed something and reported a clean result has lied by omission.
@@ -40,7 +40,7 @@ A run directory (`facts.sh --run`, under `$TMPDIR`) belongs to one call: scratch
 | --- | --- | --- | --- |
 | `commit` | a dirty tree | — | the commits, messages saying why |
 | `review` | a diff + a goal | goal from the user or a spec in the session, then branch, commits, ticket | findings, verdicts, fixes applied |
-| `pr` | commits + a branch | commits first, inline | the PR: its body, gate verdict |
+| `create-pr` | commits + a branch | commits first, inline | the PR: its body, gate verdict |
 | `finish` | a merge-able branch | commits first, inline | the merge, the cleanup |
 
 A step with nothing to do says so and stops (`commit` on a clean tree): a completed run with an empty result,

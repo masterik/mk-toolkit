@@ -52,7 +52,7 @@ Every reviewer gets these, whichever tool it is:
 
 - **Read-only.** Read files, run read-only commands (`git diff`, `git log`, `rg`). Do not modify, delete,
   move, stage or commit anything, and do not write through a shell redirect. Reviewers report; the caller fixes.
-- **Do not run the tests, build or linter** — that's the quality gate's job (`pr`/`finish`), not the reviewer's.
+- **Do not run the tests, build or linter** — that's the quality gate's job (`create-pr`/`finish`), not the reviewer's.
 - **Point at a specific file and line.** A finding with no location cannot be verified.
 - **State the failure concretely**: the input or state, and what goes wrong because of it.
 - **Report the confidence you actually have**, not the confidence that keeps the finding alive.

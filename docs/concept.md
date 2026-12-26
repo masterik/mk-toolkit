@@ -51,7 +51,7 @@ many tool calls into two small, tested scripts.
 | --- | --- |
 | `commit` | Stage intentionally; split into logical Conventional Commits. |
 | `review` | CodeRabbit, Codex, Claude and the built-in `/code-review` (or `quick`: the first two) over the diff or recent commits; verify findings, fix the worthwhile ones. |
-| `pr` | Commit, push, open a PR, request reviewers. |
+| `create-pr` | Commit, push, open a PR, request reviewers. |
 | `finish` | Commit, merge into base (the open PR, or locally), delete the branch and worktree. |
 | `cleanup` | Delete provably merged branches and worktrees; ask about the rest. |
 | `explain` | Re-explain the last answer or one session item in plain English. |
@@ -102,9 +102,9 @@ The one exception is user-named: `shorten` edits the file you name.
 ## Workflow
 
 ```
-commit → review → pr ──┐
-                        ├─→ merged
-               finish ──┘
+commit → review → create-pr ──┐
+                              ├─→ merged
+                     finish ──┘
 cleanup · explain · recap · shorten   (outside the line)
 ```
 

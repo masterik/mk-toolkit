@@ -1,6 +1,6 @@
 # Which remote
 
-The one place the remote rule is written. `pr`, `finish` and `cleanup` never hardcode `origin` and never
+The one place the remote rule is written. `create-pr`, `finish` and `cleanup` never hardcode `origin` and never
 re-derive the answer: `facts.sh` resolves it (`--remote <name>` → `origin` → the lone remote → git's first).
 
 | Key | Meaning |
@@ -24,7 +24,7 @@ re-derive the answer: `facts.sh` resolves it (`--remote <name>` → `origin` →
    the default: repeat the skill's `facts.sh` call **without `--run`**, with `--remote <answer>` (and `--gh`
    / `--base` as before). `cleanup` passes the same `--remote` to `branch-status.sh`. Unattended or "just do
    it" → use `remote=` and call it a fallback in the report.
-3. **`remote=none`** — `pr` stops; `finish` takes the local path; `cleanup` skips its network calls.
+3. **`remote=none`** — `create-pr` stops; `finish` takes the local path; `cleanup` skips its network calls.
 
 ## Using it
 

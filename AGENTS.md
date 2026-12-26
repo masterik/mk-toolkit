@@ -85,11 +85,13 @@ Changing one of these needs an ADR.
   names its assumptions. Never tell the user to run another skill first, never run a downstream step.
   Contract: [`workflow-contract.md`](plugin/skills/_shared/references/workflow-contract.md).
 - **User-invoked only**: every `SKILL.md` sets `disable-model-invocation: true` (Codex and Copilot CLI
-  ignore it).
+  ignore it). One exception: `create-pr`, so the desktop app's Create PR button can reach it; its description
+  limits it to an explicit request.
 - **Judgement in Markdown, mechanical facts in scripts.** Unclear → the script reports candidates, the skill
   chooses.
-- **Size**: `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`pr`/`finish` loads ≤ ~6K tokens of skill text. Link
-  each reference at the step that uses it, no up-front list. Rationale goes in `skill-invariants.md`.
+- **Size**: `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`create-pr`/`finish` loads ≤ ~6K tokens of skill
+  text. Link each reference at the step that uses it, no up-front list. Rationale goes in
+  `skill-invariants.md`.
 - **Cutting or moving a rule updates its row** in `skill-invariants.md`; each quoted phrase must still
   `grep -F` in its file.
 - **Keep `../_shared/…` links relative.** Skills run `bash ../_shared/scripts/<name>.sh`, resolved against

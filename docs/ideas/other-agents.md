@@ -121,7 +121,7 @@ Already decided in #59:
 Follows from the table, for whoever ports a skill:
 
 - `.agents/skills` is the one project path both agents read; `.claude/skills` misses Codex.
-- Under Codex's default sandbox, `commit`, `pr` and `finish` hit an approval on every `git commit`
+- Under Codex's default sandbox, `commit`, `create-pr` and `finish` hit an approval on every `git commit`
   and `gh` call; that is the agent's gate, not a failure to report.
 - A skill that asks a structured question needs a plain-text fallback in Codex default mode; on the
   Copilot coding agent, which runs unattended, it takes the default instead.
@@ -131,7 +131,7 @@ Follows from the table, for whoever ports a skill:
 
 Documented, not fixed (#56). Per host, on top of the table above:
 
-- **All other hosts:** `model:` is ignored, so `commit`/`pr`/`finish` run on the session's
+- **All other hosts:** `model:` is ignored, so `commit`/`create-pr`/`finish` run on the session's
   model. Skill arguments (`review quick`, `explain eli5`) are read from the request text.
 - **Codex and Copilot CLI:** `disable-model-invocation:` and `argument-hint:` are ignored too, so
   any skill may trigger on a plain request instead of only by name. Copilot VS Code

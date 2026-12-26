@@ -84,7 +84,7 @@ matches the plan, first-pass CI success, eval pass rate.
 mkit is already shaped like this playbook:
 
 - **Its planned seven-step workflow is the Build-to-Deploy half:** `brainstorm` → `spec` → `implement` →
-  `commit` → `review` → `pr`/`finish` (the first three are unbuilt, M8; the rest ship).
+  `commit` → `review` → `create-pr`/`finish` (the first three are unbuilt, M8; the rest ship).
 - **The binary owns "controls enforced by configuration":** the gate, its fingerprinted ledger,
   findings validation, the sandbox audit.
 - **The worklog is close to an audit trail.**
@@ -96,7 +96,7 @@ mkit is already shaped like this playbook:
 | Build (plan) | `mkit plan frontier/blocked/validate` planned (M8) | No drift check, no recorded plan approval |
 | Build (context) | `AGENTS.md` written by hand | No loop from repeated mistakes back into it |
 | Test | `mkit gate run` + ledger; `review` verify step | No test-first protection, no evals for mkit's own skills |
-| Deploy | `review` (findings), `pr`, `finish`, `sandbox-audit` | No `REVIEW.md` policy, no finding ratings, no protected paths |
+| Deploy | `review` (findings), `create-pr`, `finish`, `sandbox-audit` | No `REVIEW.md` policy, no finding ratings, no protected paths |
 | Maintain | `recap`, worklog | No path from incident or scan to intent, no metrics |
 
 **One adaptation runs through the whole doc: an artifact is not always a file.** The playbook
@@ -301,7 +301,7 @@ chain:
 **[skill] `triage`: from incident or scan to intent.** The playbook's loop closes by writing
 diagnoses as intents. A `triage` skill takes a failed CI run (`gh run view --log-failed`), a scan
 finding or a bug report, and diagnoses it read-only. It then either proposes a small fix, which
-goes through `commit` → `pr`, or drafts an `intent.md`, which goes back to Plan. Every dismissal
+goes through `commit` → `create-pr`, or drafts an `intent.md`, which goes back to Plan. Every dismissal
 records a reason in the worklog. It's judgement throughout, so it stays a skill.
 
 **[skill] `scan`: scheduled security review.** `review`'s pipeline (find → reconcile → verify)

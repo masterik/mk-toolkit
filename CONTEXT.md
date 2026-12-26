@@ -32,7 +32,7 @@ The conventional-commit kind (`feat`, `fix`, `docs`, …). A fixed vocabulary fr
 - A setting resolves named by the user → **Discovered value** → **Default** → asked; each area's rule sits in the skill that uses it.
 - A gate's **Discovered value** prefers the repo's own task-runner recipe (just, make, Taskfile, deno tasks) over the language's standard command.
 - The same **Remote** also decides which HEAD names the default branch.
-- Reviewers: a list the user names replaces `pr`'s per-path `CODEOWNERS` match; with none, the match runs.
+- Reviewers: a list the user names replaces `create-pr`'s per-path `CODEOWNERS` match; with none, the match runs.
 - The spec store is mattpocock's `docs/agents/issue-tracker.md`, read never written.
 
 ## Flagged ambiguities

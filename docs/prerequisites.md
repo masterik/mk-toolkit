@@ -28,10 +28,10 @@ no skill reads them ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 
 | Tool | Used by | Without it |
 | --- | --- | --- |
-| `gh` | `pr`, `finish`, `cleanup` | `pr` can't open a PR; `cleanup` classifies from git alone (`gh=gh-missing`) |
+| `gh` | `create-pr`, `finish`, `cleanup` | `create-pr` can't open a PR; `cleanup` classifies from git alone (`gh=gh-missing`) |
 | `wt` ([Worktrunk](https://worktrunk.dev)) | `finish`, worktree classification | plain `git worktree remove` |
 | `rg` (ripgrep) | `review`'s fix-checks sweep | slower `grep -E` |
-| `gh stack` ([github/gh-stack](https://github.com/github/gh-stack)) | `pr`/`finish` on stacked PRs | no stacked PRs |
+| `gh stack` ([github/gh-stack](https://github.com/github/gh-stack)) | `create-pr`/`finish` on stacked PRs | no stacked PRs |
 
 ```bash
 brew install gh ripgrep worktrunk/tap/worktrunk
@@ -78,14 +78,14 @@ export GOCACHE="$TMPDIR/go-build" GOMODCACHE="$TMPDIR/go-mod" GOLANGCI_LINT_CACH
 
 | Skill / command | Hosts |
 | --- | --- |
-| `pr`, `finish`, `cleanup` (`branch-status.sh`) | `api.github.com`, `github.com` |
+| `create-pr`, `finish`, `cleanup` (`branch-status.sh`) | `api.github.com`, `github.com` |
 | `facts.sh <skill> --gh` | `api.github.com` |
-| `pr`, `finish`, `cleanup` | your remote's host |
+| `create-pr`, `finish`, `cleanup` | your remote's host |
 | `review`'s external reviewers | whatever `codex` and `coderabbit` call |
 
 If GitHub is unreachable, `cleanup` still classifies from git. It reports `fetch=failed` plus
-`gh=gh-unauthenticated` or `gh=gh-error`. `pr` can't open a PR without `api.github.com`: `facts.sh --gh`
-reports `pr=gh-error`, and `pr`/`finish` stop on it.
+`gh=gh-unauthenticated` or `gh=gh-error`. `create-pr` can't open a PR without `api.github.com`: `facts.sh --gh`
+reports `pr=gh-error`, and `create-pr`/`finish` stop on it.
 
 ### Gotchas
 

@@ -16,10 +16,10 @@ are `tests/*.bats` at the repo root.
 | `git-safety.md` | the never-list, pinned `<git>`, inline shell shape, branches | every repo-scoped skill |
 | `output-discipline.md` | `facts.sh` contract, run dir, where a write lands, bounded output | every repo-scoped skill, for the `facts.sh` call |
 | `summary-format.md` | the closing message's form and how a decision is asked | every skill with a report |
-| `quality-gate.md` | find the gate, run it, the one reuse rule, a delegated diagnosis | `pr`, `finish` |
+| `quality-gate.md` | find the gate, run it, the one reuse rule, a delegated diagnosis | `create-pr`, `finish` |
 | `worktree.md` | local merge and teardown per `cleanup_path`; `wt merge` style flags | `finish` (local path), `cleanup` |
-| `remote.md` | which remote: `facts.sh` keys, when to ask, `gh --repo` | `pr`, `finish`, `cleanup` (several remotes, or one the user names) |
-| `stacked-prs.md` | detecting a GitHub stack and the calls that change on one | `pr`, `finish` (stacked only) |
+| `remote.md` | which remote: `facts.sh` keys, when to ask, `gh --repo` | `create-pr`, `finish`, `cleanup` (several remotes, or one the user names) |
+| `stacked-prs.md` | detecting a GitHub stack and the calls that change on one | `create-pr`, `finish` (stacked only) |
 | `agent-delegation.md` | briefs, return budgets, one writer per file, model per stage | `commit` (large tree), `review` |
 | `review-severity.md`, `lenses-correctness.md`, `lenses-craft.md` | the severity bar, the eight lenses and the smell list | `review`'s reviewers |
 | `triage-reconcile.md`, `triage-verify.md`, `fix-checks.md` | dedupe rule, verdicts, the three checks per fix | `review` steps 3–5 |

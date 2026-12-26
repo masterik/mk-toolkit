@@ -260,7 +260,7 @@ reads that file when present, falling back to transcripts otherwise.
   commit, open questions) just before compaction. `recap` already reads the worklog, so post-compaction
   recaps stop depending on what the summary kept.
 - **Worklog written by observation.** A `tool.call` hook sees a successful `git commit`,
-  `gh pr create` or merge and calls `mkit worklog append` itself. Today `commit`/`review`/`pr`/`finish`
+  `gh pr create` or merge and calls `mkit worklog append` itself. Today `commit`/`review`/`create-pr`/`finish`
   each have to remember to write it.
 - **Confirmation enforced at the tool call.** `finish` and `cleanup` force-delete branches
   (`git branch -D`) and remove worktrees (`git worktree remove --force`). Holding those with `$.ui.ask`
@@ -277,7 +277,7 @@ reads that file when present, falling back to transcripts otherwise.
   returning JSON. Upside: no Bash, no output reshaping, no sandbox prompts, per-tool permissions.
   Downside: skills still need the Bash path when mods are off → two paths to maintain. Only worth it if
   the mod ever becomes required.
-- **CI watcher (terminal).** `$.clock.every` + `gh pr checks --json` after `pr`; band shows checks;
+- **CI watcher (terminal).** `$.clock.every` + `gh pr checks --json` after `create-pr`; band shows checks;
   `$.prompt.submit` when CI goes red. Desktop already has its own PR/CI monitor, so terminal only.
 - **Autocomplete.** `prompt.autocomplete` suggests finding ids after `/mkit:explain` (from the latest
   review run dir) and branch names in `cleanup`.
@@ -286,7 +286,7 @@ reads that file when present, falling back to transcripts otherwise.
   failed reviewer obvious. Inspired by Agent Flow / Claude Flightdeck on claudemod.com.
 - **Branch-state band.** Staged/unstaged counts, gate hit/miss, open PR, worklog head — read from
   `mkit … --json`. Shared by every skill.
-- **Secrets check before review.** Not a mod idea as such: `pr` and `review` send diffs to Codex and
+- **Secrets check before review.** Not a mod idea as such: `create-pr` and `review` send diffs to Codex and
   CodeRabbit, so a `secrets_suspect=` fact in `mkit facts` (binary, works on every host) would flag it.
   A mod could additionally hold the reviewer call. Inspired by Secret Redactor on claudemod.com.
 

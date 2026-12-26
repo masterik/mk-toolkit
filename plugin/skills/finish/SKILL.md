@@ -4,7 +4,7 @@ disable-model-invocation: true
 description: >-
   Commit, merge a feature branch into base, delete the branch, remove the worktree. Merges the open PR if
   one exists, else locally. Trigger on "finish this feature", "merge back and clean up", "merge into main
-  and clean up", "done with this feature". To open a PR, use pr.
+  and clean up", "done with this feature". To open a PR, use create-pr.
 model: sonnet
 ---
 
@@ -12,7 +12,7 @@ model: sonnet
 
 Commit, integrate into the base, tear down the branch and worktree. An open PR for this branch is merged *on
 GitHub*, respecting its checks and reviews; with none, the merge is local. This skill never *opens* a PR —
-work that needs review, a protected base, or a PR-only team → `pr`.
+work that needs review, a protected base, or a PR-only team → `create-pr`.
 
 ## Preconditions
 

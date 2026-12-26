@@ -1,6 +1,6 @@
 # Quality gate
 
-Run by `pr` and `finish`, once each, before the PR or the merge. **Nothing is hardcoded** — the commands come
+Run by `create-pr` and `finish`, once each, before the PR or the merge. **Nothing is hardcoded** — the commands come
 from the target repo.
 
 ## Find the gate

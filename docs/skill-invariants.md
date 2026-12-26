@@ -5,7 +5,7 @@ line that still enforces it, as `file` · "a phrase on that line" (paths under `
 whose phrase no longer matches is a rule that was cut or moved: fix the row or restore the rule — never
 drop it silently. Check: every phrase greps (`grep -F`) in its file.
 
-Size budget (#47): each `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`pr`/`finish` run loads ≤ ~6K tokens of
+Size budget (#47): each `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`create-pr`/`finish` run loads ≤ ~6K tokens of
 skill text (SKILL.md plus the references it reads). Links sit at the step that uses them; no up-front
 reference lists.
 
@@ -34,7 +34,7 @@ reference lists.
 | A24 | Never `/tmp`, never `~/.claude` | `_shared/references/output-discipline.md` · "never the literal `/tmp`, never `~/.claude/…`" |
 | A26 | Gate commands discovered, never hardcoded | `_shared/references/quality-gate.md` · "**Nothing is hardcoded**" |
 | A27 | Scopes discovered; a file's list is never re-derived | `commit/SKILL.md` · "the repo's list: pick from it, or say why none fits" |
-| A28 | Reviewers discovered, never hardcoded | `pr/SKILL.md` · "Never hardcode handles" |
+| A28 | Reviewers discovered, never hardcoded | `create-pr/SKILL.md` · "Never hardcode handles" |
 | A29 | Default branch always protected; kept names add, never substitute | `cleanup/SKILL.md` · "the default branch (always, whatever" |
 | A30 | A kept branch is never a merge target | `cleanup/SKILL.md` · "a kept branch is never a merge target" |
 | A31 | `clean=error` is not clean | `cleanup/SKILL.md` · "unreadable is not clean" |
@@ -60,10 +60,10 @@ reference lists.
 | C6 | A gap goes back to the same subagent | `_shared/references/agent-delegation.md` · "**On a gap, send the missing paths back to the same subagent**" |
 | C7 | Hunk-level judgement is never delegated (>~3 mixed files) | `commit/SKILL.md` · "**more than ~3 files are mixed**" |
 | C8 | Subject length never derived from history | `commit/SKILL.md` · "else ~72 chars; never derived from" |
-| C9 | `pr=` is tested for a URL, not non-emptiness | `pr/SKILL.md` · "Test for a URL, not non-emptiness." |
-| C10 | Re-count commits after an inline commit | `pr/SKILL.md` · "If step 1 committed, re-count" |
+| C9 | `pr=` is tested for a URL, not non-emptiness | `create-pr/SKILL.md` · "Test for a URL, not non-emptiness." |
+| C10 | Re-count commits after an inline commit | `create-pr/SKILL.md` · "If step 1 committed, re-count" |
 | C11 | Never load the branch diff to write prose | `_shared/references/output-discipline.md` · "**Never load a full branch diff to write prose.**" |
-| C12 | User-named reviewers → skip `CODEOWNERS` | `pr/SKILL.md` · "skip `CODEOWNERS` (no cross-check)" |
+| C12 | User-named reviewers → skip `CODEOWNERS` | `create-pr/SKILL.md` · "skip `CODEOWNERS` (no cross-check)" |
 | C13 | Gate reuse: one rule, never reported as `gate=ok` | `_shared/references/quality-gate.md` · "### Reusing a pass — one rule" |
 | C14 | A `check` recipe covering less falls through | `_shared/references/quality-gate.md` · "**Row 1 — read the recipe first.**" |
 | C15 | Unparseable manifest = undetected, never a pass | `_shared/references/quality-gate.md` · "the gate is **undetected**, never a pass" |
@@ -98,8 +98,9 @@ reference lists.
 | C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked." |
 | C54 | Never commit on the base; stop before staging and propose a branch | `commit/SKILL.md` · "**Never commit on the base.**" |
 | C55 | Coverage is checked for every commit plan, delegated or not, against `status:` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
-| C56 | PR test evidence is only what ran or a commit records | `pr/SKILL.md` · "**How tested is evidence, never a claim**" |
-| C57 | A created PR is read back against the preview | `pr/SKILL.md` · "**Read it back**" |
+| C56 | PR test evidence is only what ran or a commit records | `create-pr/SKILL.md` · "**How tested is evidence, never a claim**" |
+| C57 | A created PR is read back against the preview | `create-pr/SKILL.md` · "**Read it back**" |
+| C64 | `create-pr` alone is model-invocable, and only on an explicit request | `create-pr/SKILL.md` · "Use only when the user asks to create or" |
 | C58 | Review: no external reviewer before a clean secret screen; hits never quote the value | `review/SKILL.md` · "**Screen first: no external reviewer starts before it"; `review/reviewers.md` · "**never the value**" |
 | C59 | Review: one diff command per layer, never `git diff HEAD` | `review/SKILL.md` · "Never `git diff HEAD` for uncommitted work" |
 | C60 | Review: verdicts come from fresh subagents, however few findings | `review/SKILL.md` · "**Never verify in this session, however" |
@@ -133,7 +134,11 @@ reference lists.
 - **Plan coverage (C5–C7).** A delegated commit plan once dropped a changed file; re-reading the diff in the
   main session paid for the delegation twice. Per-hunk assignment does not survive a 20-line budget.
 - **`pr=` sentinels (C9).** Every sentinel is non-empty; a non-empty test showed `none` as a PR. A failed
-  lookup is `gh-error`, never `none`: `none` is what `pr` opens a PR on, and what `finish` merges locally on.
+  lookup is `gh-error`, never `none`: `none` is what `create-pr` opens a PR on, and what `finish` merges locally on.
+- **Model-invocable `create-pr` (C64).** The Claude desktop app's Create PR button sends its own
+  `<create-pr-command>` prompt (shown as `/create-pr`): no gate, reviewers or read-back, and no setting to
+  change it. A user's `CLAUDE.md` rule can hand that prompt to this skill, but only if the model may load it.
+  The skill commits and pushes, so the description rules out every looser trigger.
 - **Explicit push (C22).** `pushed=yes` only proves *some* upstream, possibly on another remote.
 - **`state=MERGED` (C25).** `gh pr merge` success can mean "enqueued" or "auto-merge enabled"; deleting the
   only copy of a branch on that signal risks losing it. A squash/rebase merge leaves the local branch looking

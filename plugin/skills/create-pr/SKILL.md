@@ -1,9 +1,9 @@
 ---
-name: pr
-disable-model-invocation: true
+name: create-pr
 description: >-
-  Commit, push, and open a GitHub PR with description and reviewers. Trigger on "create/open/make a PR",
-  "submit for review", "push a branch for merge". Remote path — local merge is finish.
+  Commit, push, and open a GitHub PR with description and reviewers. Use only when the user asks to create or
+  open a pull request now, or the message is the desktop app's create-pr-command block. Never because work
+  looks finished, a PR is merely mentioned, or only a commit, push, review or merge was asked for.
 model: sonnet
 ---
 
@@ -22,7 +22,7 @@ Confirm if unclear: **base** (default `main`; another open feature branch → st
 it and run it absolute. A key or exit not named here: `../_shared/references/output-discipline.md`.
 
 ```bash
-bash ../_shared/scripts/facts.sh pr --run --base <base> --gh
+bash ../_shared/scripts/facts.sh create-pr --run --base <base> --gh
 ```
 PowerShell (Windows): run it as `../_shared/references/powershell.md` says.
 

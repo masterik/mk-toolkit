@@ -32,7 +32,7 @@ decision.`), then one `##` heading per section:
     answer. Always printed; "none" when empty. **Pre-existing** problems get their own section, out of the
     counts, one entry each with file:line.
 11. **Run directory** — the `<run-dir>` path; whether a second round ran (and its result). Say a fixed tree is
-    unverified here: `review` does not build or test; that runs at `pr`/`finish`.
+    unverified here: `review` does not build or test; that runs at `create-pr`/`finish`.
 
 End on the decision the user has to make, or "nothing needed from you", as its own short paragraph.
 

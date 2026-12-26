@@ -3,14 +3,14 @@ name: commit
 disable-model-invocation: true
 description: >-
   Stage and split local changes into logical Conventional Commits. Trigger on "commit", "split into
-  commits", or a commit-message question. Commits only — merge is finish, PR is pr.
+  commits", or a commit-message question. Commits only — merge is finish, a PR is create-pr.
 model: sonnet
 ---
 
 # Commit work
 
 Commits that are easy to review and safe to ship: only intended changes, logically scoped, messages saying
-what changed and why. This skill only commits — merge is `finish`, a PR is `pr`; it runs no quality gate.
+what changed and why. This skill only commits — merge is `finish`, a PR is `create-pr`; it runs no quality gate.
 
 Ask only if unclear: one commit or several (unsure → several small ones when changes are unrelated).
 Conventional Commits are required. Repo rules (scopes, subject length) are read, not asked.
