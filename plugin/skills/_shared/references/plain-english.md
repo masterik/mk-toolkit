@@ -22,10 +22,14 @@ subject.
 ## Writing rules
 
 - **One idea per sentence.** Aim for under 20 words. Split a sentence at "which", "because" or a semicolon.
+  Keep it whole when a half would be wrong alone: a condition or exception stays with what it changes.
 - **Common words over precise ones** when the meaning survives: "use" over "leverage", "check" over
   "validate", "stops" over "terminates". Keep a precise word when the meaning would change without it.
 - **Define a term once, where it first appears,** in plain words and in passing: "the quality gate (the
   repo's checks, such as lint, tests and build, that must pass before a PR or a merge)". Don't define it again later in the same answer.
+- **One term per thing.** Repeat the word; a synonym reads as a second thing. Repeat the noun when "it" or
+  "this" could mean two things.
+- **Condition before action, warning before the step it covers.** "If the merge fails, keep the branch."
 - **Concrete before abstract.** Give the example first, then the rule it shows.
 - **Active voice, named actors.** "`finish` deletes the branch", not "the branch is deleted".
 - **No copying.** Never reuse the original answer's sentences. If the reader could have understood those
