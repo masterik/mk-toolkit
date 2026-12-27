@@ -8,7 +8,7 @@ Bash.
 
 ## Rules
 
-- Writing: follow @plugin/hooks/writing-rules.md.
+- Writing: follow @plugin/hooks/writing-rules.md
 - Plans: thorough and actionable. Include all requirements and specifications, in clear, ordered steps. Say
   what to do, not how; omit code unless essential for clarity.
 - **Never create, edit, write or delete anything in the real home folder without user's permission**.
