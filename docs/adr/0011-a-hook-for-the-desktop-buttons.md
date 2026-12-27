@@ -1,6 +1,7 @@
 # ADR 0011 — One hook, for the desktop app's Commit and Create PR buttons
 
 **Status:** accepted · **Date:** 2026-12-27
+**Decision 5 amended by** [ADR 0012](0012-always-on-writing-rules.md) (2026-12-27): four scripts, three hook events.
 **Amends** [ADR 0006](0006-standalone-skills-optional-binary.md) ("What `plugin/` may run": no hooks, exactly
 two scripts), [ADR 0008](0008-drop-the-binary.md) decisions 1 and 5 and its CI consequence, and
 [ADR 0010](0010-mods-in-this-repo.md) decision 4, which repeats it.

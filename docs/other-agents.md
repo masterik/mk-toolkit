@@ -1,7 +1,7 @@
 ---
 title: "Other agents — Codex and Copilot support for mkit's skills"
 date_created: 2026-11-13
-last_updated: 2026-11-25
+last_updated: 2026-12-27
 description: >
   Whether OpenAI Codex and GitHub Copilot can run mkit's SKILL.md skills, and which of the
   capabilities the skills lean on (discovery, frontmatter, bundled scripts, plugins, subagents,
@@ -11,7 +11,8 @@ description: >
 
 # Other agents — Codex and Copilot
 
-**Status:** findings, primary sources checked 2026-11-13 (#59 grilling session). Closes #54. The
+**Status:** findings, primary sources checked 2026-11-13 (#59 grilling session), later checks dated where they
+appear (the hooks: 2026-12-27). Closes #54. The
 decisions they fed are in [Implications](#implications). **UNVERIFIED** = not confirmed by a
 source; re-check before relying on it.
 
@@ -136,9 +137,14 @@ Documented, not fixed (#56). Per host, on top of the table above:
 - **Codex and Copilot CLI:** `disable-model-invocation:` and `argument-hint:` are ignored too, so
   any skill may trigger on a plain request instead of only by name. Copilot VS Code
   honours both.
-- **Codex and Copilot CLI:** the plugin's hook serves the Claude desktop app's buttons only. Per their docs both
-  load `hooks/hooks.json` (Codex asks to trust it first); it does nothing there, so declining is fine. Not
-  tested.
+- **Codex and Copilot CLI, buttons hook** (`UserPromptSubmit`): serves the Claude desktop app's buttons only. Per
+  their docs both load `hooks/hooks.json` (Codex asks to trust it first); this hook does nothing there. Not tested.
+- **Codex, writing rules** (ADR 0012): its docs (checked 2026-12-27) add the `additionalContext` of `SessionStart`
+  and `SubagentStart` hooks to the context, once the user trusts the hooks. Declined → no writing rules. Not tested.
+- **Copilot CLI, writing rules:** its docs (checked 2026-12-27) use `additionalContext` from `sessionStart` and
+  `subagentStart`; its built-in `general-purpose` agent fires no subagent event. Whether it accepts the nested
+  `hookSpecificOutput` form and the name `SubagentStart`: UNVERIFIED. Not tested.
+  Fallback: copy `plugin/hooks/writing-rules.md` into `~/.copilot/copilot-instructions.md`.
 - **Codex:** default `workspace-write` sandbox — every `git commit`, `git push`, `git fetch` and `gh`
   call asks for approval (`.git` read-only, network off). Structured questions only in Plan mode,
   so skills ask with a numbered list. `review`'s Claude subagent reviewers are #57 (standalone, outside #59).

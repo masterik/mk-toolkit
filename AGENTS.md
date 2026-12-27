@@ -1,19 +1,17 @@
 # AGENTS.md
 
 **mk-toolkit** — personal agentic-coding toolkit, shipped as a **plugin marketplace**: the **mkit** plugin
-(`plugin/`: standalone skills, shared references, three bash scripts, one hook) and theme **mods**
+(`plugin/`: standalone skills, shared references, bash scripts and hooks) and theme **mods**
 (`mods/`), all on one version. Skills orchestrate `git`, `gh` and review tools; no new git logic, `wt`
 optional. Targets Claude Code, Codex and Copilot; on Windows, PowerShell hosts with the scripts under Git
 Bash.
 
 ## Rules
 
-- Be clear, complete and concise: cut words, never facts. Brevity beats grammar and style.
+- Writing: follow @plugin/hooks/writing-rules.md
 - Plans: thorough and actionable. Include all requirements and specifications, in clear, ordered steps. Say
   what to do, not how; omit code unless essential for clarity.
-- **Never create, edit, write or delete anything in the real home folder** while testing or implementing.
-  Simulate a home folder in a throwaway dir under this repo or `$TMPDIR`; never point an env var (`HOME`,
-  etc.) at the real home or anywhere else outside the project. Only the user may authorize a write there.
+- **Never create, edit, write or delete anything in the real home folder without user's permission**.
 
 ## Commands
 
@@ -43,9 +41,9 @@ changed or not; never bump one by hand. The GitHub Release is the changelog, one
 | --- | --- |
 | `plugin/skills/<name>/SKILL.md` | one skill; a branch only it takes sits beside it (`finish/pr-merge.md`) |
 | `plugin/skills/_shared/` | references and `scripts/`; its `README.md` lists who reads what |
-| `plugin/hooks/` | the one hook: the desktop app's Commit and Create PR buttons → the skills |
+| `plugin/hooks/` | the hooks: the desktop app's Commit and Create PR buttons → the skills; `writing-rules.md` → each session and subagent where the hooks run |
 | `mods/<name>/` | one theme mod per folder |
-| `tests/*.bats` | tests for the three scripts |
+| `tests/*.bats` | tests for the plugin's scripts |
 | `tools/release.sh` | the only maintainer script |
 | `docs/` | not shipped; pointers below |
 
@@ -66,9 +64,11 @@ Changing one of these needs an ADR.
 
 - **Skills, plugins and mods only** ([ADR 0008](docs/adr/0008-drop-the-binary.md)): no binary, no compiled
   code, no Homebrew channel.
-- **`plugin/` = Markdown, manifests, exactly three scripts** (`facts.sh`, `branch-status.sh`,
-  `hooks/desktop-buttons.sh`) **and one hook** (`UserPromptSubmit`,
-  [ADR 0011](docs/adr/0011-a-hook-for-the-desktop-buttons.md)): no `hooks` key in a manifest, no `tests/`. A
+- **`plugin/` = Markdown, manifests, exactly four scripts** (`facts.sh`, `branch-status.sh`,
+  `hooks/desktop-buttons.sh`, `hooks/writing-rules.sh`) **and three hook events** (`UserPromptSubmit`,
+  [ADR 0011](docs/adr/0011-a-hook-for-the-desktop-buttons.md); `SessionStart` and `SubagentStart`, for the
+  writing rules only, [ADR 0012](docs/adr/0012-always-on-writing-rules.md)): no `hooks` key in a manifest, no
+  `tests/`. A
   `Stop`/`SubagentStop` hook is ruled out: its `additionalContext` renders in the transcript every turn. The
   `SessionStart` check for missing tools was removed on purpose; that gap is accepted. Any
   hook: plugin-root `hooks/hooks.json`, **no `matcher`** (mistyped = silently never runs), silent and exit 0
@@ -103,6 +103,8 @@ Changing one of these needs an ADR.
 - **Inline shell = plain `git`/`gh` calls**: no `$(…)`, pipes, heredocs or `&&`. Each script call links
   [`powershell.md`](plugin/skills/_shared/references/powershell.md) (Git's own `bash.exe` by path, never a
   bare or WSL `bash`).
+- **`hooks/writing-rules.md` reaches every mkit user's sessions and subagents, wherever the hooks run**: keep it
+  generic and under 2,000 bytes. It yields to the user, the project, the output style and the running skill.
 - **Degradation sentences name a working remedy or say "human-run"**, detected at the first call, each worded
   in one place only.
 

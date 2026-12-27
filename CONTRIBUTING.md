@@ -25,8 +25,8 @@ skills, scripts, manifests and mods. Read it before changing any of them; it app
 
 ## Tests
 
-`tests/*.bats` test the plugin's three scripts: argv (the hook: stdin) goes in; stdout and the exit status come out, in a
-throwaway repo under `$TMPDIR` (`bats tests/`). `mods/*/tests/*.test.ts` test each mod (`just mods`).
+`tests/*.bats` test the plugin's scripts (`bats tests/`): argv (`desktop-buttons.sh`: stdin) goes in; stdout and the
+exit status come out. `facts.bats` and `branch-status.bats` run in a throwaway repo under `$TMPDIR`. `mods/*/tests/*.test.ts` test each mod (`just mods`).
 
 - **Never touch the real home directory.** Don't point `HOME` or any other variable at it.
 - Don't simplify an assertion whose comment names a measured failure.

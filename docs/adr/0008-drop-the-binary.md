@@ -7,7 +7,8 @@
 `mods/`, not `masterik/mk-mods`) and the CI consequence (CI also validates and tests each mod);
 [ADR 0011](0011-a-hook-for-the-desktop-buttons.md) (2026-12-27): decisions 1 and 5 (`plugin/` has three scripts and
 one hook; a fourth script needs an ADR) and the CI consequence (bats covers the hook's script; the PowerShell smoke
-call still runs the two in `_shared/scripts/`).
+call still runs the two in `_shared/scripts/`);
+[ADR 0012](0012-always-on-writing-rules.md) (2026-12-27): the same decisions again (four scripts, three hook events).
 
 ## Context
 
