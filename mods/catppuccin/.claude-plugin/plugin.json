@@ -1,6 +1,6 @@
 {
   "name": "catppuccin",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "license": "MIT",
   "description": "Soothing pastel Catppuccin colors for the desktop app: Latte by day, Frappé, Macchiato or Mocha by night, with your pick of accent. /catppuccin switches.",
   "userConfig": {
