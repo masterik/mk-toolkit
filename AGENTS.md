@@ -8,12 +8,10 @@ Bash.
 
 ## Rules
 
-- Be clear, complete and concise: cut words, never facts. Brevity beats grammar and style.
+- Writing: follow @plugin/hooks/writing-rules.md.
 - Plans: thorough and actionable. Include all requirements and specifications, in clear, ordered steps. Say
   what to do, not how; omit code unless essential for clarity.
-- **Never create, edit, write or delete anything in the real home folder** while testing or implementing.
-  Simulate a home folder in a throwaway dir under this repo or `$TMPDIR`; never point an env var (`HOME`,
-  etc.) at the real home or anywhere else outside the project. Only the user may authorize a write there.
+- **Never create, edit, write or delete anything in the real home folder without user's permission**.
 
 ## Commands
 
