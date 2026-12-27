@@ -69,10 +69,8 @@ silent() {
 	silent
 }
 
-@test "hooks.json: runs this script on UserPromptSubmit only, with no matcher" {
-	# event names are the only capitalised keys
-	[ "$(grep -oE '"[A-Z][A-Za-z]*":' "$HOOKS/hooks.json")" = '"UserPromptSubmit":' ]
-	grep -qF 'bash \"${CLAUDE_PLUGIN_ROOT}/hooks/desktop-buttons.sh\"' "$HOOKS/hooks.json"
-	[ "$(grep -c '"command":' "$HOOKS/hooks.json")" = 1 ]
-	! grep -q matcher "$HOOKS/hooks.json"
+@test "hooks.json: runs this script on UserPromptSubmit" {
+	grep -A8 '"UserPromptSubmit":' "$HOOKS/hooks.json" |
+		grep -qF 'bash \"${CLAUDE_PLUGIN_ROOT}/hooks/desktop-buttons.sh\""'
+	[ "$(grep -c 'desktop-buttons.sh' "$HOOKS/hooks.json")" = 1 ]
 }

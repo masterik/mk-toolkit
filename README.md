@@ -30,6 +30,15 @@ In the Claude desktop app, the **Commit** and **Create PR** buttons use these sk
 stores and sends nothing. A click counts as your go-ahead; the skills still stop on the base branch, a suspected
 secret or a failed check.
 
+## Writing rules
+
+While mkit is enabled, a second [hook](plugin/hooks/writing-rules.sh) gives every session and subagent a short set
+of [writing rules](plugin/hooks/writing-rules.md), derived from ASD-STE100 (Simplified Technical English): short
+sentences, active voice, one term per concept, conditions before actions. They cover chat replies and everything
+the agent writes. Your request, your project's instructions and your output style win over them. To opt out, say so
+in your `CLAUDE.md` or `AGENTS.md`. Subagents that don't load that file, such as Claude Code's Explore and Plan, still
+get the rules; only disabling mkit or its hooks removes them everywhere.
+
 ## Install
 
 Needs `git`, `bash` and, for PRs, `gh`. Optional tools, sandbox and permissions:

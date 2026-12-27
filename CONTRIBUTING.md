@@ -25,7 +25,7 @@ skills, scripts, manifests and mods. Read it before changing any of them; it app
 
 ## Tests
 
-`tests/*.bats` test the plugin's three scripts: argv (the hook: stdin) goes in; stdout and the exit status come out, in a
+`tests/*.bats` test the plugin's scripts: argv (`desktop-buttons.sh`: stdin) goes in; stdout and the exit status come out, in a
 throwaway repo under `$TMPDIR` (`bats tests/`). `mods/*/tests/*.test.ts` test each mod (`just mods`).
 
 - **Never touch the real home directory.** Don't point `HOME` or any other variable at it.
