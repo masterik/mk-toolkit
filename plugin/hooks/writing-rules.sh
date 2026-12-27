@@ -9,6 +9,7 @@
 # exit:   always 0: on any trouble it prints nothing and the session starts without the rules.
 
 export LC_ALL=C
+set -o pipefail
 case "${1-}" in
 SessionStart | SubagentStart) ;;
 *) exit 0 ;;
@@ -18,9 +19,10 @@ rules="${BASH_SOURCE[0]%/*}/writing-rules.md"
 [ -s "$rules" ] || exit 0
 
 # One JSON string: drop control bytes (a Windows checkout's CR too) except tab and newline, escape \ and ",
-# turn tabs and newlines into \t and \n. The braces silence every step, and the shell if the file can't be read.
+# turn tabs and newlines into \t and \n. The braces silence every step, and the shell if the file can't be read;
+# a step that fails midway (pipefail) means no rules, never half of them.
 text="$({ tr -d '\000-\010\013-\037' <"$rules" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' |
-	awk '{ gsub(/\t/, "\\t"); printf "%s\\n", $0 }'; } 2>/dev/null)"
+	awk '{ gsub(/\t/, "\\t"); printf "%s\\n", $0 }'; } 2>/dev/null)" || exit 0
 [ -n "$text" ] || exit 0
 
 printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$1" "$text"

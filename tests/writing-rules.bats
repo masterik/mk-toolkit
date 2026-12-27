@@ -56,17 +56,16 @@ decode() {
 }
 
 # Claude Code can show a hook's stderr; `run` captures it too.
-@test "a failing step prints nothing, on stderr either" {
-	mkdir "$BATS_TEST_TMPDIR/hooks" "$BATS_TEST_TMPDIR/bin"
-	cp "$HOOKS/writing-rules.sh" "$HOOKS/writing-rules.md" "$BATS_TEST_TMPDIR/hooks/"
+@test "one step failing after partial output prints nothing, on stderr either" {
 	local tool
 	for tool in tr sed awk; do
-		printf '#!/bin/sh\necho "%s: broken" >&2\nexit 1\n' "$tool" >"$BATS_TEST_TMPDIR/bin/$tool"
-		chmod +x "$BATS_TEST_TMPDIR/bin/$tool"
+		mkdir "$BATS_TEST_TMPDIR/$tool"
+		printf '#!/bin/sh\necho partial\necho "%s: broken" >&2\nexit 1\n' "$tool" >"$BATS_TEST_TMPDIR/$tool/$tool"
+		chmod +x "$BATS_TEST_TMPDIR/$tool/$tool"
+		PATH="$BATS_TEST_TMPDIR/$tool:$PATH" run "$TEST_BASH" "$HOOKS/writing-rules.sh" SessionStart
+		[ "$status" -eq 0 ]
+		[ -z "$output" ]
 	done
-	PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$TEST_BASH" "$BATS_TEST_TMPDIR/hooks/writing-rules.sh" SessionStart
-	[ "$status" -eq 0 ]
-	[ -z "$output" ]
 }
 
 # Every session and subagent pays for it; Claude Code cuts a hook's context at 10,000 characters.
