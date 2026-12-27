@@ -34,7 +34,7 @@ silent() {
 @test "a space after the JSON colon still matches" {
 	run "$TEST_BASH" "$HOOKS/desktop-buttons.sh" <<<"{\"prompt\": \"$COMMIT\"}"
 	[[ "$output" == *'`mkit:commit`'* ]]
-	run "$TEST_BASH" "$HOOKS/desktop-buttons.sh" <<<'{"prompt": "<create-pr-command>\n"}'
+	run "$TEST_BASH" "$HOOKS/desktop-buttons.sh" <<<'{"prompt": "<create-pr-command>\n</create-pr-command>"}'
 	[[ "$output" == *'`mkit:create-pr`'* ]]
 }
 
@@ -53,6 +53,10 @@ silent() {
 	silent
 	run hook 'what is <create-pr-command>?'
 	silent
+	run hook '<create-pr-command>\nCreate a pull request.'
+	silent
+	run hook '<create-pr-command>\nCreate a pull request.\n</create-pr-command> But show it to me first.'
+	silent
 	run hook "the JSON was {\\\"prompt\\\":\\\"$COMMIT\\\"}"
 	silent
 }
@@ -66,7 +70,8 @@ silent() {
 }
 
 @test "hooks.json: runs this script on UserPromptSubmit only, with no matcher" {
-	grep -qF '"UserPromptSubmit"' "$HOOKS/hooks.json"
+	# event names are the only capitalised keys
+	[ "$(grep -oE '"[A-Z][A-Za-z]*":' "$HOOKS/hooks.json")" = '"UserPromptSubmit":' ]
 	grep -qF 'bash \"${CLAUDE_PLUGIN_ROOT}/hooks/desktop-buttons.sh\"' "$HOOKS/hooks.json"
 	[ "$(grep -c '"command":' "$HOOKS/hooks.json")" = 1 ]
 	! grep -q matcher "$HOOKS/hooks.json"

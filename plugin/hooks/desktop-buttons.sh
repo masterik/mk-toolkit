@@ -7,7 +7,8 @@
 # exit:   always 0: on any trouble the button works as it does without mkit.
 #
 # The match is on the raw JSON, so it needs no parser: inside a string value every quote is
-# escaped, so a message that merely quotes a button's prompt can't match.
+# escaped, so a message that merely quotes a button's prompt can't match. The Create PR
+# block must be the whole prompt, closing tag included.
 
 export LC_ALL=C
 input="$(cat 2>/dev/null)"
@@ -21,7 +22,8 @@ The user clicked the desktop app's Commit button. Load the `mkit:commit` skill a
 The click is the go-ahead: don't ask to confirm the split or the messages. Several commits are fine when changes are unrelated. Still stop and ask on the base branch, a suspected secret, or a failed git hook you can't fix.
 EOF
 	;;
-*'"prompt":"<create-pr-command>'* | *'"prompt": "<create-pr-command>'*)
+*'"prompt":"<create-pr-command>'*'</create-pr-command>"'* | \
+	*'"prompt": "<create-pr-command>'*'</create-pr-command>"'*)
 	cat <<'EOF'
 The user clicked the desktop app's Create PR button. Load the `mkit:create-pr` skill and follow it. If it is not available, follow the block as written.
 

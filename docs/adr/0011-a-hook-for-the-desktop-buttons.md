@@ -2,7 +2,8 @@
 
 **Status:** accepted · **Date:** 2026-12-27
 **Amends** [ADR 0006](0006-standalone-skills-optional-binary.md) ("What `plugin/` may run": no hooks, exactly
-two scripts) and [ADR 0010](0010-mods-in-this-repo.md) decision 4, which repeats it.
+two scripts), [ADR 0008](0008-drop-the-binary.md) decisions 1 and 5 and its CI consequence, and
+[ADR 0010](0010-mods-in-this-repo.md) decision 4, which repeats it.
 
 ## Context
 
@@ -20,7 +21,8 @@ in the maintainer's `~/.claude/CLAUDE.md`. A plugin can't ship `CLAUDE.md` rules
    it), running `hooks/desktop-buttons.sh`. On a button's prompt it adds the instruction to load the skill, plus
    the click rules. On any other message it prints nothing.
 2. **It only reads**: no file, git, network or state; no parser needed. It always exits 0.
-3. **Exact match only.** Quoting or extending a button's prompt is not a click.
+3. **Exact match only.** Quoting or extending a button's prompt is not a click. The Create PR
+   block matches from its opening tag to its closing tag, with nothing before or after.
 4. **The click rules live in the script only**, not in the skills: they apply to nothing else.
 5. **The limit becomes three scripts and one hook.** Another of either needs an ADR. `Stop`/`SubagentStop`
    stay ruled out.
