@@ -124,7 +124,7 @@ runs.
 | C69 | Never force-push unasked | `_shared/references/git-safety.md` · "**NEVER** force-push" |
 | C70 | No destructive command without a request or a stated reason | `_shared/references/git-safety.md` · "**NEVER** run destructive commands" |
 | C71 | Never edit git config | `_shared/references/git-safety.md` · "**NEVER** update git config" |
-| C72 | Never skip hooks unasked; a failed hook → fix, new commit | `_shared/references/git-safety.md` · "**NEVER** skip hooks"; "**fix the problem, make a NEW commit.**" |
+| C72 | Never skip hooks unasked; a failed hook → fix, new commit; never amend a pushed commit | `_shared/references/git-safety.md` · "**NEVER** skip hooks"; "**fix the problem, make a NEW commit.**"; "Never `--amend` a pushed commit" |
 
 ## Why (moved out of the skills)
 
