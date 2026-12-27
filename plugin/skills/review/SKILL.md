@@ -47,6 +47,9 @@ scope:
 | unstaged | `git diff` |
 | untracked | `git ls-files --others --exclude-standard`, then read each file whole |
 
+The user named paths → end every command with `-- '<path>' …`, and keep only those paths in the file list
+(`facts.sh` lists the whole change).
+
 Never `git diff HEAD` for uncommitted work: it omits new files and hides a staged edit undone in the tree.
 
 ## 2. Find
@@ -69,7 +72,8 @@ message**, so none sees another's findings.
 
 ## 3. Verify
 
-**Never verify in this session, however few the findings.** Every file empty → skip to step 5. Otherwise spawn
+**Never verify in this session, however few the findings.** Only exception: a host with no
+subagents (`reviewers.md`). Every file empty → skip to step 5. Otherwise spawn
 one fresh subagent (strongest model) with `scope.md`, the `findings-*.md` paths and the absolute path of
 [verify.md](verify.md), which it follows: it merges duplicates, judges each finding against the code, and writes
 `<run-dir>/verified.md`. More than ~20 findings → split the changed files between 2–4 verifiers in one message,

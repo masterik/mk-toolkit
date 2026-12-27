@@ -96,7 +96,7 @@ reference lists.
 | C42 | Spec fit, test quality, and docs made stale by a code-only change are out of scope, and the report says so | `review/SKILL.md` · "Not covered, and the report says so" |
 | C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked" |
 | C54 | Never commit on the base; stop before staging and propose a branch | `commit/SKILL.md` · "**Never commit on the base.**" |
-| C55 | Coverage is checked for every commit plan, delegated or not, against `status:` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
+| C55 | Coverage is checked for every commit plan, delegated or not, against `git status -uall` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
 | C56 | PR test evidence is only what ran or a commit records | `create-pr/SKILL.md` · "**How tested is evidence, never a claim**" |
 | C57 | A created PR is read back against the preview | `create-pr/SKILL.md` · "**Read it back**" |
 | C64 | Only `commit` and `create-pr` are model-invocable, and only on an explicit request | `commit/SKILL.md` · "Use only when the user asks to commit now"; `create-pr/SKILL.md` · "Use only when the user asks to create or" |

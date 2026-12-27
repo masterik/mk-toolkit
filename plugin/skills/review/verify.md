@@ -12,7 +12,7 @@ wording, the highest severity, and every reviewer that raised it. One entry nami
 
 ## 2. Judge
 
-Open the file, read enough around it, give one verdict:
+For each finding, open the file it names at that place, read enough around it, give one verdict:
 
 | verdict | means |
 | --- | --- |

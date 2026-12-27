@@ -9,19 +9,22 @@ password, customer data or an internal hostname is left to whoever reads the dif
 AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22}|glpat-[A-Za-z0-9_-]{20}|xox[abeoprs]-[A-Za-z0-9-]{10}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20}|[rs]k_live_[A-Za-z0-9]{16}|AIza[A-Za-z0-9_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY|://[^/:@[:space:]]+:[^/@[:space:]]+@|([Pp]ass[Ww](or)?d|PASSW(OR)?D|[Pp]wd|PWD|[Ss]ecret|SECRET|[Tt]oken|TOKEN|[Aa][Pp][Ii][_-]?[Kk][Ee][Yy]|[Aa]ccess[_-]?[Kk]ey|ACCESS_KEY|AccountKey)[^[:alnum:][:space:]]?[[:space:]]*[:=][[:space:]]*[^[:alnum:][:space:]]?[A-Za-z+/_-]*[0-9][^[:space:]]{5}
 ```
 
-One call per layer in scope, each limited to the paths in scope when there are any (`-- <paths>`). They print
-file names, never the matching line:
+One call per layer in scope, each limited to the paths in scope when there are any (`-- '<path>' '<path>' …`, each
+quoted on its own: a name with a space, split in two, matches nothing). They print file names, never the matching
+line:
 
 | layer | command |
 | --- | --- |
-| each commit | `"<git>" -C "<toplevel>" log --format=%h -G'<pattern>' --name-only <range>` |
+| each commit | `"<git>" -C "<toplevel>" log -m --format=%h -G'<pattern>' --name-only <range>` |
 | commits, net | `"<git>" -C "<toplevel>" diff -G'<pattern>' --name-only <range>` |
 | staged | `"<git>" -C "<toplevel>" diff --cached -G'<pattern>' --name-only` |
 | unstaged | `"<git>" -C "<toplevel>" diff -G'<pattern>' --name-only` |
-| untracked | `"<git>" -C "<toplevel>" grep --untracked -lE '<pattern>' -- <untracked paths>` |
+| untracked | `"<git>" -C "<toplevel>" grep --untracked -lE '<pattern>' -- '<path>' '<path>' …` |
 
 **Each commit, not only the net diff**: a secret added in one commit and removed in a later one is gone from the
-diff and still gets pushed. `-G` matches added and removed lines, so an unchanged line never counts.
+diff and still gets pushed. `-G` matches added and removed lines, so an unchanged line never counts. `-m`
+searches merge commits too, which `git log` otherwise skips: a secret can enter while resolving a conflict. It also
+lists what a merge brought in from the base; a line the base already has is not this change's.
 
 No output = no match (`git grep` then exits 1). Any other error = **a failed search, never "no secrets"**.
 

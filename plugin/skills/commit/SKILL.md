@@ -43,7 +43,7 @@ Then this repo's commit rules, discovered every run:
    - **Never commit on the base.** `branch=` equal to `default_branch=` (or `main`/`master`), or
      `detached=yes` → stop before staging: propose a branch name (`../_shared/references/git-safety.md`,
      "Branches") and create it with `git switch -c <name>` once the user agrees; the changes come along. A repo
-     with no commits yet is the exception.
+     with no commits yet is the exception. `default_branch=unknown` → ask which branch is the default first.
    - Otherwise confirm `branch=` is the intended one (matters with `linked=yes`).
    - Read **both** `unstaged_stat` and `staged_stat`, and the `untracked` list.
    - Full diff per file, only for files you must judge — never the whole tree at once.
@@ -56,10 +56,10 @@ Then this repo's commit rules, discovered every run:
      under ~20 lines. The brief states the coverage contract below.
    - Read it here instead when smaller, or when **more than ~3 files are mixed** whatever the size.
    - **Coverage contract, whoever made the plan: every path in exactly one commit**, every hunk of a mixed
-     file assigned, or named as left out. **Verify the plan by set comparison** against step 0's `status:`
-     block (the file lists omit lockfiles; block cut short → `"<git>" -C "<toplevel>" status --porcelain`):
-     same set, no path twice, nothing invented. On a gap in a delegated plan, name the missing paths back to the
-     same subagent. Staging, wording and splits stay here.
+     file assigned, or named as left out. **Verify the plan by set comparison** against
+     `"<git>" -C "<toplevel>" status --porcelain -uall` (step 0's `status:` folds a new directory into one
+     entry; its file lists omit lockfiles): same set, no path twice, nothing invented. On a gap in a delegated
+     plan, name the missing paths back to the same subagent. Staging, wording and splits stay here.
 3. **Stage only what belongs in the next commit.** Whole file: `git add -- "<path>"`. Mixed file: read
    [patch-staging.md](patch-staging.md) and follow it. Never `git add -p` / `git restore --staged -p`
    (interactive).
@@ -68,7 +68,8 @@ Then this repo's commit rules, discovered every run:
    Check for secrets or tokens, personal or production data, debug logging, commented-out code, unrelated
    formatting churn. **Then run the secret search** on the staged layer, before every commit:
    `../_shared/references/secret-search.md`. A secret or such data, or a failed search → stop and tell the user
-   where, never the value. Only on a removed line → commit, and say it is still in the history.
+   where, never the value. Only on a removed line → commit, and say it is still in the history, with
+   the remedy for how far it got (same file): a local commit has to be rewritten before any push.
 5. **Describe the staged change in 1–2 sentences** (what, why). Can't do it cleanly → too big or mixed:
    back to step 2.
 6. **Write the message** (format below). Single line: `git commit -m "<subject>"`. Multi-line: write the
