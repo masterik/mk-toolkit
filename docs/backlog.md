@@ -23,8 +23,9 @@ Breaking one is a design error, not a trade-off.
    skills that read it.
 2. **Judgement stays in Markdown.** Scripts own mechanical facts only. When the split is unclear, the
    script reports candidates and the skill chooses.
-3. **Supporting code stays minimal and beside what it serves:** exactly two plugin scripts (a third
-   needs an ADR) and maintainer-only `tools/release.sh`.
+3. **Supporting code stays minimal and beside what it serves:** exactly three plugin scripts and one
+   hook (another needs an ADR, like [0011](adr/0011-a-hook-for-the-desktop-buttons.md)) and maintainer-only
+   `tools/release.sh`.
 4. **Every workflow step is entry-capable.** A step runs alone, in any order, derives what's missing,
    names its assumptions, and never sends the user to another step
    ([workflow contract](../plugin/skills/_shared/references/workflow-contract.md)).

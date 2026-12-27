@@ -1,9 +1,10 @@
 # AGENTS.md
 
 **mk-toolkit** — personal agentic-coding toolkit, shipped as a **plugin marketplace**: the **mkit** plugin
-(`plugin/`: standalone skills, shared references, two bash scripts) and theme **mods** (`mods/`), all on one
-version. Skills orchestrate `git`, `gh` and review tools; no new git logic, `wt` optional. Targets Claude
-Code, Codex and Copilot; on Windows, PowerShell hosts with the scripts under Git Bash.
+(`plugin/`: standalone skills, shared references, three bash scripts, one hook) and theme **mods**
+(`mods/`), all on one version. Skills orchestrate `git`, `gh` and review tools; no new git logic, `wt`
+optional. Targets Claude Code, Codex and Copilot; on Windows, PowerShell hosts with the scripts under Git
+Bash.
 
 ## Rules
 
@@ -42,8 +43,9 @@ changed or not; never bump one by hand. The GitHub Release is the changelog, one
 | --- | --- |
 | `plugin/skills/<name>/SKILL.md` | one skill; a branch only it takes sits beside it (`finish/pr-merge.md`) |
 | `plugin/skills/_shared/` | references and `scripts/`; its `README.md` lists who reads what |
+| `plugin/hooks/` | the one hook: the desktop app's Commit and Create PR buttons → the skills |
 | `mods/<name>/` | one theme mod per folder |
-| `tests/*.bats` | tests for the two scripts |
+| `tests/*.bats` | tests for the three scripts |
 | `tools/release.sh` | the only maintainer script |
 | `docs/` | not shipped; pointers below |
 
@@ -65,10 +67,12 @@ Changing one of these needs an ADR.
 
 - **Skills, plugins and mods only** ([ADR 0008](docs/adr/0008-drop-the-binary.md)): no binary, no compiled
   code, no Homebrew channel.
-- **`plugin/` = Markdown, manifests and exactly two scripts** (`facts.sh`, `branch-status.sh`): no hooks, no
-  `hooks` key, no `tests/`. A `Stop`/`SubagentStop` hook is ruled out: its `additionalContext` renders in the
-  transcript every turn. Any other hook, if reintroduced: plugin-root `hooks/hooks.json`, **no `matcher`**
-  (mistyped = silently never runs).
+- **`plugin/` = Markdown, manifests, exactly three scripts** (`facts.sh`, `branch-status.sh`,
+  `hooks/desktop-buttons.sh`) **and one hook** (`UserPromptSubmit`,
+  [ADR 0011](docs/adr/0011-a-hook-for-the-desktop-buttons.md)): no `hooks` key in a manifest, no `tests/`. A
+  `Stop`/`SubagentStop` hook is ruled out: its `additionalContext` renders in the transcript every turn. Any
+  hook: plugin-root `hooks/hooks.json`, **no `matcher`** (mistyped = silently never runs), silent and exit 0
+  when it has nothing to say.
 - **No config files, nothing persisted** ([ADR 0009](docs/adr/0009-drop-setup-and-repo-settings.md)). A
   setting is named in the request, else discovered from the repo (its own tool config counts, e.g.
   commitlint), else defaulted, else asked. The rule for each sits in the skill that uses it. Never hardcode
@@ -86,7 +90,7 @@ Changing one of these needs an ADR.
   Contract: [`workflow-contract.md`](plugin/skills/_shared/references/workflow-contract.md).
 - **User-invoked only**: every `SKILL.md` sets `disable-model-invocation: true` (Codex and Copilot CLI
   ignore it). Two exceptions: `commit` and `create-pr`, so the desktop app's Commit and Create PR buttons can
-  reach them; their descriptions limit them to an explicit request.
+  reach them (the hook tells Claude to); their descriptions limit them to an explicit request.
 - **Judgement in Markdown, mechanical facts in scripts.** Unclear → the script reports candidates, the skill
   chooses.
 - **Size**: `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`create-pr`/`finish` loads ≤ ~6K tokens of skill
@@ -106,8 +110,8 @@ Changing one of these needs an ADR.
 
 Contract and output format: the header comment of each script.
 
-- **The `key=value` output is internal**: change a key in the script and in every skill that parses it, in one
-  commit.
+- **The `key=value` output is internal** (`facts.sh`, `branch-status.sh`): change a key in the script and
+  in every skill that parses it, in one commit.
 - **Report only**: never stage, merge, push or edit; never read config.
 - **A failed query is an error, never an empty answer**: a failed `git status` is not `clean=yes`, a failed
   count is not `0 0`, a failed branch listing is not an empty table.

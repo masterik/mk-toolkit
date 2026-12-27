@@ -140,8 +140,9 @@ reference lists.
   lookup is `gh-error`, never `none`: `none` is what `create-pr` opens a PR on, and what `finish` merges locally on.
 - **Model-invocable `commit` and `create-pr` (C64).** The Claude desktop app's buttons send their own prompts:
   Create PR a `<create-pr-command>` block (shown as `/create-pr`), Commit the plain sentence "Commit the working
-  tree changes with a sensible message." Neither has the skill's checks, or a setting to change it. A user's
-  `CLAUDE.md` rule can hand both to these skills, but only if the model may load them. They commit and push, so
+  tree changes with a sensible message." Neither has the skill's checks, or a setting to change it. The
+  hook `plugin/hooks/desktop-buttons.sh` hands both to these skills and carries the rules for a click
+  ([ADR 0011](adr/0011-a-hook-for-the-desktop-buttons.md)), but only the model can load them. They commit and push, so
   the descriptions rule out every looser trigger.
 - **Explicit push (C22).** `pushed=yes` only proves *some* upstream, possibly on another remote.
 - **`state=MERGED` (C25).** `gh pr merge` success can mean "enqueued" or "auto-merge enabled"; deleting the

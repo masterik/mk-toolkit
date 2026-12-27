@@ -4,7 +4,7 @@ A **personal toolkit for agentic coding**: the skills I use daily with Claude Co
 Opinionated, built for one setup (Claude Code, macOS, git + GitHub), shared as-is.
 
 A plugin marketplace: the **mkit** plugin (Markdown skills that take work from edits to committed,
-reviewed and merged, plus two small bash scripts they share; needs nothing but `git`, `bash` and, for
+reviewed and merged, plus three small bash scripts; needs nothing but `git`, `bash` and, for
 PRs, `gh`) and [theme mods](#themes-separate-plugins), all released together on one version.
 
 Skills orchestrate `git`, `gh`, CodeRabbit, Codex and, if installed, [Worktrunk](https://worktrunk.dev)
@@ -60,11 +60,17 @@ copilot plugin marketplace add masterik/mk-toolkit
 copilot plugin install mkit@masterik
 ```
 
-That is all the skills need. Skills run only when you call them: in Claude Code type `/mkit:<skill>`;
-Claude never starts one on its own. Outside Claude Code, call a skill by name ("use mkit's commit skill")
+That is all the skills need. Skills run only when you ask: in Claude Code type `/mkit:<skill>`.
+Claude can start only `commit` and `create-pr` itself, when you ask it to commit or open a PR. Outside Claude Code, call a skill by name ("use mkit's commit skill")
 or the host's skill syntax. Known gaps per agent:
 [other agents](docs/ideas/other-agents.md#known-gaps). For optional tools, sandbox setup and a permission allowlist, see
 [Prerequisites](docs/prerequisites.md).
+
+**Desktop app buttons.** In the Claude desktop app, **Commit** and **Create PR** use `commit` and `create-pr`.
+A click counts as your go-ahead, so neither asks for confirmation; they still stop on the base branch, a suspected
+secret or a failed check. This works through a [small hook](plugin/hooks/desktop-buttons.sh) that runs on each
+message you send: it only checks whether the message is one of the two buttons' prompts, and stores and sends
+nothing.
 
 ## Themes (separate plugins)
 

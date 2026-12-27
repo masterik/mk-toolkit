@@ -26,8 +26,9 @@ To try plugin changes, load the work tree's `plugin/` instead of the installed c
 | `plugin/skills/<name>/SKILL.md` | skills | plugin |
 | `plugin/skills/_shared/references/` | shared references | plugin |
 | `plugin/skills/_shared/scripts/` | `facts.sh`, `branch-status.sh` (bash 3.2) | plugin |
+| `plugin/hooks/` | the one hook, for the desktop app's Commit and Create PR buttons | plugin |
 | `mods/<name>/` | theme mods, one plugin per folder, with their own `tests/` | mod |
-| `tests/` | bats tests for the two scripts | — |
+| `tests/` | bats tests for the three scripts | — |
 | `docs/` | concept, backlog, prerequisites, ADRs, ideas | — |
 | `tools/` | maintainer scripts (`release.sh`) | — |
 
@@ -37,12 +38,13 @@ These are the ones changes break most often. The full list is the
 [invariants](docs/backlog.md#invariants).
 
 - **Judgement in Markdown, mechanics in code.** Code only where it replaces many tool calls (the two
-  scripts); never for a decision. When the line is unclear, the script reports the candidates and the
+  `_shared` scripts); never for a decision. When the line is unclear, the script reports the candidates and the
   skill chooses.
 - **Skills, plugins and mods only** — no binary, no compiled tools
   ([ADR 0008](docs/adr/0008-drop-the-binary.md)).
-- **The plugin is Markdown plus exactly two scripts** (`_shared/scripts/facts.sh`, `branch-status.sh`).
-  No hooks; a third script needs an ADR.
+- **The plugin is Markdown, exactly three scripts** (`_shared/scripts/facts.sh`, `branch-status.sh`,
+  `hooks/desktop-buttons.sh`) **and one hook**; another of either needs an ADR
+  ([ADR 0011](docs/adr/0011-a-hook-for-the-desktop-buttons.md)).
 - **Skills parse the bundled scripts'
   `key=value` output** (`plugin/skills/_shared/scripts/`, tested by `tests/*.bats`); change a key there and
   in every skill that reads it, in one commit.
@@ -57,7 +59,7 @@ These are the ones changes break most often. The full list is the
 
 ## Tests
 
-`tests/*.bats` test the plugin's two scripts: argv goes in; stdout and the exit status come out, in a
+`tests/*.bats` test the plugin's three scripts: argv (the hook: stdin) goes in; stdout and the exit status come out, in a
 throwaway repo under `$TMPDIR` (`bats tests/`). `mods/*/tests/*.test.ts` test each mod (`just mods`).
 
 - **Never touch the real home directory.** Don't point `HOME` or any other variable at it.

@@ -136,6 +136,9 @@ Documented, not fixed (#56). Per host, on top of the table above:
 - **Codex and Copilot CLI:** `disable-model-invocation:` and `argument-hint:` are ignored too, so
   any skill may trigger on a plain request instead of only by name. Copilot VS Code
   honours both.
+- **Codex and Copilot CLI:** the plugin's hook serves the Claude desktop app's buttons only. Per their docs both
+  load `hooks/hooks.json` (Codex asks to trust it first); it does nothing there, so declining is fine. Not
+  tested.
 - **Codex:** default `workspace-write` sandbox — every `git commit`, `git push`, `git fetch` and `gh`
   call asks for approval (`.git` read-only, network off). Structured questions only in Plan mode,
   so skills ask with a numbered list. `review`'s Claude subagent reviewers are #57 (standalone, outside #59).

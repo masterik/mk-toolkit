@@ -66,7 +66,8 @@ writing.
 
 ```
  Claude Code
-   │  loads the plugin (no hooks)
+   │  loads the plugin; one hook sends the desktop app's
+   │  Commit and Create PR buttons to the skills (ADR 0011)
    ▼
  skills/*/SKILL.md           when & how: judgement
    │  link into
