@@ -23,7 +23,7 @@ any order, with any subset of the others skipped.
    the minimum of the step immediately upstream (`create-pr` and `finish` commit); it never runs the whole of another
    skill, and never a step **downstream** of itself.
 3. **Say what you assumed**, in one clause: "no base named — compared against
-   `main`". A run that assumed something and reported a clean result has lied by omission.
+   `<default branch>`". A run that assumed something and reported a clean result has lied by omission.
 4. **Leave the trail where git keeps it; never gate on it.** Conclusions live in commit messages (a body says
    why), the PR body and its review state. A later step reads `git log <base>..HEAD`, the PR and the session
    to be better informed, never to decide whether it may run. A missing source is one fewer input, never a

@@ -69,7 +69,8 @@ Then this repo's commit rules, discovered every run:
    formatting churn. **Then run the secret search** on the staged layer, before every commit:
    `../_shared/references/secret-search.md`. A secret or such data, or a failed search → stop and tell the user
    where, never the value. Only on a removed line → commit, and say it is still in the history, with
-   the remedy for how far it got (same file): a local commit has to be rewritten before any push.
+   the remedy for how far it got (same file): rewrite a local commit before any push; revoke
+   and replace a pushed secret first.
 5. **Describe the staged change in 1–2 sentences** (what, why). Can't do it cleanly → too big or mixed:
    back to step 2.
 6. **Write the message** (format below). Single line: `git commit -m "<subject>"`. Multi-line: write the
