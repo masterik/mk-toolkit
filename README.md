@@ -32,11 +32,13 @@ secret or a failed check.
 
 ## Writing rules
 
-While mkit is enabled, a second [hook](plugin/hooks/writing-rules.sh) gives every session and subagent a short set
-of [writing rules](plugin/hooks/writing-rules.md), derived from ASD-STE100 (Simplified Technical English): short
+Where hooks run, a second [hook](plugin/hooks/writing-rules.sh) gives each session and subagent a short set of
+[writing rules](plugin/hooks/writing-rules.md), derived from ASD-STE100 (Simplified Technical English): short
 sentences, active voice, one term per concept, conditions before actions. They cover chat replies and everything
-the agent writes. Your request, your project's instructions and your output style win over them. To opt out, say so
-in your `CLAUDE.md` or `AGENTS.md`. Subagents that don't load that file, such as Claude Code's Explore and Plan, still
+the agent writes, except commit subjects and UI text. Your request, your project's instructions, your output style
+and a running skill win over them. Codex and Copilot CLI have [known gaps](docs/other-agents.md#known-gaps).
+
+To opt out, say so in your `CLAUDE.md` or `AGENTS.md`. Subagents that don't load that file, such as Claude Code's Explore and Plan, still
 get the rules; only disabling mkit or its hooks removes them everywhere.
 
 ## Install

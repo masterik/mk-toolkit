@@ -27,7 +27,7 @@ can't ship `CLAUDE.md` or `rules/` files that load.
 
 ## Rejected
 
-- **An output style with `force-for-plugin`**: overrides the style the user chose, and doesn't reach subagents.
+- **An output style with `force-for-plugin`**: overrides the style the user chose, and reaches no subagent except a fork.
 - **A setup skill that writes `~/.claude/rules/`**: writes to the home folder, goes stale, and brings back what
   ADR 0009 removed.
 - **A separate plugin**: its own on/off switch, but a second install; the rules should come with mkit.
@@ -36,7 +36,8 @@ can't ship `CLAUDE.md` or `rules/` files that load.
 
 ## Consequences
 
-- Every mkit user gets the rules on update; the README says how to opt out.
+- Every mkit user whose hooks run gets the rules on update, with the exceptions below; the README says how to opt
+  out.
 - The opt-out in `CLAUDE.md` misses subagents that start without that file (Explore, Plan, `omitClaudeMd: true`).
   Only disabling the plugin or its hooks removes the rules everywhere.
 - They are instructions, not enforcement: an agent can drift from them.

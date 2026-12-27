@@ -33,10 +33,10 @@ decode() {
 	done
 }
 
-@test "quotes, backslashes, tabs and CRs come out as valid JSON" {
+@test "quotes, backslashes, tabs and control bytes come out as valid JSON" {
 	mkdir "$BATS_TEST_TMPDIR/hooks"
 	cp "$HOOKS/writing-rules.sh" "$BATS_TEST_TMPDIR/hooks/"
-	printf 'say "hi"\r\na\\b\tc\n' >"$BATS_TEST_TMPDIR/hooks/writing-rules.md"
+	printf 'say "hi"\r\na\\b\tc\b\f\033\n' >"$BATS_TEST_TMPDIR/hooks/writing-rules.md"
 	run "$TEST_BASH" "$BATS_TEST_TMPDIR/hooks/writing-rules.sh" SessionStart
 	[ "$output" = '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"say \"hi\"\na\\b\tc\n"}}' ]
 }
@@ -51,6 +51,20 @@ decode() {
 	[ -z "$output" ]
 	cp "$HOOKS/writing-rules.sh" "$BATS_TEST_TMPDIR/"
 	run "$TEST_BASH" "$BATS_TEST_TMPDIR/writing-rules.sh" SessionStart
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+}
+
+# Claude Code can show a hook's stderr; `run` captures it too.
+@test "a failing step prints nothing, on stderr either" {
+	mkdir "$BATS_TEST_TMPDIR/hooks" "$BATS_TEST_TMPDIR/bin"
+	cp "$HOOKS/writing-rules.sh" "$HOOKS/writing-rules.md" "$BATS_TEST_TMPDIR/hooks/"
+	local tool
+	for tool in tr sed awk; do
+		printf '#!/bin/sh\necho "%s: broken" >&2\nexit 1\n' "$tool" >"$BATS_TEST_TMPDIR/bin/$tool"
+		chmod +x "$BATS_TEST_TMPDIR/bin/$tool"
+	done
+	PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$TEST_BASH" "$BATS_TEST_TMPDIR/hooks/writing-rules.sh" SessionStart
 	[ "$status" -eq 0 ]
 	[ -z "$output" ]
 }

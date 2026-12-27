@@ -1,7 +1,7 @@
 ---
 title: "Other agents — Codex and Copilot support for mkit's skills"
 date_created: 2026-11-13
-last_updated: 2026-11-25
+last_updated: 2026-12-27
 description: >
   Whether OpenAI Codex and GitHub Copilot can run mkit's SKILL.md skills, and which of the
   capabilities the skills lean on (discovery, frontmatter, bundled scripts, plugins, subagents,
@@ -11,7 +11,8 @@ description: >
 
 # Other agents — Codex and Copilot
 
-**Status:** findings, primary sources checked 2026-11-13 (#59 grilling session). Closes #54. The
+**Status:** findings, primary sources checked 2026-11-13 (#59 grilling session), later checks dated where they
+appear (the hooks: 2026-12-27). Closes #54. The
 decisions they fed are in [Implications](#implications). **UNVERIFIED** = not confirmed by a
 source; re-check before relying on it.
 

@@ -17,9 +17,10 @@ esac
 rules="${BASH_SOURCE[0]%/*}/writing-rules.md"
 [ -s "$rules" ] || exit 0
 
-# One JSON string: escape \ and ", drop a Windows checkout's CR, turn tabs and newlines into \t and \n.
-text="$(tr -d '\r' <"$rules" 2>/dev/null | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' |
-	awk '{ gsub(/\t/, "\\t"); printf "%s\\n", $0 }')"
+# One JSON string: drop control bytes (a Windows checkout's CR too) except tab and newline, escape \ and ",
+# turn tabs and newlines into \t and \n. The braces silence every step, and the shell if the file can't be read.
+text="$({ tr -d '\000-\010\013-\037' <"$rules" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' |
+	awk '{ gsub(/\t/, "\\t"); printf "%s\\n", $0 }'; } 2>/dev/null)"
 [ -n "$text" ] || exit 0
 
 printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$1" "$text"

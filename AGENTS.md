@@ -41,7 +41,7 @@ changed or not; never bump one by hand. The GitHub Release is the changelog, one
 | --- | --- |
 | `plugin/skills/<name>/SKILL.md` | one skill; a branch only it takes sits beside it (`finish/pr-merge.md`) |
 | `plugin/skills/_shared/` | references and `scripts/`; its `README.md` lists who reads what |
-| `plugin/hooks/` | the hooks: the desktop app's Commit and Create PR buttons → the skills; `writing-rules.md` → every session and subagent |
+| `plugin/hooks/` | the hooks: the desktop app's Commit and Create PR buttons → the skills; `writing-rules.md` → each session and subagent where the hooks run |
 | `mods/<name>/` | one theme mod per folder |
 | `tests/*.bats` | tests for the plugin's scripts |
 | `tools/release.sh` | the only maintainer script |
@@ -103,8 +103,8 @@ Changing one of these needs an ADR.
 - **Inline shell = plain `git`/`gh` calls**: no `$(…)`, pipes, heredocs or `&&`. Each script call links
   [`powershell.md`](plugin/skills/_shared/references/powershell.md) (Git's own `bash.exe` by path, never a
   bare or WSL `bash`).
-- **`hooks/writing-rules.md` reaches every mkit user's every session and subagent**: keep it generic and under
-  2,000 bytes. It yields to the user, the project, the output style and the running skill.
+- **`hooks/writing-rules.md` reaches every mkit user's sessions and subagents, wherever the hooks run**: keep it
+  generic and under 2,000 bytes. It yields to the user, the project, the output style and the running skill.
 - **Degradation sentences name a working remedy or say "human-run"**, detected at the first call, each worded
   in one place only.
 

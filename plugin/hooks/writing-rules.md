@@ -6,7 +6,7 @@ If the user, the project's instructions, the active output style or a running sk
 
 1. Write short sentences: aim for at most 20 words in an instruction, 25 in a description. Never drop a fact, condition or exception to meet the limit; keep the longer sentence if a split would be wrong or unclear.
 2. Put one instruction or one fact in each sentence.
-3. Use the active voice. Start an instruction with the verb.
+3. Use the active voice. Start an instruction with the verb, after any condition.
 4. Use one term for each concept: the project's own term if it has one. Do not vary it with synonyms.
 5. Put the condition before the action, and a warning before the step it applies to.
 6. Use simple words and simple tenses. No idioms, no filler. Avoid words with two meanings: "once" can mean "one time" or "after".
