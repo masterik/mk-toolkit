@@ -52,14 +52,13 @@ changed or not; never bump one by hand. The GitHub Release is the changelog, one
 Read before you:
 
 - **use a domain term** in a doc, issue or name → [`CONTEXT.md`](CONTEXT.md)
-- **reopen a design decision** → [`docs/adr/`](docs/adr/) (check each `Status` line; several are superseded)
-  and [`concept.md`](docs/concept.md#considered-and-dropped) (direction, what was dropped and why)
+- **reopen a design decision** → [`docs/adr/`](docs/adr/) (check each `Status` line; superseded
+  ones are stubs: what was dropped, why, what still holds)
 - **edit a skill or shared reference** → [`skill-invariants.md`](docs/skill-invariants.md) (each rule, the
   line enforcing it, why)
-- **pick up work** → [`backlog.md`](docs/backlog.md) (repo invariants, next, accepted gaps);
-  [`docs/ideas/`](docs/ideas/README.md) is researched but unscheduled
+- **pick up work** → [GitHub Issues](https://github.com/masterik/mk-toolkit/issues), the only work list
 - **touch tooling, allowlist or sandbox advice** → [`prerequisites.md`](docs/prerequisites.md)
-- **touch Codex or Copilot support** → [`other-agents.md`](docs/ideas/other-agents.md#known-gaps)
+- **touch Codex or Copilot support** → [`other-agents.md`](docs/other-agents.md#known-gaps)
 
 ## Scope limits
 
@@ -70,7 +69,8 @@ Changing one of these needs an ADR.
 - **`plugin/` = Markdown, manifests, exactly three scripts** (`facts.sh`, `branch-status.sh`,
   `hooks/desktop-buttons.sh`) **and one hook** (`UserPromptSubmit`,
   [ADR 0011](docs/adr/0011-a-hook-for-the-desktop-buttons.md)): no `hooks` key in a manifest, no `tests/`. A
-  `Stop`/`SubagentStop` hook is ruled out: its `additionalContext` renders in the transcript every turn. Any
+  `Stop`/`SubagentStop` hook is ruled out: its `additionalContext` renders in the transcript every turn. The
+  `SessionStart` check for missing tools was removed on purpose; that gap is accepted. Any
   hook: plugin-root `hooks/hooks.json`, **no `matcher`** (mistyped = silently never runs), silent and exit 0
   when it has nothing to say.
 - **No config files, nothing persisted** ([ADR 0009](docs/adr/0009-drop-setup-and-repo-settings.md)). A

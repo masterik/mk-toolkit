@@ -31,7 +31,7 @@ it stays only where it replaces many tool calls (`facts`, `branch-status`).
 
 Research on what Codex and Copilot support (skill discovery, bundled scripts, subagents, structured
 questions, sandbox, Windows) is in the [#54 comment](https://github.com/masterik/mk-toolkit/issues/54),
-written up as [`other-agents.md`](../ideas/other-agents.md). The portability decisions below rest on it.
+written up as [`other-agents.md`](../other-agents.md). The portability decisions below rest on it.
 
 ## Decision
 

@@ -167,7 +167,7 @@ reference lists.
   "session filesystem policy prohibits writes".
 - **Three questions, one verifier (C41, C42, C63).** `review` had two modes, eight lenses, six shared references
   and a merge stage in the main session. Now: bugs, smells, docs, and one fresh verifier that merges and
-  judges. Spec fit and test quality are left for a `validate` skill (`backlog.md`); the report names them so
+  judges. Spec fit and test quality are left for a future `validate` skill (no issue yet); the report names them so
   silence isn't read as approval.
 - **Secret search (C58, C65, C66).** A secret is a problem whether or not an outside service sees the change, so
   the search runs in every review and before every commit. It replaced a screening subagent: about 160,000 tokens
@@ -191,7 +191,7 @@ reference lists.
   did nothing.
 - **Host-neutral wording (A40, #55).** Codex and Copilot read SKILL.md but have no `AskUserQuestion` (Codex:
   Plan mode only), no `ExitWorktree`, no `$ARGUMENTS`, no skill-root env var, and other model names
-  (`docs/ideas/other-agents.md`). A skill that names one as required stalls there; name the capability,
+  (`docs/other-agents.md`). A skill that names one as required stalls there; name the capability,
   mark the Claude Code tool as one way to get it, and give the fallback.
 - **Bundle design.** Nothing project-specific is hardcoded; compose `git`/`gh`/`wt`, never re-encode git
   logic; an uninstalled review tool is named, not replaced; the main session holds decisions, evidence
