@@ -310,7 +310,7 @@ elif [ "$clean" = no ]; then
 fi
 
 if [ -n "$base" ]; then
-	# Unresolvable used to fall through and exit 0: `finish`/`pr` could not tell it from a
+	# Unresolvable used to fall through and exit 0: `finish`/`create-pr` could not tell it from a
 	# base with nothing on it.
 	# `^{commit}`: a tree or blob resolves too, and its counts read like a real base's.
 	if ! git rev-parse --verify --quiet --end-of-options "$base^{commit}" >/dev/null 2>&1; then
@@ -324,7 +324,7 @@ if [ -n "$base" ]; then
 		printf 'commits:\n'
 		git log --oneline "$base..HEAD"
 	fi
-	# Unconditionally: `pr` reads base_stat after `commit` ran, when the count can be 0
+	# Unconditionally: `create-pr` reads base_stat after `commit` ran, when the count can be 0
 	# while the work is real.
 	scope base --end-of-options "$base"
 	if git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then

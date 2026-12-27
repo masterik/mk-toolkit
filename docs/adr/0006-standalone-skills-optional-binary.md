@@ -3,6 +3,7 @@
 **Status:** accepted · **Date:** 2026-11-13 · **Epic:** [#59](https://github.com/masterik/mk-toolkit/issues/59)
 **Binary half superseded by** [ADR 0008](0008-drop-the-binary.md) (2026-12-07): the binary and `sandbox-audit` are gone; the plugin rules stand.
 **Decision 7 superseded by** [ADR 0009](0009-drop-setup-and-repo-settings.md) (2026-12-07): no `setup`, no `docs/agents/<area>.md` settings.
+**Plugin limits amended by** [ADR 0011](0011-a-hook-for-the-desktop-buttons.md) (2026-12-27): three scripts and one hook.
 **Supersedes** [ADR 0001](0001-per-repo-config-and-init.md) (per-repo config, `mkit init`) and
 [ADR 0002](0002-state-locations-under-a-sandbox.md) (state locations).
 **Amends** [ADR 0003](0003-two-distribution-channels.md): `plugin/` may now carry two scripts.
@@ -30,7 +31,7 @@ it stays only where it replaces many tool calls (`facts`, `branch-status`).
 
 Research on what Codex and Copilot support (skill discovery, bundled scripts, subagents, structured
 questions, sandbox, Windows) is in the [#54 comment](https://github.com/masterik/mk-toolkit/issues/54),
-written up as [`other-agents.md`](../ideas/other-agents.md). The portability decisions below rest on it.
+written up as [`other-agents.md`](../other-agents.md). The portability decisions below rest on it.
 
 ## Decision
 
@@ -75,6 +76,9 @@ no `info/exclude` write. Per-run files live in a temp dir that `facts.sh --run` 
   calls: no `$(…)`, pipes or heredocs, so PowerShell runs them unchanged.
 
 ## What `plugin/` may run (amends ADR 0003)
+
+**Now three scripts and one hook** ([ADR 0011](0011-a-hook-for-the-desktop-buttons.md)); the text below is the
+original decision. No `hooks` key and no per-skill scripts still hold.
 
 ADR 0003 and `AGENTS.md` said the plugin is **Markdown only; nothing runs**. That becomes: Markdown,
 manifests, and **exactly two scripts**, `_shared/scripts/facts.sh` and `_shared/scripts/branch-status.sh`.

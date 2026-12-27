@@ -5,7 +5,7 @@ line that still enforces it, as `file` · "a phrase on that line" (paths under `
 whose phrase no longer matches is a rule that was cut or moved: fix the row or restore the rule — never
 drop it silently. Check: every phrase greps (`grep -F`) in its file.
 
-Size budget (#47): each `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`pr`/`finish` run loads ≤ ~6K tokens of
+Size budget (#47): each `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`create-pr`/`finish` run loads ≤ ~6K tokens of
 skill text (SKILL.md plus the references it reads). Links sit at the step that uses them; no up-front
 reference lists.
 
@@ -34,7 +34,7 @@ reference lists.
 | A24 | Never `/tmp`, never `~/.claude` | `_shared/references/output-discipline.md` · "never the literal `/tmp`, never `~/.claude/…`" |
 | A26 | Gate commands discovered, never hardcoded | `_shared/references/quality-gate.md` · "**Nothing is hardcoded**" |
 | A27 | Scopes discovered; a file's list is never re-derived | `commit/SKILL.md` · "the repo's list: pick from it, or say why none fits" |
-| A28 | Reviewers discovered, never hardcoded | `pr/SKILL.md` · "Never hardcode handles" |
+| A28 | Reviewers discovered, never hardcoded | `create-pr/SKILL.md` · "Never hardcode handles" |
 | A29 | Default branch always protected; kept names add, never substitute | `cleanup/SKILL.md` · "the default branch (always, whatever" |
 | A30 | A kept branch is never a merge target | `cleanup/SKILL.md` · "a kept branch is never a merge target" |
 | A31 | `clean=error` is not clean | `cleanup/SKILL.md` · "unreadable is not clean" |
@@ -60,10 +60,10 @@ reference lists.
 | C6 | A gap goes back to the same subagent | `_shared/references/agent-delegation.md` · "**On a gap, send the missing paths back to the same subagent**" |
 | C7 | Hunk-level judgement is never delegated (>~3 mixed files) | `commit/SKILL.md` · "**more than ~3 files are mixed**" |
 | C8 | Subject length never derived from history | `commit/SKILL.md` · "else ~72 chars; never derived from" |
-| C9 | `pr=` is tested for a URL, not non-emptiness | `pr/SKILL.md` · "Test for a URL, not non-emptiness." |
-| C10 | Re-count commits after an inline commit | `pr/SKILL.md` · "If step 1 committed, re-count" |
+| C9 | `pr=` is tested for a URL, not non-emptiness | `create-pr/SKILL.md` · "Test for a URL, not non-emptiness." |
+| C10 | Re-count commits after an inline commit | `create-pr/SKILL.md` · "If step 1 committed, re-count" |
 | C11 | Never load the branch diff to write prose | `_shared/references/output-discipline.md` · "**Never load a full branch diff to write prose.**" |
-| C12 | User-named reviewers → skip `CODEOWNERS` | `pr/SKILL.md` · "skip `CODEOWNERS` (no cross-check)" |
+| C12 | User-named reviewers → skip `CODEOWNERS` | `create-pr/SKILL.md` · "skip `CODEOWNERS` (no cross-check)" |
 | C13 | Gate reuse: one rule, never reported as `gate=ok` | `_shared/references/quality-gate.md` · "### Reusing a pass — one rule" |
 | C14 | A `check` recipe covering less falls through | `_shared/references/quality-gate.md` · "**Row 1 — read the recipe first.**" |
 | C15 | Unparseable manifest = undetected, never a pass | `_shared/references/quality-gate.md` · "the gate is **undetected**, never a pass" |
@@ -87,15 +87,28 @@ reference lists.
 | C33 | Verify against the surviving root after a worktree removal | `finish/SKILL.md` · "`<surviving-root>` once (`primary=`)" |
 | C34 | `wt merge` flags only turn defaults off; never `--config-set` | `_shared/references/worktree.md` · "`--config-set` accepts unknown keys silently" |
 | C35 | Never `git worktree remove` the harness's own worktree | `_shared/references/worktree.md` · "never `git worktree remove` it from inside itself" |
-| C36 | Review: never read a diff into the main session | `review/SKILL.md` · "**Never read a diff into this session.**" |
-| C37 | Review: an empty findings file means "looked, found nothing" | `review/reviewers.md` · "**Nothing at or above the bar → write the file empty and say so.**" |
-| C38 | Codex: `--wait --write`, launched inside the reviewed tree | `review/reviewers.md` · "**`--wait --write`, appended to the task text.**" |
-| C39 | Silent reviewer: ask once, ~10 min, then missing | `review/reviewers.md` · "Still no file after ~10 minutes" |
-| C40 | Expected sources = launched; never fake an empty file | `review/SKILL.md` · "expected = reviewers **launched**" |
-| C41 | Every `F` id needs exactly one verdict | `review/SKILL.md` · "`F` id needs exactly one verdict**" |
-| C42 | Quick is by design, never described as degraded | `review/closing.md` · "never a partial run" |
-| C43 | Second round: narrow, never sees the last round's findings | `review/SKILL.md` · "**Optional second round**" |
-| C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked." |
+| C36 | Review: never read a diff into the main session | `review/SKILL.md` · "diff into this session.**" |
+| C37 | Review: an empty findings file means "looked, found nothing" | `review/reviewers.md` · "**Nothing found → write the file empty and say so.**" |
+| C38 | Codex: `--wait --write`, launched inside the reviewed tree | `review/reviewers.md` · "**`--wait --write`, appended to the task"; "launched **from inside the reviewed" |
+| C39 | Silent reviewer: ask once, ~10 min, then missing | `review/reviewers.md` · "**Still no file after ~10 minutes → missing.**" |
+| C40 | A missing reviewer is reported, never faked; a partial review is never clean | `review/reviewers.md` · "create its file for it"; `review/SKILL.md` · "**Never call a partial review clean.**" |
+| C41 | Every raw finding is accounted for: listed, merged or rejected | `review/SKILL.md` · "**Check the tally**"; `review/verify.md` · "In + splits = the other four added up." |
+| C42 | Spec fit, test quality, and docs made stale by a code-only change are out of scope, and the report says so | `review/SKILL.md` · "Not covered, and the report says so" |
+| C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked" |
+| C54 | Never commit on the base; stop before staging and propose a branch | `commit/SKILL.md` · "**Never commit on the base.**" |
+| C55 | Coverage is checked for every commit plan, delegated or not, against `git status -uall` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
+| C56 | PR test evidence is only what ran or a commit records | `create-pr/SKILL.md` · "**How tested is evidence, never a claim**" |
+| C57 | A created PR is read back against the preview | `create-pr/SKILL.md` · "**Read it back**" |
+| C64 | Only `commit` and `create-pr` are model-invocable, and only on an explicit request | `commit/SKILL.md` · "Use only when the user asks to commit now"; `create-pr/SKILL.md` · "Use only when the user asks to create or" |
+| C58 | Review: secrets are searched in every review; a hit or a failed search holds back external reviewers | `review/SKILL.md` · "**Search for secrets first, in every review**"; "no external reviewer runs**" |
+| C65 | Secret search: each commit, not only the net diff; an error is not "none"; never the value | `_shared/references/secret-search.md` · "**Each commit, not only the net diff**"; "**a failed search, never "; "**Never repeat the" |
+| C66 | Commit: the secret search runs on the staged layer before every commit | `commit/SKILL.md` · "**Then run the secret search**" |
+| C67 | CodeRabbit and Codex: sign-in is checked before spawning | `review/reviewers.md` · "**Check the sign-in before spawning**" |
+| C59 | Review: one diff command per layer, never `git diff HEAD` | `review/SKILL.md` · "Never `git diff HEAD` for uncommitted work" |
+| C60 | Review: verdicts come from a fresh subagent, however few findings | `review/SKILL.md` · "**Never verify in this session, however few the findings.**" |
+| C61 | Built-in `/code-review`: explicit `medium`, in a subagent, with a fallback | `review/reviewers.md` · "Always pass the level: `medium`"; "**No such skill (another host, or it cannot run in a subagent)**" |
+| C62 | A smell is minor and names the next change it makes harder | `review/reviewers.md` · "A smell is a **judgement call**"; "A smell is always minor." |
+| C63 | The verifier adds no findings and fixes nothing | `review/verify.md` · "**Don't look for new problems**" |
 | C45 | Cleanup: every `-D` states its proof | `cleanup/SKILL.md` · "stating the proof as you run it" |
 | C46 | Cleanup: `origin=claude-code` worktree → ask | `cleanup/SKILL.md` · "a worktree with `origin=claude-code`" |
 | C47 | Cleanup: a missing remote ref is not divergence | `cleanup/SKILL.md` · "never report \"couldn't find remote ref\" as divergence" |
@@ -124,7 +137,13 @@ reference lists.
 - **Plan coverage (C5–C7).** A delegated commit plan once dropped a changed file; re-reading the diff in the
   main session paid for the delegation twice. Per-hunk assignment does not survive a 20-line budget.
 - **`pr=` sentinels (C9).** Every sentinel is non-empty; a non-empty test showed `none` as a PR. A failed
-  lookup is `gh-error`, never `none`: `none` is what `pr` opens a PR on, and what `finish` merges locally on.
+  lookup is `gh-error`, never `none`: `none` is what `create-pr` opens a PR on, and what `finish` merges locally on.
+- **Model-invocable `commit` and `create-pr` (C64).** The Claude desktop app's buttons send their own prompts:
+  Create PR a `<create-pr-command>` block (shown as `/create-pr`), Commit the plain sentence "Commit the working
+  tree changes with a sensible message." Neither has the skill's checks, or a setting to change it. The
+  hook `plugin/hooks/desktop-buttons.sh` hands both to these skills and carries the rules for a click
+  ([ADR 0011](adr/0011-a-hook-for-the-desktop-buttons.md)), but only the model can load them. They commit and push, so
+  the descriptions rule out every looser trigger.
 - **Explicit push (C22).** `pushed=yes` only proves *some* upstream, possibly on another remote.
 - **`state=MERGED` (C25).** `gh pr merge` success can mean "enqueued" or "auto-merge enabled"; deleting the
   only copy of a branch on that signal risks losing it. A squash/rebase merge leaves the local branch looking
@@ -141,20 +160,39 @@ reference lists.
   (`PUT …/pulls/{n}/merge-async`, states `pending`/`merged`/`enqueued`/`failed`) is what `gh stack` wraps.
 - **Surviving root (C33).** The feature worktree directory is gone after removal; a call pinned to it, or a
   cwd inside it, fails instead of verifying.
-- **Review independence (C36–C44).** A full review is tens of thousands of tokens; reviewers that see each
+- **Review independence (C36–C44, C60).** A full review is tens of thousands of tokens; reviewers that see each
   other anchor; a reviewer that fixes anchors on itself. An absent findings file and an empty one mean
   different things downstream. `codex:codex-rescue` must not poll a job it backgrounded and, without
   `--wait`, ends its turn while Codex runs; without `--write` Codex runs read-only and the write fails with
-  "session filesystem policy prohibits writes". A `docs` pass over fresh prose finds defects in the last
-  round's sentences forever.
+  "session filesystem policy prohibits writes".
+- **Three questions, one verifier (C41, C42, C63).** `review` had two modes, eight lenses, six shared references
+  and a merge stage in the main session. Now: bugs, smells, docs, and one fresh verifier that merges and
+  judges. Spec fit and test quality are left for a future `validate` skill (no issue yet); the report names them so
+  silence isn't read as approval.
+- **Secret search (C58, C65, C66).** A secret is a problem whether or not an outside service sees the change, so
+  the search runs in every review and before every commit. It replaced a screening subagent: about 160,000 tokens
+  a run, and its only hit was the author line of a public manifest, unchanged by the change. `-G` skips unchanged
+  lines. Personal data has no pattern: reviewers report it, too late to hold back CodeRabbit and Codex (accepted).
+  Measured: a secret added and removed inside a branch shows in `git log -G`, not in `git diff -G`.
+- **Sign-in first (C67).** An installed, signed-out tool costs a subagent only to fail. `codex login status` exits
+  1 when signed out; what `coderabbit auth status` exits with was not checked, hence "go by the text".
+- **Layers (C59).** `git diff HEAD` nets staged and unstaged edits: a staged edit undone in the tree shows as no
+  change while the next commit still contains it. No `git diff` lists untracked files.
+- **Fresh verifiers (C60).** The session that wrote the code is the worst judge of findings against it; small
+  reviews used to be verified there to save one subagent.
+- **Built-in level (C61).** With no level, `/code-review` reuses the one the user typed last, which can be a
+  costly one.
+- **No zero-context patches (C4).** `git diff -U0` with `git apply --unidiff-zero` splits finer, but dropping an
+  earlier hunk silently shifts the later ones: measured, a line meant to follow line 8 landed after line 11,
+  exit 0.
 - **Cleanup `-D` (C45).** `-d` checks against whatever is checked out — a `merged` branch may be an
   ancestor of `develop` while you stand on `main`; a `merged-pr` branch is by definition not a local ancestor.
 - **Protected paths (A24).** `~/.claude` is a protected region: an allowlist entry there looked right and
   did nothing.
 - **Host-neutral wording (A40, #55).** Codex and Copilot read SKILL.md but have no `AskUserQuestion` (Codex:
   Plan mode only), no `ExitWorktree`, no `$ARGUMENTS`, no skill-root env var, and other model names
-  (`docs/ideas/other-agents.md`). A skill that names one as required stalls there; name the capability,
+  (`docs/other-agents.md`). A skill that names one as required stalls there; name the capability,
   mark the Claude Code tool as one way to get it, and give the fallback.
 - **Bundle design.** Nothing project-specific is hardcoded; compose `git`/`gh`/`wt`, never re-encode git
-  logic; a missing review tool's lenses go to a Claude subagent; the main session holds decisions, evidence
+  logic; an uninstalled review tool is named, not replaced; the main session holds decisions, evidence
   lives in the run directory; a script only for a mechanical invariant.

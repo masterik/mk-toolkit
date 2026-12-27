@@ -1,9 +1,9 @@
 ---
-name: pr
-disable-model-invocation: true
+name: create-pr
 description: >-
-  Commit, push, and open a GitHub PR with description and reviewers. Trigger on "create/open/make a PR",
-  "submit for review", "push a branch for merge". Remote path — local merge is finish.
+  Commit, push, and open a GitHub PR with description and reviewers. Use only when the user asks to create or
+  open a pull request now, or the message is the desktop app's create-pr-command block. Never because work
+  looks finished, a PR is merely mentioned, or only a commit, push, review or merge was asked for.
 model: sonnet
 ---
 
@@ -22,7 +22,7 @@ Confirm if unclear: **base** (default `main`; another open feature branch → st
 it and run it absolute. A key or exit not named here: `../_shared/references/output-discipline.md`.
 
 ```bash
-bash ../_shared/scripts/facts.sh pr --run --base <base> --gh
+bash ../_shared/scripts/facts.sh create-pr --run --base <base> --gh
 ```
 PowerShell (Windows): run it as `../_shared/references/powershell.md` says.
 
@@ -39,8 +39,8 @@ Dirty tree → do `commit`'s work inline (`../commit/SKILL.md`) so nothing inten
 
 ### 2. Pre-flight
 
-1. **Not on the base.** `branch=` equal to `default_branch=` (or `main`/`master`) → stop: PRs come from a
-   feature branch.
+1. **Not on the base.** The branch (after step 1, which may have created one) equal to `default_branch=` (or
+   `main`/`master`) → stop: PRs come from a feature branch.
 2. **Commits ahead of base.** If step 1 committed, re-count (`git rev-list --count <base>..HEAD`) — step 0's
    `commits_ahead_of_base` predates it. Zero → nothing to PR; stop.
 3. **Existing PR.** `pr=` is a URL only when one exists: show it and stop. `none` → proceed. `gh-missing`,
@@ -69,7 +69,8 @@ surface it; never force-push.
 subagent, spawned **in the same message as step 6's lookup**: its brief carries base and branch, the
 `"<git>" -C "<toplevel>" log --oneline <base>..HEAD` output, the stat, the format below and its budget. It
 reads `git diff <base> -- . ":(exclude)*.lock" ":(exclude)*.snap"` itself and **returns at most 25 lines**:
-title, description, anything the commits did not explain. This session owns the final wording.
+title, description, anything the commits did not explain. This session owns the final wording and writes
+**How tested** itself: the subagent saw no test run.
 
 **Title**: imperative, verb-first, ~≤70 chars, optional `[area]` prefix, from the highest-impact commit. Not
 a commit subject (`feat(web): …`).
@@ -83,6 +84,16 @@ a commit subject (`feat(web): …`).
 
 - <bullet per logical change>
 
+## How tested
+
+- <gate: each command and its result, or skipped/failed and why>
+- <manual check: what was done, what was seen>
+- Not tested: <what, why>
+
+## Risk (only when there is one)
+
+<what it can affect; what makes it hard to roll back: migration, data change, breaking contract>
+
 ## Notes (optional)
 
 <trade-offs, follow-ups, known limitations>
@@ -90,7 +101,8 @@ a commit subject (`feat(web): …`).
 Closes #<issue> (if applicable)
 ```
 
-Honest and brief. Never co-authorship lines or any mention of AI assistance.
+**How tested is evidence, never a claim**: only what ran in this session or a commit message records, never
+"tested locally"; drop a bullet with nothing to say. Honest and brief. Never co-authorship lines or any mention of AI assistance.
 
 ### 6. Reviewers
 
@@ -126,6 +138,11 @@ gh pr create --repo <remote_repo> --head <feature-branch> --base <base> --title 
 
 Drop `--repo`/`--head` only when `remote_repo=none`. Reviewers or labels not set at creation:
 `gh pr edit <url> --add-reviewer <handle> --add-label <label>`.
+
+**Read it back**: `gh pr view <url> --json title,body,baseRefName,isDraft,reviewRequests`. Title, body, base,
+draft state and requested reviewers match the preview (GitHub may add `CODEOWNERS` itself)? A mismatch → fix it
+to what was confirmed with `gh pr edit` (draft state: `gh pr ready`, `--undo` for a draft), check once more, and
+say so in the report.
 
 ## Stacked PRs
 

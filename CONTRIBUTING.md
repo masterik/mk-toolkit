@@ -18,46 +18,14 @@ Run `just --list` to list every recipe. Bare `just` runs `ci`.
 To try plugin changes, load the work tree's `plugin/` instead of the installed copy:
 `claude --plugin-dir plugin`. For a mod: `claude --plugin-dir mods/catppuccin`.
 
-## Layout
+## Layout and rules
 
-| Path | What | Ships in |
-| --- | --- | --- |
-| `.claude-plugin/marketplace.json` | the marketplace: `mkit` and the mods | — |
-| `plugin/skills/<name>/SKILL.md` | skills | plugin |
-| `plugin/skills/_shared/references/` | shared references | plugin |
-| `plugin/skills/_shared/scripts/` | `facts.sh`, `branch-status.sh` (bash 3.2) | plugin |
-| `mods/<name>/` | theme mods, one plugin per folder, with their own `tests/` | mod |
-| `tests/` | bats tests for the two scripts | — |
-| `docs/` | concept, backlog, prerequisites, ADRs, ideas | — |
-| `tools/` | maintainer scripts (`release.sh`) | — |
-
-## Rules
-
-These are the ones changes break most often. The full list is the
-[invariants](docs/backlog.md#invariants).
-
-- **Judgement in Markdown, mechanics in code.** Code only where it replaces many tool calls (the two
-  scripts); never for a decision. When the line is unclear, the script reports the candidates and the
-  skill chooses.
-- **Skills, plugins and mods only** — no binary, no compiled tools
-  ([ADR 0008](docs/adr/0008-drop-the-binary.md)).
-- **The plugin is Markdown plus exactly two scripts** (`_shared/scripts/facts.sh`, `branch-status.sh`).
-  No hooks; a third script needs an ADR.
-- **Skills parse the bundled scripts'
-  `key=value` output** (`plugin/skills/_shared/scripts/`, tested by `tests/*.bats`); change a key there and
-  in every skill that reads it, in one commit.
-- **Scripts report and run.** They never stage, merge, push, or edit your files.
-- **Nothing writes state into the work tree.** Skills keep per-run files in `$TMPDIR` (`facts.sh --run`);
-  `shorten` edits only the file you name; `branch-status.sh`
-  runs `git fetch --prune`.
-- **Skills are composable.** Each runs alone, in any order, and never sends the user to another
-  skill first ([workflow contract](plugin/skills/_shared/references/workflow-contract.md)).
-- **Nothing project-specific is hardcoded.** Gate commands, commit scopes and reviewers are discovered
-  from the target repo.
+[`AGENTS.md`](AGENTS.md) holds both: where things live, the scope limits (what needs an ADR), and the rules for
+skills, scripts, manifests and mods. Read it before changing any of them; it applies to people and agents alike.
 
 ## Tests
 
-`tests/*.bats` test the plugin's two scripts: argv goes in; stdout and the exit status come out, in a
+`tests/*.bats` test the plugin's three scripts: argv (the hook: stdin) goes in; stdout and the exit status come out, in a
 throwaway repo under `$TMPDIR` (`bats tests/`). `mods/*/tests/*.test.ts` test each mod (`just mods`).
 
 - **Never touch the real home directory.** Don't point `HOME` or any other variable at it.
@@ -70,8 +38,8 @@ throwaway repo under `$TMPDIR` (`bats tests/`). `mods/*/tests/*.test.ts` test ea
 - Run `just ci` before pushing. CI runs the same steps.
 - The PR title becomes the release-note line.
 - Merge with a **merge commit**. Never squash or rebase.
-- Record a hard-to-reverse decision as an ADR in [`docs/adr/`](docs/adr/). Put a researched but
-  unscheduled idea in [`docs/ideas/`](docs/ideas/README.md).
+- Record a hard-to-reverse decision as an ADR in [`docs/adr/`](docs/adr/). Propose
+  anything unscheduled as an issue.
 
 ## Releases (maintainer)
 

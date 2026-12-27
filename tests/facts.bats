@@ -193,7 +193,7 @@ teardown() { mkit_teardown_repo; }
 
 # --- base and range --------------------------------------------------------------------
 
-# An unresolvable --base used to fall through and exit 0, so finish/pr got a fact set
+# An unresolvable --base used to fall through and exit 0, so finish/create-pr got a fact set
 # they could not tell from a base with nothing on it.
 @test "an unresolvable --base says so on stdout and exits 1" {
 	run facts finish --base does-not-exist
@@ -226,7 +226,7 @@ teardown() { mkit_teardown_repo; }
 	[ "$(field ff_from_base)" = yes ]
 }
 
-# `pr` reads base_stat after `commit` ran: the count can be 0 while the work is real.
+# `create-pr` reads base_stat after `commit` ran: the count can be 0 while the work is real.
 @test "--base with nothing ahead still reports the base scope" {
 	run facts pr --base main
 	[ "$status" -eq 0 ]
@@ -511,7 +511,7 @@ teardown() { mkit_teardown_repo; }
 	[ "$(field pr)" = gh-unauthenticated ]
 }
 
-# `none` is what `pr` opens a PR on: a lookup that failed for another reason (network,
+# `none` is what `create-pr` opens a PR on: a lookup that failed for another reason (network,
 # rate limit, a repo gh cannot see) may hide an open PR, so it is never `none`.
 @test "a failed PR lookup is pr=gh-error with gh's message, never none" {
 	git remote add origin https://github.com/me/fork.git

@@ -28,10 +28,10 @@ no skill reads them ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 
 | Tool | Used by | Without it |
 | --- | --- | --- |
-| `gh` | `pr`, `finish`, `cleanup` | `pr` can't open a PR; `cleanup` classifies from git alone (`gh=gh-missing`) |
+| `gh` | `create-pr`, `finish`, `cleanup` | `create-pr` can't open a PR; `cleanup` classifies from git alone (`gh=gh-missing`) |
 | `wt` ([Worktrunk](https://worktrunk.dev)) | `finish`, worktree classification | plain `git worktree remove` |
-| `rg` (ripgrep) | `review`'s fix-checks sweep | slower `grep -E` |
-| `gh stack` ([github/gh-stack](https://github.com/github/gh-stack)) | `pr`/`finish` on stacked PRs | no stacked PRs |
+| `rg` (ripgrep) | `review`'s sweep for a fixed defect's other sites | slower `grep -E` |
+| `gh stack` ([github/gh-stack](https://github.com/github/gh-stack)) | `create-pr`/`finish` on stacked PRs | no stacked PRs |
 
 ```bash
 brew install gh ripgrep worktrunk/tap/worktrunk
@@ -39,9 +39,10 @@ gh auth login
 gh extension install github/gh-stack
 ```
 
-**Extra reviewers.** `review` uses three sources: CodeRabbit (CLI or plugin), Codex (CLI or plugin)
-and Claude. Any of them can be missing. The skill redistributes the work, says so, and never reports
-a partial review as clean.
+**Extra reviewers.** `review` runs its own Claude reviewers (bugs and smells when code changed, docs when docs
+changed), and adds CodeRabbit and Codex (each CLI or plugin) when installed and signed in. Those two get code
+only when the secret search of the change finds nothing. One that can't run is named in the report, not replaced; a
+partial review is never reported as clean.
 
 ## Fewer permission prompts
 
@@ -77,14 +78,14 @@ export GOCACHE="$TMPDIR/go-build" GOMODCACHE="$TMPDIR/go-mod" GOLANGCI_LINT_CACH
 
 | Skill / command | Hosts |
 | --- | --- |
-| `pr`, `finish`, `cleanup` (`branch-status.sh`) | `api.github.com`, `github.com` |
+| `create-pr`, `finish`, `cleanup` (`branch-status.sh`) | `api.github.com`, `github.com` |
 | `facts.sh <skill> --gh` | `api.github.com` |
-| `pr`, `finish`, `cleanup` | your remote's host |
+| `create-pr`, `finish`, `cleanup` | your remote's host |
 | `review`'s external reviewers | whatever `codex` and `coderabbit` call |
 
 If GitHub is unreachable, `cleanup` still classifies from git. It reports `fetch=failed` plus
-`gh=gh-unauthenticated` or `gh=gh-error`. `pr` can't open a PR without `api.github.com`: `facts.sh --gh`
-reports `pr=gh-error`, and `pr`/`finish` stop on it.
+`gh=gh-unauthenticated` or `gh=gh-error`. `create-pr` can't open a PR without `api.github.com`:
+`facts.sh create-pr --gh` reports `pr=gh-error`, and `create-pr`/`finish` stop on it.
 
 ### Gotchas
 

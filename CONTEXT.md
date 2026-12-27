@@ -13,7 +13,7 @@ A value a skill reads off the repo (history, commitlint, `CODEOWNERS`, manifests
 _Avoid_: repo setting, pinned value, config (they name the retired `docs/agents/<area>.md` files and `.mkit/config.toml`, ADR 0009)
 
 **Default**:
-What a skill uses when the user named no value and there is no **Discovered value**: `full` review, `merge` style, ~72-char subjects. Not a repo statement: it gives way without comment (a remote refusing `merge`, the user's worktrunk config).
+What a skill uses when the user named no value and there is no **Discovered value**: `merge` style, ~72-char subjects. Not a repo statement: it gives way without comment (a remote refusing `merge`, the user's worktrunk config).
 _Avoid_: form default (the retired `mkit init` wizard's pre-selection)
 
 **Remote**:
@@ -32,7 +32,7 @@ The conventional-commit kind (`feat`, `fix`, `docs`, …). A fixed vocabulary fr
 - A setting resolves named by the user → **Discovered value** → **Default** → asked; each area's rule sits in the skill that uses it.
 - A gate's **Discovered value** prefers the repo's own task-runner recipe (just, make, Taskfile, deno tasks) over the language's standard command.
 - The same **Remote** also decides which HEAD names the default branch.
-- Reviewers: a list the user names replaces `pr`'s per-path `CODEOWNERS` match; with none, the match runs.
+- Reviewers: a list the user names replaces `create-pr`'s per-path `CODEOWNERS` match; with none, the match runs.
 - The spec store is mattpocock's `docs/agents/issue-tracker.md`, read never written.
 
 ## Flagged ambiguities

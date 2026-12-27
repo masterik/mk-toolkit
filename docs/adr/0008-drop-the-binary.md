@@ -4,7 +4,10 @@
 **Supersedes** [ADR 0003](0003-two-distribution-channels.md) (Homebrew channel) and the binary half of
 [ADR 0006](0006-standalone-skills-optional-binary.md) (its plugin rules stand).
 **Amended by** [ADR 0010](0010-mods-in-this-repo.md) (2026-12-24): decision 1 (the mods live in
-`mods/`, not `masterik/mk-mods`) and the CI consequence (CI also validates and tests each mod).
+`mods/`, not `masterik/mk-mods`) and the CI consequence (CI also validates and tests each mod);
+[ADR 0011](0011-a-hook-for-the-desktop-buttons.md) (2026-12-27): decisions 1 and 5 (`plugin/` has three scripts and
+one hook; a fourth script needs an ADR) and the CI consequence (bats covers the hook's script; the PowerShell smoke
+call still runs the two in `_shared/scripts/`).
 
 ## Context
 

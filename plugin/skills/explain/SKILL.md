@@ -12,7 +12,7 @@ description: >-
 
 # Explain it again, in plain English
 
-Part of the **mkit** bundle, but outside the edit → commit → review → finish/pr line, like `cleanup`. This
+Part of the **mkit** bundle, but outside the edit → commit → review → finish/create-pr line, like `cleanup`. This
 is a reading aid, not a workflow step. It does no mechanical work, so it runs no script and opens no run
 directory. It works outside a repository.
 

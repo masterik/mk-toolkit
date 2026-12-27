@@ -4,6 +4,7 @@
 **Supersedes** [ADR 0007](0007-themes-in-their-own-repo.md) (themes in `masterik/mk-mods`).
 **Amends** [ADR 0008](0008-drop-the-binary.md) decision 1 (the mods are here, not entries
 pointing elsewhere) and its CI consequence (a mods job joins the bats and PowerShell ones).
+**Decision 4 amended by** [ADR 0011](0011-a-hook-for-the-desktop-buttons.md) (2026-12-27): `plugin/` has one hook and three scripts.
 
 ## Context
 

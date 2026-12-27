@@ -9,7 +9,7 @@ only for the item being acted on.
 - Hand every subagent the **`run_dir=` literal** (`output-discipline.md`) — never `$RUN_DIR`, never the
   `facts.sh --run` command (a subagent must not open its own run directory).
 - **One writer per file.** A fanned-out stage gets one file per subagent (`findings-<source>.md`,
-  `verdicts-<batch>.md`); the caller aggregates after they return. A lost write reads exactly like nothing
+  `verified-<n>.md`); the caller aggregates after they return. A lost write reads exactly like nothing
   found.
 - A stage reads the files of the stages before it and nothing else.
 
@@ -54,6 +54,6 @@ For any plan over a file set (the commit plan):
 | --- | --- |
 | judgement — reviewing, verifying, materiality | the strongest available |
 | mechanical text work, or a bounded search with a precise brief | a cheaper tier |
-| bookkeeping over a stage's output — dedupe by a written rule, counts, batching | no subagent: the main session |
+| bookkeeping over a stage's output — counts, batching | no subagent: the main session |
 
 Claude Code's Workflow tool needs the user's explicit opt-in: offer it for a large run, never reach for it unasked.
