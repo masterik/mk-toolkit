@@ -1,24 +1,32 @@
 # Skill invariants: checklist and rationale
 
-Skills hold instructions; the *why* lives here (#47). Each row is one rule the skills must keep, and the
-line that still enforces it, as `file` · "a phrase on that line" (paths under `plugin/skills/`). A row
-whose phrase no longer matches is a rule that was cut or moved: fix the row or restore the rule — never
-drop it silently. Check: every phrase greps (`grep -F`) in its file.
+Skills hold instructions; the *why* lives here (#47), for rules that don't explain themselves. Each row is one
+rule the skills must keep, and the line that still enforces it, as `file` · "a phrase on that line" (paths under
+`plugin/skills/`). A row whose phrase no longer matches is a rule that was cut or moved: fix the row or restore
+the rule — never drop it silently. Check: every phrase greps (`grep -F`) in its file. Numbers are never reused,
+so gaps are normal.
 
 Size budget (#47): each `SKILL.md` ≤ ~8 KB; a happy-path `commit`/`create-pr`/`finish` run loads ≤ ~6K tokens of
 skill text (SKILL.md plus the references it reads). Links sit at the step that uses them; no up-front
 reference lists.
 
-## From AGENTS.md
+## Design rules
 
-| # | invariant | enforced at |
+No skill loads `workflow-contract.md` at run time: these hold a skill while it is being written, not while it
+runs.
+
+| # | rule | stated at |
 | --- | --- | --- |
 | A1 | Steps are entry-capable: any order, any subset | `_shared/references/workflow-contract.md` · "it runs first, in" |
 | A2 | Discover, derive a thin version, never demand | `_shared/references/workflow-contract.md` · "Discover, then derive. Never demand." |
 | A3 | Never send the user to another step; never run a downstream one | `_shared/references/workflow-contract.md` · "No step sends the user to another step." |
 | A4 | Name what was assumed | `_shared/references/workflow-contract.md` · "Say what you assumed" |
 | A5 | A missing source is one fewer input, never a stop | `_shared/references/workflow-contract.md` · "A missing source is one fewer input, never a" |
-| A8 | Spec store is `issue-tracker.md`, read never written | `_shared/references/workflow-contract.md` · "mkit reads it, never writes it" |
+
+## From AGENTS.md
+
+| # | invariant | enforced at |
+| --- | --- | --- |
 | A12 | Scripts run as `bash <path>`, resolved against the SKILL.md directory | `_shared/references/output-discipline.md` · "against the directory of the `SKILL.md` you" |
 | A13 | Shared links stay relative | `_shared/README.md` · "Keep the relative links intact" |
 | A14 | Both diff stats are read | `commit/SKILL.md` · "Read **both** `unstaged_stat` and `staged_stat`" |
@@ -40,9 +48,8 @@ reference lists.
 | A31 | `clean=error` is not clean | `cleanup/SKILL.md` · "unreadable is not clean" |
 | A32 | `merged-pr` is verified against the branch's content | `cleanup/SKILL.md` · "verified against this branch's content" |
 | A33 | Parsed git output uses the absolute `<git>` | `_shared/references/git-safety.md` · "**absolute path of the real git binary**" |
-| A34 | Inline shell: plain calls, no `$(…)`/pipes/heredocs/`&&` | `_shared/references/git-safety.md` · "no `$(…)`, no pipes, no heredocs, no `&&` chains" |
-| A35 | Never assemble a program at runtime | `_shared/references/git-safety.md` · "Never assemble a program at runtime" |
-| A38 | `explain` runs nothing, `shorten` runs no commands (edits only the file named); `recap` writes nothing | `recap/SKILL.md` · "No `--run`: recap writes nothing."; `shorten/SKILL.md` · "Runs no commands, opens no run directory, works outside a repository"; "Touch only" |
+| A34 | Inline shell: plain calls, no `$(…)`/pipes/heredocs/`&&`; never a program assembled at runtime | `_shared/references/git-safety.md` · "no `$(…)`, no pipes, no heredocs, no `&&` chains"; "Never assemble a program at runtime" |
+| A38 | `explain` runs nothing with side effects, `shorten` runs no commands (edits only the file named); `recap` writes nothing | `explain/SKILL.md` · "Never edits, stages, commits or runs anything with side effects"; `recap/SKILL.md` · "No `--run`: recap writes nothing."; `shorten/SKILL.md` · "Runs no commands, opens no run directory, works outside a repository"; "Touch only" |
 | A39 | No AI attribution anywhere | `_shared/references/git-safety.md` · "add AI/Claude co-authorship" |
 | A40 | A host-only tool or model is a tip with a fallback, never a requirement | `_shared/references/summary-format.md` · "**No such tool** (Codex outside Plan mode"; `_shared/references/worktree.md` · "no such tool (another host) → `git-worktree`"; `_shared/references/agent-delegation.md` · "| the strongest available |" |
 | A41 | From PowerShell, scripts run under Git's own `bash.exe` by path, never a bare or WSL `bash`; no Git Bash → stop with the install remedy | `_shared/references/powershell.md` · "never a bare `bash`" |
@@ -53,10 +60,9 @@ reference lists.
 | # | rule | enforced at |
 | --- | --- | --- |
 | C1 | A staged diff is read file by file, never truncated | `commit/SKILL.md` · "**file by file, skipping none, never truncated**" |
-| C2 | No interactive `add -p`; no `-F -` heredoc | `commit/SKILL.md` · "never `-v`, never `-F -` with a heredoc" |
+| C2 | No interactive `add -p`; no `-F -` heredoc | `commit/SKILL.md` · "Never `git add -p`"; "never `-v`, never `-F -` with a heredoc" |
 | C3 | Patch and message files are fresh (numbered, never reused), never named after the source | `commit/patch-staging.md` · "never named after the source file"; `commit/SKILL.md` · "A fresh file per commit, never one reused" |
 | C4 | Hunks sharing lines are not split; say so | `commit/patch-staging.md` · "**Hunks that share lines are not split.**" |
-| C5 | Delegated plan: coverage contract, checked by set comparison | `commit/SKILL.md` · "**Verify the plan by set comparison**" |
 | C6 | A gap goes back to the same subagent | `_shared/references/agent-delegation.md` · "**On a gap, send the missing paths back to the same subagent**" |
 | C7 | Hunk-level judgement is never delegated (>~3 mixed files) | `commit/SKILL.md` · "**more than ~3 files are mixed**" |
 | C8 | Subject length never derived from history | `commit/SKILL.md` · "else ~72 chars; never derived from" |
@@ -78,7 +84,7 @@ reference lists.
 | C24 | PR refusal → never a local-merge fallback | `finish/pr-merge.md` · "never fall back to a local merge" |
 | C25 | Only `state=MERGED` licenses deletion | `finish/pr-merge.md` · "Only `state=MERGED` proceeds." |
 | C26 | `--delete-branch` may already have removed the local branch | `finish/pr-merge.md` · "\"already gone\" is not a failure" |
-| C27 | Claude Code worktree: ExitWorktree (other hosts: `git-worktree`), `discard_changes: true` | `finish/pr-merge.md` · "`discard_changes: true`"; "No such tool (another host): as `git-worktree`." |
+| C27 | Claude Code worktree: ExitWorktree (other hosts: `git-worktree`), `discard_changes: true`; never `git worktree remove` it from inside | `finish/pr-merge.md` · "`discard_changes: true`"; "No such tool (another host): as `git-worktree`."; `_shared/references/worktree.md` · "never `git worktree remove` it from inside itself" |
 | C28 | Stack: `gh stack merge`, never `gh pr merge` | `finish/pr-merge.md` · "**`gh stack merge`, never `gh pr merge`**" |
 | C29 | Stack: signed commits required → stop | `finish/pr-merge.md` · "Base requires signed commits" |
 | C30 | Stack: delete every merged layer after its own check | `finish/pr-merge.md` · "**for every PR the merge carried**" |
@@ -86,7 +92,6 @@ reference lists.
 | C32 | `gh stack` absent → stop with its install line | `_shared/references/stacked-prs.md` · "never fall back to" |
 | C33 | Verify against the surviving root after a worktree removal | `finish/SKILL.md` · "`<surviving-root>` once (`primary=`)" |
 | C34 | `wt merge` flags only turn defaults off; never `--config-set` | `_shared/references/worktree.md` · "`--config-set` accepts unknown keys silently" |
-| C35 | Never `git worktree remove` the harness's own worktree | `_shared/references/worktree.md` · "never `git worktree remove` it from inside itself" |
 | C36 | Review: never read a diff into the main session | `review/SKILL.md` · "diff into this session.**" |
 | C37 | Review: an empty findings file means "looked, found nothing" | `review/reviewers.md` · "**Nothing found → write the file empty and say so.**" |
 | C38 | Codex: `--wait --write`, launched inside the reviewed tree | `review/reviewers.md` · "**`--wait --write`, appended to the task"; "launched **from inside the reviewed" |
@@ -96,7 +101,7 @@ reference lists.
 | C42 | Spec fit, test quality, and docs made stale by a code-only change are out of scope, and the report says so | `review/SKILL.md` · "Not covered, and the report says so" |
 | C44 | Review never commits unasked | `review/SKILL.md` · "Do not commit unless asked" |
 | C54 | Never commit on the base; stop before staging and propose a branch | `commit/SKILL.md` · "**Never commit on the base.**" |
-| C55 | Coverage is checked for every commit plan, delegated or not, against `git status -uall` | `commit/SKILL.md` · "**Coverage contract, whoever made the plan" |
+| C55 | Coverage is checked by set comparison against `git status -uall` for every commit plan, delegated or not | `commit/SKILL.md` · "**Coverage contract, whoever made the plan"; "**Verify the plan by set comparison**" |
 | C56 | PR test evidence is only what ran or a commit records | `create-pr/SKILL.md` · "**How tested is evidence, never a claim**" |
 | C57 | A created PR is read back against the preview | `create-pr/SKILL.md` · "**Read it back**" |
 | C64 | Only `commit` and `create-pr` are model-invocable, and only on an explicit request | `commit/SKILL.md` · "Use only when the user asks to commit now"; `create-pr/SKILL.md` · "Use only when the user asks to create or" |
@@ -115,6 +120,11 @@ reference lists.
 | C51 | Recap: `pushed=` only says an upstream is set | `recap/SKILL.md` · "**`pushed=` only says whether an upstream is set.**" |
 | C52 | Recap: a review covers only the commits it saw | `recap/SKILL.md` · "**A PR review is current only for the commits it saw.**" |
 | C53 | No answer to a question = do nothing | `_shared/references/summary-format.md` · "**No answer, or an unclear one, is \"do nothing\"**" |
+| C68 | Never commit or push straight to the default branch | `_shared/references/git-safety.md` · "commit or push directly to" |
+| C69 | Never force-push unasked | `_shared/references/git-safety.md` · "**NEVER** force-push" |
+| C70 | No destructive command without a request or a stated reason | `_shared/references/git-safety.md` · "**NEVER** run destructive commands" |
+| C71 | Never edit git config | `_shared/references/git-safety.md` · "**NEVER** update git config" |
+| C72 | Never skip hooks unasked; a failed hook → fix, new commit; never amend a pushed commit | `_shared/references/git-safety.md` · "**NEVER** skip hooks"; "**fix the problem, make a NEW commit.**"; "Never `--amend` a pushed commit" |
 
 ## Why (moved out of the skills)
 
@@ -122,7 +132,7 @@ reference lists.
   summary that reads exactly like the tree; approving a commit off it is the failure. An absolute git path
   is not rewritten, and the worktree-isolation guard refuses wrappers (`rtk git …`) outright. Quotes stay
   because `~/My Projects` splits `-C`.
-- **Shell shape (A34, A35, C2).** The isolation guard refuses `python3 - <<'PY'`, `node -e`, `bash -c` over
+- **Shell shape (A34, C2).** The isolation guard refuses `python3 - <<'PY'`, `node -e`, `bash -c` over
   generated text ("cannot be shown not to be git"); a permission gate was measured denying `git commit -F -`
   with a heredoc body. Plain single calls also run under PowerShell (#58). An improvised splitter once nearly
   got committed into a user's repo.
@@ -130,11 +140,9 @@ reference lists.
 - **Fresh temp files (C3, A23).** A reused patch name staged another file's hunks; a reused message file
   committed the previous message. `mktemp` with no template resolves the Darwin per-user temp dir and
   ignores `$TMPDIR`. Numbered, not `mktemp`: PowerShell has none (#58).
-- **PowerShell (A41, A42, #58).** Codex and Copilot run PowerShell on Windows. There `bash` is often not on
-  `PATH` (Git for Windows adds only `Git\cmd`) or is WSL's, which runs the script against Linux `git` and
-  `/mnt/c` paths: plausible, wrong. Unquoted `@{…}` is a hashtable (parse error), and Windows
-  PowerShell 5.1's `>` writes UTF-16, which `git apply` rejects (all measured on Windows 11 ARM64).
-- **Plan coverage (C5–C7).** A delegated commit plan once dropped a changed file; re-reading the diff in the
+- **PowerShell (A41, A42, #58).** `powershell.md` gives the reasons beside the rules; measurements are in
+  [`other-agents.md`](other-agents.md#known-gaps).
+- **Plan coverage (C6, C7, C55).** A delegated commit plan once dropped a changed file; re-reading the diff in the
   main session paid for the delegation twice. Per-hunk assignment does not survive a 20-line budget.
 - **`pr=` sentinels (C9).** Every sentinel is non-empty; a non-empty test showed `none` as a PR. A failed
   lookup is `gh-error`, never `none`: `none` is what `create-pr` opens a PR on, and what `finish` merges locally on.
@@ -156,19 +164,17 @@ reference lists.
   a user's `merge.squash = false` cannot be forced; `wt --config-set merge.bogus=true` exits 0, a remedy that
   only looks applied.
 - **Stacks (C28–C32).** GitHub refuses the synchronous merge for a stacked PR; merging layer *k* merges every
-  layer below atomically; the server-side rebase is unsigned. The REST async endpoint
-  (`PUT …/pulls/{n}/merge-async`, states `pending`/`merged`/`enqueued`/`failed`) is what `gh stack` wraps.
+  layer below atomically; the server-side rebase is unsigned.
 - **Surviving root (C33).** The feature worktree directory is gone after removal; a call pinned to it, or a
   cwd inside it, fails instead of verifying.
-- **Review independence (C36–C44, C60).** A full review is tens of thousands of tokens; reviewers that see each
-  other anchor; a reviewer that fixes anchors on itself. An absent findings file and an empty one mean
+- **Review independence (C36–C41, C44, C60).** A full review is tens of thousands of tokens; reviewers that see each
+  other anchor; a reviewer that fixes anchors on itself; the session that wrote the code judges findings against it
+  worst, however few. An absent findings file and an empty one mean
   different things downstream. `codex:codex-rescue` must not poll a job it backgrounded and, without
   `--wait`, ends its turn while Codex runs; without `--write` Codex runs read-only and the write fails with
   "session filesystem policy prohibits writes".
-- **Three questions, one verifier (C41, C42, C63).** `review` had two modes, eight lenses, six shared references
-  and a merge stage in the main session. Now: bugs, smells, docs, and one fresh verifier that merges and
-  judges. Spec fit and test quality are left for a future `validate` skill (no issue yet); the report names them so
-  silence isn't read as approval.
+- **What `review` leaves out (C42).** Spec fit and test quality are left for a future `validate` skill (no issue
+  yet); the report names them so silence isn't read as approval.
 - **Secret search (C58, C65, C66).** A secret is a problem whether or not an outside service sees the change, so
   the search runs in every review and before every commit. It replaced a screening subagent: about 160,000 tokens
   a run, and its only hit was the author line of a public manifest, unchanged by the change. `-G` skips unchanged
@@ -178,8 +184,6 @@ reference lists.
   1 when signed out; what `coderabbit auth status` exits with was not checked, hence "go by the text".
 - **Layers (C59).** `git diff HEAD` nets staged and unstaged edits: a staged edit undone in the tree shows as no
   change while the next commit still contains it. No `git diff` lists untracked files.
-- **Fresh verifiers (C60).** The session that wrote the code is the worst judge of findings against it; small
-  reviews used to be verified there to save one subagent.
 - **Built-in level (C61).** With no level, `/code-review` reuses the one the user typed last, which can be a
   costly one.
 - **No zero-context patches (C4).** `git diff -U0` with `git apply --unidiff-zero` splits finer, but dropping an
@@ -189,10 +193,6 @@ reference lists.
   ancestor of `develop` while you stand on `main`; a `merged-pr` branch is by definition not a local ancestor.
 - **Protected paths (A24).** `~/.claude` is a protected region: an allowlist entry there looked right and
   did nothing.
-- **Host-neutral wording (A40, #55).** Codex and Copilot read SKILL.md but have no `AskUserQuestion` (Codex:
-  Plan mode only), no `ExitWorktree`, no `$ARGUMENTS`, no skill-root env var, and other model names
-  (`docs/other-agents.md`). A skill that names one as required stalls there; name the capability,
-  mark the Claude Code tool as one way to get it, and give the fallback.
-- **Bundle design.** Nothing project-specific is hardcoded; compose `git`/`gh`/`wt`, never re-encode git
-  logic; an uninstalled review tool is named, not replaced; the main session holds decisions, evidence
-  lives in the run directory; a script only for a mechanical invariant.
+- **Host-neutral wording (A40, #55).** A skill that requires a tool the host lacks stalls there: name the
+  capability, mark the Claude Code tool as one way to get it, give the fallback. Who lacks what:
+  [`other-agents.md`](other-agents.md).

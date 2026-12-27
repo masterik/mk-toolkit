@@ -55,7 +55,7 @@ Read before you:
 - **reopen a design decision** → [`docs/adr/`](docs/adr/) (check each `Status` line; superseded
   ones are stubs: what was dropped, why, what still holds)
 - **edit a skill or shared reference** → [`skill-invariants.md`](docs/skill-invariants.md) (each rule, the
-  line enforcing it, why)
+  line enforcing it, why if not obvious)
 - **pick up work** → [GitHub Issues](https://github.com/masterik/mk-toolkit/issues), the only work list
 - **touch tooling, allowlist or sandbox advice** → [`prerequisites.md`](docs/prerequisites.md)
 - **touch Codex or Copilot support** → [`other-agents.md`](docs/other-agents.md#known-gaps)
