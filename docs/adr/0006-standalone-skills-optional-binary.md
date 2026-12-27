@@ -77,6 +77,9 @@ no `info/exclude` write. Per-run files live in a temp dir that `facts.sh --run` 
 
 ## What `plugin/` may run (amends ADR 0003)
 
+**Now three scripts and one hook** ([ADR 0011](0011-a-hook-for-the-desktop-buttons.md)); the text below is the
+original decision. No `hooks` key and no per-skill scripts still hold.
+
 ADR 0003 and `AGENTS.md` said the plugin is **Markdown only; nothing runs**. That becomes: Markdown,
 manifests, and **exactly two scripts**, `_shared/scripts/facts.sh` and `_shared/scripts/branch-status.sh`.
 Still no hooks, no `hooks` key, no per-skill scripts, no other executables. A third script needs a

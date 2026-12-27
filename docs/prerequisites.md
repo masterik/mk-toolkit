@@ -84,8 +84,8 @@ export GOCACHE="$TMPDIR/go-build" GOMODCACHE="$TMPDIR/go-mod" GOLANGCI_LINT_CACH
 | `review`'s external reviewers | whatever `codex` and `coderabbit` call |
 
 If GitHub is unreachable, `cleanup` still classifies from git. It reports `fetch=failed` plus
-`gh=gh-unauthenticated` or `gh=gh-error`. `create-pr` can't open a PR without `api.github.com`: `facts.sh --gh`
-reports `pr=gh-error`, and `create-pr`/`finish` stop on it.
+`gh=gh-unauthenticated` or `gh=gh-error`. `create-pr` can't open a PR without `api.github.com`:
+`facts.sh create-pr --gh` reports `pr=gh-error`, and `create-pr`/`finish` stop on it.
 
 ### Gotchas
 
