@@ -14,9 +14,15 @@ test('every flavor and accent paints on Desktop', () => {
 
 test('reset with an unknown word keeps the saved choice', async ($, on) => {
   mock.store(on, { flavor: 'frappe', accent: 'blue' })
-  on('theme.set', () => ({ value: { isDrawn: true } }))
+  on('theme.set', () => ({ value: { isDrawn: true, requestId: 'theme' } }))
   on('ui.status', () => ({ value: undefined }))
-  const run = (args: string) => $.command.run({ command: 'catppuccin', args })
+  const run = (args: string) =>
+    $.command.run({
+      command: 'catppuccin',
+      args,
+      origin: { kind: 'composer' },
+      presentation: { isFullscreen: false, columns: 80 },
+    })
 
   expect((await run('reset nope')).text).toContain('Unknown: nope')
   expect((await run('')).text).toContain('Frappé by night, blue accent')
