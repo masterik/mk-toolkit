@@ -10,10 +10,12 @@ permissions:
 
 jobs:
   # The bundled scripts: bash 5 on Linux, macOS's /bin/bash 3.2 on macOS.
+  # macOS is off for now: GitHub often has no free runner, and the job is cancelled after 15 minutes.
+  # To turn it on again, add macos-latest to `os`. Until then only `just bats` on a Mac tests bash 3.2.
   bats:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6

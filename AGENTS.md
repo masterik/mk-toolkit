@@ -25,8 +25,9 @@ bash plugin/skills/_shared/scripts/facts.sh commit               # starting fact
 bash plugin/skills/_shared/scripts/branch-status.sh --no-fetch   # cleanup's classifier
 ```
 
-CI runs bats on Linux (bash 5), macOS (bash 3.2) and Windows (Git Bash, plus a PowerShell smoke call), and
-the mods on Linux.
+CI runs bats on Linux (bash 5) and Windows (Git Bash, plus a PowerShell smoke call), and the mods on Linux.
+The macOS job is off for now (no free runners): only `just bats` on a Mac tests bash 3.2, so run it there
+after changing a script.
 
 **Commits**: Conventional Commits, scopes from `git log`. `just release` picks the version from them:
 breaking or `feat` → minor while pre-1.0, else patch.
