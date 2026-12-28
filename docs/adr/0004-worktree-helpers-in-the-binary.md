@@ -5,4 +5,5 @@
 
 **Proposed:** `mkit worktree path|add|remove|hook`, with one configured worktree location.
 
-**Dropped because** the binary became optional, then went. Skills use plain `git worktree`.
+**Dropped because** the binary became optional, then went. Skills use plain `git worktree`, and
+`ExitWorktree` for a worktree Claude Code created.
