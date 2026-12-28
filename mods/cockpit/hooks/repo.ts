@@ -170,9 +170,11 @@ export function nextStep(local: Local | null, remote: Remote | null): Step | nul
   return blockerOf(pull, sync) === null ? 'finish' : null
 }
 
-/** True when a turn's last message asks the person something. */
+/** True when a turn's last message ends by asking the person something: a list after the question holds its options. */
 export function isAsking(answer: string): boolean {
-  return /[?？]["'”’)*_\]]*(\s|$)/.test(answer)
+  const lines = answer.split('\n').filter(line => line.trim() !== '')
+  const last = lines.findLast(line => !/^\s*([-*+•]|\d+[.)])\s/.test(line)) ?? lines.at(-1) ?? ''
+  return /[?？]["'”’)*_\]]*\s*$/.test(last)
 }
 
 /** True when what a skill was run for is there, whatever it asks next. */

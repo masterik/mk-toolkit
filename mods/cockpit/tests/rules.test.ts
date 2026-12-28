@@ -148,9 +148,9 @@ describe('usage', () => {
   })
 })
 
-test('a question is told from an address or an operator', () => {
-  for (const text of ['Create it?', '**Create it?**\n\n- yes', 'Ça va ?', '作成しますか？', 'Go ("now?")']) expect(isAsking(text)).toBe(true)
-  for (const text of ['Done.', 'See https://a.b/c?d=1 now', '']) expect(isAsking(text)).toBe(false)
+test('only a question that ends the answer is open', () => {
+  for (const text of ['Create it?', '**Create it?**\n\n- yes', 'Ça va ?', '作成しますか？', 'Go ("now?")', 'Which one?\n1. A\n2. B', '- Create it?']) expect(isAsking(text)).toBe(true)
+  for (const text of ['Done.', 'See https://a.b/c?d=1 now', '', 'What changed?\nDone.', 'What changed? Two files.', 'Why?\n\n- a\n\nDone.']) expect(isAsking(text)).toBe(false)
 })
 
 test('the bar hatches the gap between the use and the time elapsed', () => {
