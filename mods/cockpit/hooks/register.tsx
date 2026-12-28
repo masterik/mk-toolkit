@@ -99,6 +99,8 @@ async function readRemote($: EngineInterface, branch: string, head: string): Pro
     sync = its
     break
   }
+  // This branch's PR may be among those not read: unknown, not "no PR".
+  if (!pull && github.hasMoreOpen) return null
   return {
     branch,
     head,
@@ -131,7 +133,9 @@ async function refreshOnce($: EngineInterface, isForced: boolean): Promise<void>
   const now = await $.clock.now()
   const subject = `${branch} ${head}`
   const isUnknown = remote?.pull?.mergeable === 'UNKNOWN'
-  const isDue = remote?.pull != null && now - remoteAt >= (isUnknown ? UNKNOWN_MS : GITHUB_MS)
+  // No answer is asked for again too; an answer without a PR stands until the next turn or commit.
+  const isOpen = remote === null || remote.pull !== null
+  const isDue = isOpen && now - remoteAt >= (isUnknown ? UNKNOWN_MS : GITHUB_MS)
   if (isForced || subject !== askedFor || isDue) {
     askedFor = subject
     remoteAt = now
@@ -174,11 +178,11 @@ async function hasPrePushHook($: EngineInterface): Promise<boolean> {
   const paths = await run($, ['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'])
   const [top, common] = (paths ?? '').split('\n')
   if (!top || !common) return true
-  // The scopes are read one by one, since the engine turns hooks off for the git it runs.
-  const set =
-    (await run($, ['git', 'config', '--local', '--type=path', '--get', 'core.hooksPath'])) ??
-    (await run($, ['git', 'config', '--global', '--type=path', '--get', 'core.hooksPath']))
-  const folder = set?.trim() || `${common}/hooks`
+  // Every scope, a worktree's own included; the last line wins. The `command` scope is left out: that
+  // is how hooks are turned off for the git a mod runs, not what the person set.
+  const set = await run($, ['git', 'config', '--show-scope', '--type=path', '--get-all', 'core.hooksPath'])
+  const folders = (set ?? '').split('\n').filter(line => line !== '' && !line.startsWith('command\t'))
+  const folder = folders.at(-1)?.split('\t')[1] || `${common}/hooks`
   const isAbsolute = /^([/\\]|[A-Za-z]:)/.test(folder)
   try {
     return await $.fs.exists(`${isAbsolute ? folder : `${top}/${folder}`}/pre-push`)
@@ -189,8 +193,10 @@ async function hasPrePushHook($: EngineInterface): Promise<boolean> {
 
 async function push($: EngineInterface, branch: string): Promise<void> {
   // A branch can track the default one: a plain push must land on the branch's own name.
-  const target = (await run($, ['git', 'rev-parse', '--abbrev-ref', '@{push}']))?.trim()
-  if (!target?.endsWith(`/${branch}`)) {
+  const format = '--format=%(push:remotename)%09%(push)'
+  const [name, ref] = ((await run($, ['git', 'for-each-ref', format, `refs/heads/${branch}`])) ?? '').trim().split('\t')
+  const target = ref?.replace('refs/remotes/', '')
+  if (!name || target !== `${name}/${branch}`) {
     $.ui.toast(target ? `Not pushed: git would push to ${target}` : 'Not pushed: this branch has no push target')
     return
   }

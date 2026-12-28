@@ -137,6 +137,8 @@ describe('usage', () => {
     expect(cache('5m', HOUR / 30)?.tone).toBe('success')
     expect(cache('5m', 30_000)).toMatchObject({ value: '<1m', tone: 'warning' })
     expect(cache('1h', 0)).toMatchObject({ value: 'cold', tone: 'error' })
+    // The last request cached nothing, whatever the time says.
+    expect(one({ promptCache: { isWarm: false, ttl: '1h', expiresAt: NOW + HOUR } })?.value).toBe('cold')
   })
 
   test('durations stay short', () => {

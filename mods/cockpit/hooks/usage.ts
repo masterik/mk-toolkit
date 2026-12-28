@@ -105,9 +105,9 @@ function limitSegment(limit: SessionRateLimit, now: number): Segment | null {
 
 function cacheSegment(cache: SessionPromptCache | undefined, now: number): Segment | null {
   if (!cache) return null
-  const left = (cache.expiresAt ?? 0) - now
+  const left = cache.isWarm ? (cache.expiresAt ?? 0) - now : 0
   if (left <= 0) {
-    const card = ['Prompt cache', 'Expired']
+    const card = ['Prompt cache', 'Nothing cached']
     if (cache.recacheTokens) card.push(`The next message writes ${count(cache.recacheTokens)} tokens again`)
     return { key: 'cache', label: 'cache', value: 'cold', tone: 'error', card }
   }

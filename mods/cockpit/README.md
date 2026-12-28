@@ -36,7 +36,7 @@ bar's color when you are ahead of the time.
 | --- | --- | --- |
 | Context: tokens, colored by the share of the window | from 60% | from 80% |
 | `5h`, `7d`: share of the limit | more used than time elapsed | 15 points ahead of the time, or from 90% used |
-| Cache: time before the prompt cache expires | under 10 minutes (1 minute on a 5-minute cache) | expired: `cold` |
+| Cache: time before the prompt cache expires | under 10 minutes (1 minute on a 5-minute cache) | expired, or nothing cached: `cold` |
 
 `7d` adds a day, such as `⚠ Sun`, when the week's average pace runs out before the reset. That estimate needs one day of the
 window and 15% used. A figure Claude Code does not report is left out.
@@ -64,7 +64,8 @@ The first match wins. The button is hidden while Claude works.
 ## Refresh
 
 - The checkout: after each turn, and every 5 seconds while Claude is idle.
-- GitHub: after each turn, push or new commit, and every 60 seconds while a PR is open. Each query costs one
+- GitHub: after each turn, push or new commit, and every 60 seconds while a PR is open or the last
+  query failed. Each query costs one
   point of `gh`'s hourly GraphQL limit.
 
 ## Options

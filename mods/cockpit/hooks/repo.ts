@@ -30,6 +30,8 @@ export type Github = {
   branch: string
   defaultBranch: string
   open: Pull[]
+  /** More open PRs share the branch's name than were read. */
+  hasMoreOpen: boolean
   /** Head commits of the merged PRs from this branch name. */
   mergedHeads: string[]
 }
@@ -71,9 +73,13 @@ export function parseStatus(stdout: string): Local {
 export const PULLS_QUERY = `query($owner: String!, $name: String!, $head: String!) {
   repository(owner: $owner, name: $name) {
     defaultBranchRef { name }
-    pullRequests(headRefName: $head, states: [OPEN, MERGED], first: 10, orderBy: { field: CREATED_AT, direction: DESC }) {
+    merged: pullRequests(headRefName: $head, states: MERGED, first: 100, orderBy: { field: CREATED_AT, direction: DESC }) {
+      nodes { headRefOid }
+    }
+    open: pullRequests(headRefName: $head, states: OPEN, first: 20, orderBy: { field: CREATED_AT, direction: DESC }) {
+      pageInfo { hasNextPage }
       nodes {
-        number url state isDraft isCrossRepository mergeable mergeStateStatus reviewDecision headRefOid
+        number url isDraft isCrossRepository mergeable mergeStateStatus reviewDecision headRefOid
         reviewThreads(first: 100) { pageInfo { hasNextPage } nodes { isResolved } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
       }
@@ -89,27 +95,25 @@ function ciOf(state: string | undefined): Ci {
 
 /** Reads the answer to PULLS_QUERY; throws on any other shape, which is a failed query, not "no PR". */
 export function parsePulls(stdout: string, branch: string): Github {
-  const { defaultBranchRef, pullRequests } = JSON.parse(stdout).data.repository
-  const nodes: any[] = pullRequests.nodes
+  const { defaultBranchRef, merged, open } = JSON.parse(stdout).data.repository
   return {
     branch,
     defaultBranch: defaultBranchRef.name,
-    mergedHeads: nodes.filter(one => one.state === 'MERGED').map(one => one.headRefOid),
-    open: nodes
-      .filter(one => one.state === 'OPEN')
-      .map(one => ({
-        number: one.number,
-        url: one.url,
-        isDraft: one.isDraft,
-        isCrossRepository: one.isCrossRepository,
-        mergeable: one.mergeable,
-        mergeState: one.mergeStateStatus,
-        review: one.reviewDecision,
-        head: one.headRefOid,
-        ci: ciOf(one.commits.nodes[0]?.commit.statusCheckRollup?.state),
-        openThreads: one.reviewThreads.nodes.filter((thread: any) => !thread.isResolved).length,
-        hasMoreThreads: one.reviewThreads.pageInfo.hasNextPage,
-      })),
+    mergedHeads: merged.nodes.map((one: any) => one.headRefOid),
+    hasMoreOpen: open.pageInfo.hasNextPage,
+    open: open.nodes.map((one: any) => ({
+      number: one.number,
+      url: one.url,
+      isDraft: one.isDraft,
+      isCrossRepository: one.isCrossRepository,
+      mergeable: one.mergeable,
+      mergeState: one.mergeStateStatus,
+      review: one.reviewDecision,
+      head: one.headRefOid,
+      ci: ciOf(one.commits.nodes[0]?.commit.statusCheckRollup?.state),
+      openThreads: one.reviewThreads.nodes.filter((thread: any) => !thread.isResolved).length,
+      hasMoreThreads: one.reviewThreads.pageInfo.hasNextPage,
+    })),
   }
 }
 
