@@ -65,8 +65,7 @@ The first match wins. The button is hidden while Claude works.
 
 - The checkout: after each turn, and every 5 seconds while Claude is idle.
 - GitHub: after each turn, push or new commit, and every 60 seconds while a PR is open or the last
-  query failed. Each query costs one
-  point of `gh`'s hourly GraphQL limit.
+  query failed or was inconclusive. Each query costs one point of `gh`'s hourly GraphQL limit.
 
 ## Options
 

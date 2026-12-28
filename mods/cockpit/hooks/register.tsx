@@ -182,7 +182,7 @@ async function hasPrePushHook($: EngineInterface): Promise<boolean> {
   // is how hooks are turned off for the git a mod runs, not what the person set.
   const set = await run($, ['git', 'config', '--show-scope', '--type=path', '--get-all', 'core.hooksPath'])
   const folders = (set ?? '').split('\n').filter(line => line !== '' && !line.startsWith('command\t'))
-  const folder = folders.at(-1)?.split('\t')[1] || `${common}/hooks`
+  const folder = folders.at(-1)?.replace(/^[^\t]*\t/, '') || `${common}/hooks`
   const isAbsolute = /^([/\\]|[A-Za-z]:)/.test(folder)
   try {
     return await $.fs.exists(`${isAbsolute ? folder : `${top}/${folder}`}/pre-push`)

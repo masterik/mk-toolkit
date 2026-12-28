@@ -203,12 +203,13 @@ test('a rejected push says why', async ($, on) => {
 
 test('with a pre-push hook, Claude pushes: git runs without hooks here', async ($, on) => {
   // A worktree's own setting wins over the repository's; the engine's switch, at `command`, is not a setting.
-  const hooksPath = 'local\t.local\nworktree\t.husky\ncommand\t/dev/null\n'
+  // A folder's name can hold a tab.
+  const hooksPath = 'local\t.local\nworktree\t.hus\tky\ncommand\t/dev/null\n'
   const { seen } = engine(on, { ...UNPUSHED, hooksPath, hasHook: true })
   await start($)
   await (await draw($)).press({ key: 'push' })
   expect(seen.argv.includes('git push')).toBe(false)
-  expect(seen.looked).toEqual(['/repo/.husky/pre-push'])
+  expect(seen.looked).toEqual(['/repo/.hus\tky/pre-push'])
   expect(seen.prompts[0].text).toMatch(/pre-push hook runs/)
 })
 
