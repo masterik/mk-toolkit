@@ -432,11 +432,11 @@ export const register: Register = (on, options) => {
         {(pull || step) && (
           <Box key="actions" flexDirection="row" alignItems="center" columnGap={gap} flexShrink={0} paddingX={1} {...(isDesktop ? { flexGrow: 1, justifyContent: 'flex-end' } : {})}>
             {!isDesktop && segments.length > 0 && <Text dimColor>│</Text>}
-            {shown && PASSING.has(blocker) && pulse()}
             {shown && (
               <Box flexDirection="row" alignItems="center" columnGap={0.75} flexShrink={0}>
                 {pullIcon()}
                 <Link href={shown.url} label={`#${shown.number} ${blocker ?? 'ready'}`} />
+                {PASSING.has(blocker) && pulse()}
               </Box>
             )}
             {step && button(step)}

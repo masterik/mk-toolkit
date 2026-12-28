@@ -176,6 +176,9 @@ test('a dot pulses while CI runs, on the desktop', async ($, on) => {
   expect(await pulse('desktop')).toBe(null)
   world.pulls = [{ ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'PENDING' } } }] } }]
   expect((await pulse('desktop'))?.props?.source).toContain('animation:dot')
+  // The dot comes last, after the PR's icon.
+  const alts = (await ((await draw($)) as any).findAll({ type: 'Svg' })).map((svg: any) => svg.props.alt)
+  expect(alts.slice(-2)).toEqual(['Pull request: CI running', 'In progress'])
   expect(await pulse('terminal')).toBe(null)
 })
 

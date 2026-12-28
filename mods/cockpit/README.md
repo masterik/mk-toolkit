@@ -5,9 +5,9 @@ One row above the prompt, in the Claude desktop app and the terminal:
 - **Usage pills**: context, 5-hour limit, 7-day limit and prompt cache.
 - **PR chip**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
   It is hidden while a button shows, since the button says what is next.
-  In the desktop app the icon's color shows the status: green for ready, yellow for waiting or something to do,
-  red for a failed check, a conflict or requested changes, grey for a draft. A dot pulses beside it while CI
-  runs or GitHub checks the PR.
+  In the desktop app the icon's color shows the status: green for ready, red for a failed check, a conflict or
+  requested changes, grey for a draft, and the text's color for the rest. A dot pulses after it while CI runs
+  or GitHub checks the PR.
 - **One button**: the next git step.
 
 Usage sits on the left, the PR or the button on the right.

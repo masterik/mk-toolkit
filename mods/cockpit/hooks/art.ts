@@ -1,7 +1,7 @@
 import type { Segment, Tone } from './usage'
 
-// The desktop pills' drawings. An Svg is drawn as an image, so theme colors don't reach it: these
-// are fixed, picked to read on a light and a dark theme.
+// The desktop row's drawings. An Svg is drawn as an image, so of the theme only the text color reaches
+// it, as `currentColor`. The others are fixed, picked to read on a light and a dark theme.
 
 /** The app's button is 28 px tall, and a pill's border takes 1 px above and below. */
 export const ICON = { width: 16, height: 26 }
@@ -41,12 +41,12 @@ const ICONS: Record<Segment['key'], string> = {
 /** The icon, centered in a drawing as tall as the pill's inside: this is what sets the pill's height. */
 export const iconSvg = (segment: Segment) => stroked(ICONS[segment.key], `rgb(${colorOf(segment)})`)
 
-/** Two branches, one with an arrow back: a pull request. */
+/** Two branches, one with an arrow back: a pull request. While it waits, it has the text's color. */
 export const pullSvg = (tone: Tone) =>
   stroked(
     '<circle cx="6" cy="5.5" r="2.7"/><circle cx="6" cy="18.5" r="2.7"/><circle cx="18" cy="18.5" r="2.7"/>' +
       '<path d="M6 8.2v7.6M18 15.8V9a3.5 3.5 0 0 0-3.5-3.5h-2M15.3 2.7l-2.8 2.8 2.8 2.8"/>',
-    TONES[tone],
+    tone === 'warning' ? 'currentColor' : TONES[tone],
   )
 
 function stroked(shape: string, color: string): string {
@@ -65,8 +65,8 @@ export const DOT_SVG =
   '<style>@media (prefers-reduced-motion: no-preference){' +
   '.dot{animation:dot 1.6s ease-in-out infinite}.ring{transform-origin:5px 5px;animation:ring 1.6s ease-out infinite}}' +
   '@keyframes dot{50%{opacity:.45}}@keyframes ring{from{transform:scale(.5);opacity:.6}to{transform:scale(1);opacity:0}}</style>' +
-  `<circle class="ring" cx="5" cy="5" r="5" fill="${TONES.warning}" opacity="0"/>` +
-  `<circle class="dot" cx="5" cy="5" r="2.75" fill="${TONES.warning}"/></svg>`
+  `<circle class="ring" cx="5" cy="5" r="5" fill="currentColor" opacity="0"/>` +
+  `<circle class="dot" cx="5" cy="5" r="2.75" fill="currentColor"/></svg>`
 
 /**
  * A rounded bar. With an `elapsed` time, the gap between the use and the time is hatched: grey
