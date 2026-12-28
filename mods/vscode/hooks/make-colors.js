@@ -1,16 +1,16 @@
 // make-colors.js: copy this file into your mod's hooks folder, and leave it as it is.
 // Generated from the design system's theme code. Don't edit it.
-// sources-sha256: 60b9bbac46ce87b22085f1e0eda3cda8f295065f5d3a43cbc70491276fba6328
-// body-sha256: 6b014a1438a68c18eb3fa4fe0ace804c129ca89f222b7a44d811fad01288b926
+// sources-sha256: 8d34468a76fb73c68017419687c83323168afa61e46261783da6d77bdd267404
+// body-sha256: bb1407e2bc669aa46afefcdbcdafc09a1d00e87ddbb8c4c39ec80b64ffe0d66f
 var THEME_GRAPH = {
   border: "alpha-2",
   "alpha-2": "@neutral-900/10",
   "neutral-900": ["gray-900", "gray-0"],
-  "border-accent": ["role-accent-250", "role-accent-700"],
-  "border-danger": ["role-danger-250", "role-danger-700"],
-  "border-success": ["role-success-250", "role-success-700"],
-  "border-warning": ["role-warning-250", "role-warning-700"],
-  "border-pro": ["role-pro-250", "role-pro-700"],
+  "border-accent": "@role-accent-450/22.2",
+  "border-danger": "@role-danger-450/22.2",
+  "border-success": ["@role-success-450/25.6", "@role-success-450/22.2"],
+  "border-warning": ["@role-warning-200/28.9", "@role-warning-200/15.2"],
+  "border-pro": "@role-pro-450/22.2",
   "border-git-added": "color-mix(in srgb, {text-git-added} 40%, transparent)",
   "border-git-removed": "color-mix(in srgb, {text-git-removed} 40%, transparent)",
   "border-git-modified": "color-mix(in srgb, {text-git-modified} 40%, transparent)",
@@ -31,12 +31,14 @@ var THEME_GRAPH = {
   "fill-danger": "role-danger-fill",
   "shadow-drop-glow": "inset 0 0 24px -2px {@fill-accent/20}",
   "shadow-drop-glow-danger": "inset 0 0 24px -2px {@fill-danger/20}",
-  "ring-color": ["border", "alpha-2"],
-  "focus-shadow": ["inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {bg-accent}", "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {@role-accent-600/60}"],
+  "ring-color": "border",
+  "focus-shadow": "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {bg-accent-halo}",
   "page-bg": "surface-0",
   "surface-0": ["gray-20", "gray-900"],
+  "bg-accent-halo": ["bg-accent", "@role-accent-600/60"],
   "bg-accent": "@role-accent-450/12",
-  "focus-shadow-danger": ["inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-danger}, 0 0 6px 1px {bg-danger}", "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-danger}, 0 0 6px 1px {@role-danger-600/60}"],
+  "focus-shadow-danger": "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-danger}, 0 0 6px 1px {bg-danger-halo}",
+  "bg-danger-halo": ["bg-danger", "@role-danger-600/60"],
   "bg-danger": ["@role-danger-450/12", "@role-danger-450/20"],
   "pictogram-highlight-default": ["gray-80", "gray-650"],
   "neutral-0": ["gray-0", "gray-900"],
@@ -84,7 +86,7 @@ var THEME_GRAPH = {
   "surface-1": ["gray-10", "gray-850"],
   "surface-2": ["gray-0", "gray-830"],
   "surface-3": ["gray-0", "gray-800"],
-  "surface-popover": "surface-3",
+  "surface-popover": ["gray-0", "gray-800"],
   "surface-panel": "surface-2",
   "fill-accent-hover": "role-accent-fill-hover",
   "fill-danger-hover": "role-danger-fill-hover",
@@ -99,16 +101,16 @@ var THEME_GRAPH = {
   "fill-primary-hover": ["neutral-750", "gray-100"],
   "fill-secondary": ["alpha-1", "alpha-2"],
   "fill-secondary-hover": ["@neutral-900/7.4", "@neutral-900/14"],
-  "fill-secondary-ring": ["border", "'transparent"],
-  "fill-secondary-pressed-ring": "border",
-  "fill-field": ["'hsl(0 0% 100% / 0.5)", "alpha-1"],
-  "fill-field-ring": "border",
+  "fill-secondary-ring": ["alpha-2", "'transparent"],
+  "fill-secondary-pressed-ring": "alpha-2",
+  "fill-field": "alpha-1",
+  "fill-field-ring": "alpha-0",
   "fill-ghost-hover": ["alpha-1", "@neutral-900/7.5"],
   "fill-ghost-selected": ["alpha-2", "@neutral-900/15"],
   "fill-disabled": "alpha-1",
   "fill-control": "alpha-2",
   "fill-control-hover": "alpha-3",
-  "bg-accent-muted": "color-mix(in srgb, {fill-accent} 10%, transparent)",
+  "bg-accent-muted": "@fill-accent/10",
   "bg-success": ["@role-success-450/14", "@role-success-450/12"],
   "bg-warning": ["@role-warning-200/12", "@role-warning-200/8"],
   "bg-pro": "@role-pro-450/12",
@@ -131,6 +133,7 @@ var THEME_GRAPH = {
   "bg-editor-canvas": "neutral-60",
   "bg-editor-highlight-yellow": "bg-highlight",
   "bg-editor-highlight-gray": "color-mix(in srgb, {gray-300} 33%, transparent)",
+  "bg-editor-selection": ["@role-accent-450/35", "@role-accent-450/50"],
   "bg-editor-collaborator-6": "color-mix(in srgb, {editor-collaborator-6} 22%, transparent)",
   "editor-collaborator-6": "gray-500",
   "bg-editor-comment": "color-mix(in srgb, {fill-warning} 20%, transparent)",
@@ -146,6 +149,7 @@ var THEME_GRAPH = {
   "text-primary": ["neutral-900", "gray-50"],
   "text-secondary": ["neutral-600", "gray-200"],
   "text-muted": ["neutral-400", "gray-400"],
+  "text-placeholder": ["neutral-400", "gray-400"],
   "text-disabled": "alpha-4",
   "on-primary": "neutral-0",
   "on-accent": "role-accent-on",
@@ -153,6 +157,9 @@ var THEME_GRAPH = {
   "on-success": "role-success-on",
   "on-warning": "role-warning-on",
   "on-pro": "role-pro-on",
+  "solid-primary": ["gray-900", "gray-50"],
+  "solid-secondary": ["gray-600", "gray-200"],
+  "solid-muted": "gray-400",
   "chart-diverging-4": ["gray-50", "gray-700"],
   "chart-muted": ["gray-200", "gray-550"],
   "chart-reference": ["gray-400", "gray-350"],
@@ -315,16 +322,11 @@ var THEME_PAIRS = [
   ["text-secondary", "segmented-control-track", "AA"],
   ["text-secondary", "radio-group-card-selected", "AA"],
   ["text-secondary", "tooltip-bg", "AA", 0, 1],
-  ["text-muted", "surface-0", "AA"],
-  ["text-muted", "surface-1", "AA"],
-  ["text-muted", "surface-2", "AA"],
-  ["text-muted", "surface-3", "AA"],
-  ["text-muted", "fill-field", "AA"],
-  ["text-muted", "fill-ghost-hover", "AA"],
-  ["text-muted", "fill-secondary", "AA"],
-  ["text-muted", "bg-neutral", "AA"],
-  ["text-muted", "segmented-control-track", "AA"],
-  ["text-muted", "tooltip-bg", "AA", 0, 1],
+  ["text-placeholder", "surface-0", "AA"],
+  ["text-placeholder", "surface-1", "AA"],
+  ["text-placeholder", "surface-2", "AA"],
+  ["text-placeholder", "surface-3", "AA"],
+  ["text-placeholder", "fill-field", "AA"],
   ["on-primary", "fill-primary", "AA"],
   ["on-primary", "fill-primary-hover", "AA"],
   ["on-accent", "fill-accent", "AA"],
@@ -362,9 +364,9 @@ var THEME_PAIRS = [
   ["switch-track-hover", "surface-3", "UI"],
   ["tooltip-fg", "tooltip-bg", "AA"]
 ], THEME_PAIR_FORMS = {
-  "tooltip-bg": ["role-tooltip-bg", "surface-3"],
-  "segmented-control-track": "alpha-1",
-  "segmented-control-thumb": ["surface-popover", "alpha-2"],
+  "tooltip-bg": ["role-tooltip-bg", "surface-popover"],
+  "segmented-control-track": ["alpha-2", "alpha-1"],
+  "segmented-control-thumb": ["surface-popover", "alpha-3"],
   "radio-group-card-selected": ["role-accent-50", "role-accent-850"],
   "shortcut-cap-ink": ["gray-500", "gray-300"],
   "slider-track": "alpha-2",
@@ -551,10 +553,6 @@ function evalExpr(expr, literalOf, nameOf) {
       return literalOf(expr.ref);
     case "alpha":
       return `rgba(${channelsOf("atAlpha", nameOf(expr.ref), literalOf(expr.ref)).join(", ")}, ${+(expr.pct / 100).toFixed(6)})`;
-    case "unmix": {
-      let a = expr.pct / 100, c = channelsOf("unmix", nameOf(expr.ref), literalOf(expr.ref));
-      return `rgba(${RGB.map((i) => Math.round(Math.min(255, Math.max(0, (c[i] - expr.k[i]) / a)))).join(", ")}, ${a})`;
-    }
     case "over": {
       let c = channelsOf("over", nameOf(expr.ref), literalOf(expr.ref));
       return `#${RGB.map((i) => Math.round((expr.top[i] * expr.pct + c[i] * (100 - expr.pct)) / 100).toString(16).padStart(2, "0")).join("")}`;
@@ -574,10 +572,6 @@ function parseForm(text) {
     let [ref = "", a = "", b = ""] = s.slice(1).split("/");
     if (s.startsWith("@"))
       return { op: "alpha", ref, pct: Number(a) };
-    if (s.startsWith("~")) {
-      let [r = 0, g = 0, bl = 0] = a.split(",").map(Number);
-      return { op: "unmix", ref, k: [r, g, bl], pct: Number(b) };
-    }
     if (s.startsWith("^")) {
       let [r = 0, g = 0, bl = 0] = a.split(",").map(Number);
       return { op: "over", ref, top: [r, g, bl], pct: Number(b) };
@@ -586,7 +580,7 @@ function parseForm(text) {
   };
   if (text.startsWith("'"))
     return { op: "css", strings: [text.slice(1)], parts: [] };
-  if (NAME.test(text) || /^[@~^]/.test(text))
+  if (NAME.test(text) || /^[@^]/.test(text))
     return part(text);
   let pieces = text.split(/\{([^}]*)\}/);
   return {
