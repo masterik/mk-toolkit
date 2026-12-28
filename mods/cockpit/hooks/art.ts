@@ -1,0 +1,73 @@
+import type { Segment, Tone } from './usage'
+
+// The desktop pills' drawings. An Svg is drawn as an image, so theme colors don't reach it: these
+// are fixed, picked to read on a light and a dark theme.
+
+/** The app's button is 28 px tall, and a pill's border takes 1 px above and below. */
+export const ICON = { width: 16, height: 26 }
+export const BAR = { width: 44, height: 9 }
+
+const TONES: Record<Tone, string> = { success: '#3fa66b', warning: '#d9962b', error: '#d64545', inactive: '#8a8a8a' }
+
+/** Each pill's own color, as RGB. */
+const TINTS: Record<Segment['key'], string> = {
+  context: '59,130,246',
+  hours: '34,160,94',
+  week: '139,92,246',
+  cache: '6,150,180',
+}
+const ALERTS: Partial<Record<Tone, string>> = { warning: '217,150,30', error: '220,70,70', inactive: '127,127,127' }
+
+/** A pill keeps its own color until its figure needs attention. */
+const colorOf = ({ key, tone }: Segment) => ALERTS[tone] ?? TINTS[key]
+
+/** Translucent, so a pill sits on any theme. */
+export function pillStyle(segment: Segment) {
+  const rgb = colorOf(segment)
+  return { borderStyle: 'round', borderColor: `rgba(${rgb},0.35)`, backgroundColor: `rgba(${rgb},0.12)` }
+}
+
+const ICONS: Record<Segment['key'], string> = {
+  // Stacked sheets: what the conversation has piled up.
+  context: '<path d="M12 3 21 8l-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  // A dial with its needle.
+  hours: '<path d="M5.5 19a9 9 0 1 1 13 0"/><path d="m12 13 4-4.5"/>',
+  // A calendar page.
+  week: '<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10.5h17M8 2.5V7M16 2.5V7"/>',
+  // A bolt.
+  cache: '<path d="M13.5 2.5 4.5 13.5H11l-1 8 9.5-11.5H13z"/>',
+}
+
+/** The icon, centered in a drawing as tall as the pill's inside: this is what sets the pill's height. */
+export function iconSvg(segment: Segment): string {
+  const { width, height } = ICON
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<g transform="translate(0 ${(height - width) / 2}) scale(${width / 24})" fill="none" stroke="rgb(${colorOf(segment)})" ` +
+    `stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[segment.key]}</g></svg>`
+  )
+}
+
+/**
+ * A rounded bar. With an `elapsed` time, the gap between the use and the time is hatched: grey
+ * while there is margin, in the bar's color where the use is ahead.
+ */
+export function barSvg({ fill, elapsed }: NonNullable<Segment['bar']>, tone: Tone): string {
+  const { width, height } = BAR
+  const color = TONES[tone]
+  const x = (percent: number) => Math.round((percent / 100) * width * 10) / 10
+  const [used, time] = [x(fill), x(elapsed ?? fill)]
+  const solid = Math.min(used, time)
+  const gap = Math.abs(used - time)
+  const hatch = used > time ? color : '#8a8a8a'
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<defs><clipPath id="c"><rect width="${width}" height="${height}" rx="${height / 2}"/></clipPath>` +
+    `<pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+    `<rect width="4" height="4" fill="${hatch}" fill-opacity="0.3"/><rect width="1.7" height="4" fill="${hatch}"/></pattern></defs>` +
+    `<g clip-path="url(#c)"><rect width="${width}" height="${height}" fill="#7f7f7f" fill-opacity="0.25"/>` +
+    `<rect width="${solid}" height="${height}" fill="${color}"/>` +
+    (gap > 0 ? `<rect x="${solid}" width="${gap}" height="${height}" fill="url(#h)"/>` : '') +
+    `</g></svg>`
+  )
+}

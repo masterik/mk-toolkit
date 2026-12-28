@@ -1,0 +1,77 @@
+# cockpit
+
+One row above the prompt, in the Claude desktop app and the terminal:
+
+- **Usage pills**: context, 5-hour limit, 7-day limit and prompt cache.
+- **PR chip**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
+- **One button**: the next git step.
+
+Usage sits on the left, the PR and the button on the right.
+
+In the terminal the row is plain text:
+
+```
+ctx 84k  5h 37%  7d 60%  cache 52m  │  #98 ready  [ Finish ]
+```
+
+## Install
+
+```
+/plugin marketplace add masterik/mk-toolkit
+/plugin install cockpit@masterik
+```
+
+The button and the chip need `git` and a signed-in [`gh`](https://cli.github.com). Commit, Create PR and
+Finish run [mkit](../../README.md)'s skills; without mkit, those three stay hidden.
+
+## Usage pills
+
+In the desktop app, each figure is a pill with an icon and a hover card with the details. Context shows its
+tokens, and the cache its time left. `5h` and `7d` show a bar, with the percentage in the card.
+
+The hatched part of a bar is the gap between your use and the time elapsed: grey while you have margin, in the
+bar's color when you are ahead of the time.
+
+| Figure | Yellow | Red |
+| --- | --- | --- |
+| Context: tokens, colored by the share of the window | from 60% | from 80% |
+| `5h`, `7d`: share of the limit | more used than time elapsed | 15 points ahead of the time, or from 90% used |
+| Cache: time before the prompt cache expires | under 10 minutes (1 minute on a 5-minute cache) | expired: `cold` |
+
+`7d` adds a day, such as `⚠ Sun`, when the week's average pace runs out before the reset. That estimate needs one day of the
+window and 15% used. A figure Claude Code does not report is left out.
+
+## Button
+
+The first match wins. The button is hidden while Claude works.
+
+| Button | Shown when | A press |
+| --- | --- | --- |
+| Commit | there are uncommitted changes, untracked files included | runs `/mkit:commit` |
+| Push | the open PR lacks local commits | runs `git push`, never forced |
+| Create PR | a feature branch has commits the default branch lacks, and no open PR | runs `/mkit:create-pr` |
+| Fix CI | a check failed | asks Claude to fix it, commit and push |
+| Address comments | review threads are open | asks Claude to fix, commit, push, reply, and resolve what it fixed |
+| Finish | the PR is ready | runs `/mkit:finish` |
+
+- **Ready** means: not a draft, no conflict, CI passed or absent, no open review thread, no changes requested,
+  no required review missing, and the local commit is the PR's.
+- **Push with a pre-push hook:** Claude Code turns git hooks off for commands a mod runs. If the repository has
+  a `pre-push` hook, the button asks Claude to push instead, so the hook runs.
+- **Ordinary PR comments** have no resolved state on GitHub, so they don't count.
+- **A failed query** hides whatever depends on it. It never counts as "no PR".
+
+## Refresh
+
+- The checkout: after each turn, and every 5 seconds while Claude is idle.
+- GitHub: after each turn, push or new commit, and every 60 seconds while a PR is open. Each query costs one
+  point of `gh`'s hourly GraphQL limit.
+
+## Options
+
+- **Next-step button**: off hides the button.
+- **GitHub checks**: off hides the chip, and leaves Commit as the only button.
+
+The idea of usage in a band above the prompt comes from Eric Cologni's
+[Token Weather Usage](https://github.com/augiefra/claude-mods). The style of its bars and icons is
+followed too. No code is taken from it.

@@ -1,0 +1,355 @@
+import type { EngineInterface, Register } from 'claude-code'
+
+import { BAR, ICON, barSvg, iconSvg, pillStyle } from './art'
+import { PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isCurrent, nextStep, parsePulls, parseStatus, pushPrompt } from './repo'
+import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
+import { segmentsOf } from './usage'
+import type { Segment } from './usage'
+
+// The engine reads `$.noun.method(...)` from the source, so each call stays spelled out.
+
+const LOCAL_MS = 5_000
+const GITHUB_MS = 60_000
+/** GitHub works a PR's mergeability out on the first ask: ask again soon. */
+const UNKNOWN_MS = 10_000
+
+const LABELS: Record<Step, string> = {
+  commit: 'Commit',
+  push: 'Push',
+  'create-pr': 'Create PR',
+  'fix-ci': 'Fix CI',
+  comments: 'Address comments',
+  finish: 'Finish',
+}
+/** The steps that are an mkit skill, by command. */
+const SKILLS: Partial<Record<Step, string>> = {
+  commit: 'mkit:commit',
+  'create-pr': 'mkit:create-pr',
+  finish: 'mkit:finish',
+}
+
+let hasGithub = true
+let local: Local | null = null
+let remote: Remote | null = null
+let remoteAt = 0
+/** The branch and commit GitHub was last asked about, answered or not. */
+let askedFor = ''
+let commands: ReadonlySet<string> = new Set()
+/** Nothing is polled until a surface has drawn the row, so `claude -p` runs nothing. */
+let isDrawn = false
+let isWorking = false
+let isPushing = false
+let isRefreshing = false
+/** What a refresh asked for while one ran still has to do. */
+let waiting: 'none' | 'local' | 'github' = 'none'
+let drawing = ''
+let ticker: { cancel: () => void } | undefined
+
+/** Output of a command that succeeded; null for any failure, which is never an empty answer. */
+async function run($: EngineInterface, argv: string[]): Promise<string | null> {
+  try {
+    // No optional locks: a poll must not get in the way of the person's own git command.
+    const { exitCode, stdout } = await $.process.run(argv, { env: { GIT_OPTIONAL_LOCKS: '0' } })
+    return exitCode === 0 ? stdout : null
+  } catch {
+    return null
+  }
+}
+
+async function readLocal($: EngineInterface): Promise<Local | null> {
+  const status = await run($, ['git', 'status', '--porcelain=v2', '--branch'])
+  return status === null ? null : parseStatus(status)
+}
+
+async function readSync($: EngineInterface, head: string, pull: Pull): Promise<Sync> {
+  if (pull.head === head) return { ahead: 0, behind: 0 }
+  // Fails when the PR's head was never fetched: someone else pushed.
+  const counts = await run($, ['git', 'rev-list', '--left-right', '--count', `${head}...${pull.head}`])
+  const [ahead, behind] = (counts ?? '').trim().split(/\s+/).map(Number)
+  return ahead === undefined || behind === undefined ? null : { ahead, behind }
+}
+
+/** Commits no remote's default branch has; null when no remote-tracking branch is there to count from. */
+async function readAhead($: EngineInterface, head: string, defaultBranch: string): Promise<number | null> {
+  const refs = await run($, ['git', 'for-each-ref', '--format=%(refname)', `refs/remotes/*/${defaultBranch}`])
+  const bases = (refs ?? '').split('\n').filter(Boolean)
+  if (bases.length === 0) return null
+  const count = await run($, ['git', 'rev-list', '--count', head, '--not', ...bases])
+  return count === null ? null : Number(count)
+}
+
+async function readRemote($: EngineInterface, branch: string, head: string): Promise<Remote | null> {
+  const argv = ['gh', 'api', 'graphql', '-F', 'owner={owner}', '-F', 'name={repo}', '-f', `head=${branch}`]
+  const answer = await run($, [...argv, '-f', `query=${PULLS_QUERY}`])
+  if (answer === null) return null
+  let github: Github
+  try {
+    github = parsePulls(answer, branch)
+  } catch {
+    return null
+  }
+
+  let pull: Pull | null = null
+  let sync: Sync = null
+  for (const one of github.open) {
+    const its = await readSync($, head, one)
+    // A fork's PR can share the branch's name: it is this branch's only if the checkout holds its head.
+    if (one.isCrossRepository && its?.behind !== 0) continue
+    pull = one
+    sync = its
+    break
+  }
+  return {
+    branch,
+    head,
+    defaultBranch: github.defaultBranch,
+    pull,
+    sync,
+    isMerged: github.mergedHeads.includes(head),
+    ahead: pull ? null : await readAhead($, head, github.defaultBranch),
+  }
+}
+
+async function readCommands($: EngineInterface): Promise<ReadonlySet<string>> {
+  try {
+    return new Set((await $.command.list()).map(one => one.name))
+  } catch {
+    return new Set()
+  }
+}
+
+async function refreshOnce($: EngineInterface, isForced: boolean): Promise<void> {
+  local = await readLocal($)
+  if (isForced || commands.size === 0) commands = await readCommands($)
+
+  const { branch, head } = local ?? {}
+  if (!hasGithub || !branch || !head) {
+    remote = null
+    askedFor = ''
+    return
+  }
+  const now = await $.clock.now()
+  const subject = `${branch} ${head}`
+  const isUnknown = remote?.pull?.mergeable === 'UNKNOWN'
+  const isDue = remote?.pull != null && now - remoteAt >= (isUnknown ? UNKNOWN_MS : GITHUB_MS)
+  if (isForced || subject !== askedFor || isDue) {
+    askedFor = subject
+    remoteAt = now
+    remote = await readRemote($, branch, head)
+  }
+}
+
+/** Reads the checkout, and GitHub when that is due or `isForced`; one at a time. */
+async function refresh($: EngineInterface, isForced: boolean): Promise<void> {
+  if (isRefreshing) {
+    if (isForced || waiting === 'none') waiting = isForced ? 'github' : 'local'
+    return
+  }
+  isRefreshing = true
+  try {
+    await refreshOnce($, isForced)
+    while (waiting !== 'none') {
+      const isNextForced = waiting === 'github'
+      waiting = 'none'
+      await refreshOnce($, isNextForced)
+    }
+  } finally {
+    isRefreshing = false
+  }
+  await redraw($)
+}
+
+/** Redraws only when the row would differ: the figures also change with time alone. */
+async function redraw($: EngineInterface): Promise<void> {
+  const segments = segmentsOf(await $.session.usage(), await $.clock.now())
+  const shown = segments.map(({ bar, ...rest }) => [rest, Math.round(bar?.fill ?? 0), Math.round(bar?.elapsed ?? 0)])
+  const now = JSON.stringify([shown, local, remote, [...commands].filter(one => one.startsWith('mkit:'))])
+  if (now === drawing) return
+  drawing = now
+  $.ui.invalidate('ui.render')
+}
+
+/** True when a pre-push hook is set, or when that can't be told. */
+async function hasPrePushHook($: EngineInterface): Promise<boolean> {
+  const paths = await run($, ['git', 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'])
+  const [top, common] = (paths ?? '').split('\n')
+  if (!top || !common) return true
+  // The scopes are read one by one, since the engine turns hooks off for the git it runs.
+  const set =
+    (await run($, ['git', 'config', '--local', '--type=path', '--get', 'core.hooksPath'])) ??
+    (await run($, ['git', 'config', '--global', '--type=path', '--get', 'core.hooksPath']))
+  const folder = set?.trim() || `${common}/hooks`
+  const isAbsolute = /^([/\\]|[A-Za-z]:)/.test(folder)
+  try {
+    return await $.fs.exists(`${isAbsolute ? folder : `${top}/${folder}`}/pre-push`)
+  } catch {
+    return true
+  }
+}
+
+async function push($: EngineInterface, branch: string): Promise<void> {
+  // A branch can track the default one: a plain push must land on the branch's own name.
+  const target = (await run($, ['git', 'rev-parse', '--abbrev-ref', '@{push}']))?.trim()
+  if (!target?.endsWith(`/${branch}`)) {
+    $.ui.toast(target ? `Not pushed: git would push to ${target}` : 'Not pushed: this branch has no push target')
+    return
+  }
+  try {
+    const { exitCode, stderr } = await $.process.run(['git', 'push'], {
+      env: { GIT_TERMINAL_PROMPT: '0' },
+      timeoutMs: 120_000,
+    })
+    const reason = stderr.split('\n').find(line => /rejected|error:|fatal:/.test(line)) ?? stderr
+    $.ui.toast(exitCode === 0 ? `Pushed to ${target}` : `Push failed: ${reason.trim().slice(0, 200)}`)
+  } catch (error) {
+    $.ui.toast(`Push failed: ${String(error)}`)
+  }
+}
+
+async function runSkill($: EngineInterface, command: string): Promise<void> {
+  try {
+    await $.command.run({ command })
+  } catch (error) {
+    $.ui.toast(`/${command} did not run: ${String(error)}`)
+  }
+}
+
+export const register: Register = (on, options) => {
+  const hasButtons = options?.buttons !== false
+  hasGithub = options?.github !== false
+
+  on('session.start', async ($, e, next) => {
+    ticker?.cancel()
+    ticker = $.clock.every(LOCAL_MS, () => {
+      if (isDrawn && !isWorking && !isPushing) void refresh($, false)
+      else if (isDrawn) void redraw($)
+    })
+    return next(e)
+  })
+
+  on('session.measure', async ($, e, next) => {
+    const result = await next(e)
+    if (isDrawn) await redraw($)
+    return result
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    const result = await next(e)
+    if (isDrawn && !e.agentId) void refresh($, true)
+    return result
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.surface !== 'desktop' && e.surface !== 'terminal') return next(e)
+    isWorking = e.props.isWorking
+    if (!isDrawn) {
+      isDrawn = true
+      void refresh($, true)
+    }
+    if (e.props.hasSurvey) return next(e)
+
+    const segments = segmentsOf(await $.session.usage(), await $.clock.now())
+    const pull = isCurrent(local, remote) ? remote.pull : null
+    const chip = pull && remote ? `#${pull.number} ${blockerOf(pull, remote.sync) ?? 'ready'}` : ''
+    const found = hasButtons && !isWorking && !isPushing ? nextStep(local, remote) : null
+    const skill = found ? SKILLS[found] : undefined
+    const step = skill !== undefined && !commands.has(skill) ? null : found
+    if (segments.length === 0 && !pull && !step) return next(e)
+
+    // Each prompt is submitted inside the press: only there does it count as the person's.
+    const press = async () => {
+      if (!step) return
+      if (skill !== undefined) {
+        void runSkill($, skill)
+        return
+      }
+      if (!pull) return
+      const branch = local?.branch
+      if (step === 'fix-ci') {
+        void $.prompt.submit({ text: fixCiPrompt(pull), asUser: true, consent: 'Pressed Fix CI' })
+      } else if (step === 'comments') {
+        void $.prompt.submit({ text: commentsPrompt(pull), asUser: true, consent: 'Pressed Address comments' })
+      } else if (step === 'push' && branch && !isPushing) {
+        isPushing = true
+        $.ui.invalidate('ui.render')
+        try {
+          if (await hasPrePushHook($)) {
+            void $.prompt.submit({ text: pushPrompt(pull), asUser: true, consent: 'Pressed Push' })
+          } else {
+            await push($, branch)
+          }
+        } finally {
+          isPushing = false
+          $.ui.invalidate('ui.render')
+          void refresh($, true)
+        }
+      }
+    }
+
+    const { Box, Button, Link, Text } = $.ui.resolve(e)
+    const figures = () => {
+      if (e.surface !== 'desktop') {
+        return segments.map(one => (
+          <Box key={one.key} flexDirection="row" columnGap={1} flexShrink={0}>
+            <Text dimColor>{one.label}</Text>
+            <Text {...(one.tone === 'success' ? {} : { color: one.tone })}>{[one.value, one.note].filter(Boolean).join(' ')}</Text>
+          </Box>
+        ))
+      }
+      const { Svg } = $.ui.resolve(e)
+      const words = (one: Segment) => (one.bar ? one.note : one.value)
+      return segments.map(one => (
+        <Box key={one.key} flexDirection="row" alignItems="center" columnGap={0.75} flexShrink={0} paddingX={1} paddingY={0} {...pillStyle(one)}>
+          <Svg source={iconSvg(one)} alt={one.label} width={ICON.width} height={ICON.height} />
+          {/* The icon says context and cache; the two limits differ by their span. */}
+          {one.bar && <Text>{one.label}</Text>}
+          {one.bar && <Svg source={barSvg(one.bar, one.tone)} alt={one.value || 'no reading'} width={BAR.width} height={BAR.height} />}
+          {words(one) && <Text bold tabular {...(one.tone === 'success' ? {} : { color: one.tone })}>{words(one)}</Text>}
+          <Box
+            position="absolute"
+            bottom={1.5}
+            left={0}
+            display="none"
+            hover={{ display: 'flex' }}
+            flexDirection="column"
+            paddingX={1}
+            borderStyle="round"
+            borderColor="subtle"
+            backgroundColor="background"
+          >
+            {one.card.map((line, i) => (
+              <Text size="footnote" dimColor={i > 0} wrap="truncate">{line}</Text>
+            ))}
+          </Box>
+        </Box>
+      ))
+    }
+
+    const isDesktop = e.surface === 'desktop'
+    const gap = isDesktop ? 1 : 2
+    // Two sections: usage on the left, the PR and its next step on the right. The terminal keeps
+    // them together behind a rule, since its right edge holds the band's own control.
+    return (
+      <Box
+        flexDirection="row"
+        flexWrap="wrap"
+        alignItems="center"
+        rowGap={isDesktop ? 0.5 : 0}
+        {...(isDesktop ? { width: '100%' } : {})}
+      >
+        {segments.length > 0 && (
+          <Box key="usage" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={gap} rowGap={isDesktop ? 0.5 : 0} paddingX={1}>
+            {figures()}
+          </Box>
+        )}
+        {(pull || step) && (
+          <Box key="actions" flexDirection="row" alignItems="center" columnGap={gap} flexShrink={0} paddingX={1} {...(isDesktop ? { flexGrow: 1, justifyContent: 'flex-end' } : {})}>
+            {!isDesktop && segments.length > 0 && <Text dimColor>│</Text>}
+            {pull && <Link href={pull.url} label={chip} />}
+            {step && <Button key={step} label={LABELS[step]} variant="primary" onPress={press} />}
+          </Box>
+        )}
+      </Box>
+    )
+  })
+}

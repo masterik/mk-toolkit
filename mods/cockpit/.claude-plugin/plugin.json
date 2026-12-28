@@ -1,0 +1,21 @@
+{
+  "name": "cockpit",
+  "version": "0.31.1",
+  "author": { "name": "Malik Amurlayev" },
+  "license": "MIT",
+  "description": "One row above the prompt: context, 5-hour and 7-day limits and prompt cache in compact pills, the open PR's state, and a button for the next git step. Commit, Create PR and Finish run mkit's skills.",
+  "userConfig": {
+    "buttons": {
+      "type": "boolean",
+      "title": "Next-step button",
+      "description": "Shows one button for the next git step: Commit, Push, Create PR, Fix CI, Address comments or Finish",
+      "default": true
+    },
+    "github": {
+      "type": "boolean",
+      "title": "GitHub checks",
+      "description": "Reads the branch's pull request with gh. Off: no PR chip, and Commit is the only button",
+      "default": true
+    }
+  }
+}

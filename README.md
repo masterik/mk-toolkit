@@ -79,6 +79,14 @@ Claude Code marketplace only; the terminal draws no theme.
 | [Catppuccin](mods/catppuccin/README.md) | `/plugin install catppuccin@masterik` |
 | [VS Code 2026](mods/vscode/README.md) | `/plugin install vscode@masterik` |
 
+## Other mods
+
+Claude Code marketplace only.
+
+| Mod | Install |
+| --- | --- |
+| [Cockpit](mods/cockpit/README.md): usage, PR state and the next git step, above the prompt | `/plugin install cockpit@masterik` |
+
 ## Contributing
 
 [Issues](https://github.com/masterik/mk-toolkit/issues) and PRs are welcome; direction follows my own workflow.
