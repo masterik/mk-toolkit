@@ -306,6 +306,7 @@ export const register: Register = (on, options) => {
     if (segments.length === 0 && !pull && !step) return next(e)
     // The button says what the status would, so only one of the two shows.
     const shown = step ? null : pull
+    const chip = shown ? `#${shown.number} ${blocker ?? 'ready'}` : ''
 
     // Each prompt is submitted inside the press: only there does it count as the person's.
     const press = async () => {
@@ -435,7 +436,10 @@ export const register: Register = (on, options) => {
             {shown && (
               <Box flexDirection="row" alignItems="center" columnGap={0.75} flexShrink={0}>
                 {pullIcon()}
-                <Link href={shown.url} label={`#${shown.number} ${blocker ?? 'ready'}`} />
+                {/* The text's own color, not a link's: the icon beside it carries the status. */}
+                <Link href={shown.url} label={chip}>
+                  <Text color="text">{chip}</Text>
+                </Link>
                 {PASSING.has(blocker) && pulse()}
               </Box>
             )}

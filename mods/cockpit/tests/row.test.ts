@@ -196,7 +196,9 @@ test("the PR's icon takes the status's color", async ($, on) => {
   expect((await icon()).source).toContain('#8a8a8a')
   world.pulls = [{ ...node, mergeable: 'CONFLICTING' }]
   expect((await icon()).source).toContain('#d64545')
-  expect(await chip(await draw($))).toBe('#98 conflict')
+  const ui: any = await draw($)
+  expect(await chip(ui)).toBe('#98 conflict')
+  expect((await ui.find({ type: 'Text', text: '#98 conflict' }))?.props?.color).toBe('text')
 })
 
 test('every desktop button is drawn as wide as the longest label', async ($, on) => {
