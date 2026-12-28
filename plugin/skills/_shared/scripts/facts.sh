@@ -124,7 +124,7 @@ printf 'linked=%s\nworktrees=%s\n' "$linked" "$worktrees"
 # --- worktree origin: the lookup table in worktree.md ----------------------------------
 #   primary checkout          -> nothing to tear down
 #   Claude Code's worktree    -> hand back with ExitWorktree, never rm it
-#   any other linked worktree -> git worktree remove (or `wt`, when the skill has it)
+#   any other linked worktree -> git worktree remove
 # The one classifier: `--worktrees` applies it to every worktree for branch-status.sh.
 origin_of() { # <path> <is-linked: yes|no>
 	if [ "$2" = no ]; then

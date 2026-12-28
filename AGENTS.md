@@ -2,8 +2,8 @@
 
 **mk-toolkit** — personal agentic-coding toolkit, shipped as a **plugin marketplace**: the **mkit** plugin
 (`plugin/`: standalone skills, shared references, bash scripts and hooks) and theme **mods**
-(`mods/`), all on one version. Skills orchestrate `git`, `gh` and review tools; no new git logic, `wt`
-optional. Targets Claude Code, Codex and Copilot; on Windows, PowerShell hosts with the scripts under Git
+(`mods/`), all on one version. Skills orchestrate `git`, `gh` and review tools; no new git logic.
+Targets Claude Code, Codex and Copilot; on Windows, PowerShell hosts with the scripts under Git
 Bash.
 
 ## Rules

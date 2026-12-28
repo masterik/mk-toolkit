@@ -29,12 +29,11 @@ no skill reads them ([ADR 0009](adr/0009-drop-setup-and-repo-settings.md)).
 | Tool | Used by | Without it |
 | --- | --- | --- |
 | `gh` | `create-pr`, `finish`, `cleanup` | `create-pr` can't open a PR; `cleanup` classifies from git alone (`gh=gh-missing`) |
-| `wt` ([Worktrunk](https://worktrunk.dev)) | `finish`, worktree classification | plain `git worktree remove` |
 | `rg` (ripgrep) | `review`'s sweep for a fixed defect's other sites | slower `grep -E` |
 | `gh stack` ([github/gh-stack](https://github.com/github/gh-stack)) | `create-pr`/`finish` on stacked PRs | no stacked PRs |
 
 ```bash
-brew install gh ripgrep worktrunk/tap/worktrunk
+brew install gh ripgrep
 gh auth login
 gh extension install github/gh-stack
 ```
@@ -93,8 +92,6 @@ If GitHub is unreachable, `cleanup` still classifies from git. It reports `fetch
 - **`mktemp` without a template ignores `$TMPDIR`** on macOS, and the write is denied. Always pass a
   template.
 - **`.git/config` and `.git/hooks` are protected**, so `git config` writes fail.
-- **`wt` is usually a shell function.** A script does not inherit it, so skills check for `wt` in their
-  own shell (`type wt`), never through `facts.sh`.
 - **mkit never calls `rtk`.** `rtk` reshapes output for reading, which breaks a parser.
 
 ## Development
