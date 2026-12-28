@@ -107,11 +107,10 @@ stop and say so — never force.
 Per approved branch:
 
 1. **Worktree**, if any: this session's own with `cleanup_path=exit-worktree` → **ExitWorktree** (`action:
-   "remove"`, `discard_changes: true`), never a remove from inside it; a host without it: `git -C "<primary>" worktree
-   remove "<path>"`, then the rest from `<primary>`. Any other: `wt remove <branch>` when `wt` is available, else `git worktree remove <path>`.
+   "remove"`, `discard_changes: true`), never a remove from inside it. Any other, or a host without that tool:
+   `git -C "<primary>" worktree remove "<path>"`; if it was this session's own, run the rest from `<primary>`.
    `--force` only for a `clean=no` worktree the user approved removing — say plainly it discards uncommitted
-   work. Never an `origin=claude-code` worktree without explicit approval knowing what it is. `wt remove`
-   deletes a merged branch itself: check `git show-ref --verify --quiet refs/heads/<branch>` before 4.2.
+   work. Never an `origin=claude-code` worktree without explicit approval knowing what it is.
 2. **Branch**, if it still exists: always `git branch -D <branch>` (`-d` checks against the current checkout,
    not this skill's evidence), stating the proof as you run it: `merged` → "verified: ancestor of
    `<merged_into>`"; `merged-pr` → "verified: PR `#<n>` merged"; ask bucket → the user's approval. Never `-D` a

@@ -76,7 +76,7 @@ runs.
 | C16 | Diagnosis subagent is read-only, ≤15 lines | `_shared/references/quality-gate.md` · "**returns at most 15 lines**" |
 | C17 | Never merge with uncommitted changes | `finish/SKILL.md` · "**Never merge with uncommitted changes.**" |
 | C18 | Remote resolved before routing on `pr=` | `finish/SKILL.md` · "**before routing**" |
-| C19 | Default merge style gives way silently; never overrides worktrunk | `finish/SKILL.md` · "It is not a repo statement" |
+| C19 | Default merge style gives way silently | `finish/SKILL.md` · "It is not a repo statement" |
 | C20 | Unknown named style → one line, then default | `finish/SKILL.md` · "A style `finish` doesn't know" |
 | C21 | Named style refused by the remote → report, never substitute | `finish/pr-merge.md` · "**report it, never substitute**" |
 | C22 | Push explicitly to `<remote>`, never a bare `git push` | `finish/pr-merge.md` · "Never a bare `git push`" |
@@ -91,7 +91,6 @@ runs.
 | C31 | Stack: `gh stack sync` force-pushes → ask first | `finish/pr-merge.md` · "ask before `gh stack sync`" |
 | C32 | `gh stack` absent → stop with its install line | `_shared/references/stacked-prs.md` · "never fall back to" |
 | C33 | Verify against the surviving root after a worktree removal | `finish/SKILL.md` · "`<surviving-root>` once (`primary=`)" |
-| C34 | `wt merge` flags only turn defaults off; never `--config-set` | `_shared/references/worktree.md` · "`--config-set` accepts unknown keys silently" |
 | C36 | Review: never read a diff into the main session | `review/SKILL.md` · "diff into this session.**" |
 | C37 | Review: an empty findings file means "looked, found nothing" | `review/reviewers.md` · "**Nothing found → write the file empty and say so.**" |
 | C38 | Codex: `--wait --write`, launched inside the reviewed tree | `review/reviewers.md` · "**`--wait --write`, appended to the task"; "launched **from inside the reviewed" |
@@ -160,9 +159,6 @@ runs.
   they did not ask for.
 - **Unknown style (C20).** Falling back silently leaves the only symptom a merge shape the user thought they
   had chosen.
-- **worktrunk (C34).** `wt merge` flags are negative only (checked against worktrunk 0.77), so `squash` with
-  a user's `merge.squash = false` cannot be forced; `wt --config-set merge.bogus=true` exits 0, a remedy that
-  only looks applied.
 - **Stacks (C28–C32).** GitHub refuses the synchronous merge for a stacked PR; merging layer *k* merges every
   layer below atomically; the server-side rebase is unsigned.
 - **Surviving root (C33).** The feature worktree directory is gone after removal; a call pinned to it, or a

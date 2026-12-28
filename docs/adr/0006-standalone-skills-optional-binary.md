@@ -69,7 +69,7 @@ no `info/exclude` write. Per-run files live in a temp dir that `facts.sh --run` 
   given in a session is never persisted.
 - The remote choice is applied by the skill, which re-runs `facts.sh --remote <name>`.
 
-**8. Worktrees.** `wt` is optional; skills use `git worktree`. ADR 0004 is withdrawn.
+**8. Worktrees.** Skills use plain `git worktree`. ADR 0004 is withdrawn.
 
 **9. Portability.**
 - Targets: Claude Code, Codex and Copilot, from one plugin tree with a manifest per agent.

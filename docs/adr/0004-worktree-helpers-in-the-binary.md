@@ -3,6 +3,6 @@
 **Status:** withdrawn by [ADR 0006](0006-standalone-skills-optional-binary.md) (2026-11-13), never built ·
 **Date:** 2026-10-01 · Shortened; full text in git history.
 
-**Proposed:** `mkit worktree path|add|remove|hook`, replacing `wt`, with one configured worktree location.
+**Proposed:** `mkit worktree path|add|remove|hook`, with one configured worktree location.
 
-**Dropped because** the binary became optional, then went. Skills use plain `git worktree`; `wt` is optional.
+**Dropped because** the binary became optional, then went. Skills use plain `git worktree`.

@@ -7,7 +7,7 @@ Shared by every mkit skill. "The git safety protocol" means this file.
 - **NEVER** run destructive commands (`reset --hard`, `clean -fd`, `branch -D`, `worktree remove --force`)
   without an explicit request or a clear, stated reason.
 - **NEVER** update git config.
-- **NEVER** skip hooks (`--no-verify`, `wt … --no-hooks`) unless the user asks.
+- **NEVER** skip hooks (`--no-verify`) unless the user asks.
 - **NEVER** add AI/Claude co-authorship or attribution to commits, PR titles or PR bodies
   (`Co-Authored-By: Claude`, "Generated with…").
 - A commit that fails a hook: **fix the problem, make a NEW commit.** Never `--amend` a pushed commit.

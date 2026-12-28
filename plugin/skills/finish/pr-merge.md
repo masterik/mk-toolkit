@@ -50,11 +50,9 @@ below this one merges with it.
    Then remove by `cleanup_path`, with a **forced** delete (a squash/rebase merge leaves the local branch
    looking unmerged; `state=MERGED` is the stated reason). Check first that the branch still exists — item 3
    may have deleted it; "already gone" is not a failure.
-   - `git-worktree`, worktrunk available: `wt remove <feature-branch>`; add `-D` if it reports the branch
-     unmerged.
    - `exit-worktree`: Claude Code's **ExitWorktree** tool, `action: "remove"`, `discard_changes: true`. Never
      `git worktree remove` it from inside. No such tool (another host): as `git-worktree`.
-   - `git-worktree`, no worktrunk, each call as `git -C "<primary>"` (the removal may delete the cwd):
+   - `git-worktree`, each call as `git -C "<primary>"` (the removal may delete the cwd):
      `worktree remove "<toplevel>"`, then `branch -D <feature-branch>` if `branch --list <feature-branch>`
      still shows it, then `worktree prune`.
    - `none`: `git branch -D <feature-branch>` if it still exists.
