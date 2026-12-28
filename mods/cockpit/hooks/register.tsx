@@ -37,6 +37,8 @@ let hasGithub = true
 let local: Local | null = null
 let remote: Remote | null = null
 let remoteAt = 0
+/** The desktop app's Auto-fix is on for the PR, read only while its CI has failed. */
+let isAutoFixed = false
 /** The branch and commit GitHub was last asked about, answered or not. */
 let askedFor = ''
 let commands: ReadonlySet<string> = new Set()
@@ -123,6 +125,17 @@ async function readRemote($: EngineInterface, branch: string, head: string): Pro
   }
 }
 
+/** Asks the desktop app, which answers from its cache. False anywhere else, or when it can't tell. */
+async function readAutoFix($: EngineInterface, { url }: Pull): Promise<boolean> {
+  try {
+    const { content, isError } = await $.mcp.call('ccd_pr', 'get_status', { url })
+    const text = content.map(one => ('text' in one ? one.text : '')).join('')
+    return !isError && JSON.parse(text).monitor?.auto_fix === true
+  } catch {
+    return false
+  }
+}
+
 async function readCommands($: EngineInterface): Promise<ReadonlySet<string>> {
   try {
     return new Set((await $.command.list()).map(one => one.name))
@@ -138,6 +151,7 @@ async function refreshOnce($: EngineInterface, isForced: boolean): Promise<void>
   const { branch, head } = local ?? {}
   if (!hasGithub || !branch || !head) {
     remote = null
+    isAutoFixed = false
     askedFor = ''
     return
   }
@@ -154,6 +168,7 @@ async function refreshOnce($: EngineInterface, isForced: boolean): Promise<void>
     remoteAt = now
     remote = await readRemote($, branch, head)
   }
+  isAutoFixed = remote?.pull?.ci === 'failed' && (await readAutoFix($, remote.pull))
 }
 
 /** Reads the checkout, and GitHub when that is due or `isForced`; one at a time. */
@@ -181,7 +196,7 @@ async function refresh($: EngineInterface, isForced: boolean): Promise<void> {
 async function redraw($: EngineInterface): Promise<void> {
   const segments = segmentsOf(await $.session.usage(), await $.clock.now())
   const shown = segments.map(({ bar, ...rest }) => [rest, Math.round(bar?.fill ?? 0), Math.round(bar?.elapsed ?? 0)])
-  const now = JSON.stringify([shown, local, remote, isWaiting, flow, [...commands].filter(one => one.startsWith('mkit:'))])
+  const now = JSON.stringify([shown, local, remote, isAutoFixed, isWaiting, flow, [...commands].filter(one => one.startsWith('mkit:'))])
   if (now === drawing) return
   drawing = now
   $.ui.invalidate('ui.render')
@@ -302,7 +317,9 @@ export const register: Register = (on, options) => {
     const blocker = pull && remote ? blockerOf(pull, remote.sync) : null
     // A step that waits for the person's answer is under way: its button would start it again.
     const isUnderWay = isWorking || isPushing || isWaiting || flow !== null
-    const found = hasButtons && !isUnderWay ? nextStep(local, remote) : null
+    const wanted = hasButtons && !isUnderWay ? nextStep(local, remote) : null
+    // Auto-fix wakes Claude on a failed check by itself.
+    const found = wanted === 'fix-ci' && isAutoFixed ? null : wanted
     const skill = found ? SKILLS[found] : undefined
     const step = skill !== undefined && !commands.has(skill) ? null : found
     if (segments.length === 0 && !pull && !step) return next(e)

@@ -17,6 +17,7 @@ type World = {
   commands: string[]
   push: { exitCode: number; stderr: string }
   usage: object
+  autoFix: boolean | null
 }
 
 const node = {
@@ -31,7 +32,7 @@ function engine(on: any, change: Partial<World> = {}) {
   const world: World = {
     status: '# branch.oid a1\n# branch.head feat/x\n', pulls: [node], hasMore: false, counts: '1\t0\n', target: 'refs/remotes/origin/feat/x',
     hooksPath: null, hasHook: false, commands: ['mkit:commit', 'mkit:create-pr', 'mkit:finish'],
-    push: { exitCode: 0, stderr: '' }, usage: {}, ...change,
+    push: { exitCode: 0, stderr: '' }, usage: {}, autoFix: null, ...change,
   }
   const seen = { argv: [] as string[], ran: [] as string[], prompts: [] as any[], toasts: [] as string[], looked: [] as string[] }
   clock = mock.clock(on, { now: NOW })
@@ -47,6 +48,11 @@ function engine(on: any, change: Partial<World> = {}) {
   on('tool.call', () => ({ result: {} }))
   on('command.run', (_: any, e: any) => { seen.ran.push(e.command); return { text: '' } })
   on('prompt.submit', (_: any, e: any) => { seen.prompts.push(e); return { text: e.text } })
+  on('mcp.call', (_: any, e: any) => {
+    seen.argv.push(`${e.server} ${e.tool} ${e.args.url}`)
+    if (world.autoFix === null) throw new Error('no such server')
+    return { value: { content: [{ type: 'text', text: JSON.stringify({ monitor: { auto_fix: world.autoFix } }) }], isError: false } }
+  })
   on('fs.exists', (_: any, e: any) => { seen.looked.push(e.path); return { value: world.hasHook } })
   on('process.run', (_: any, e: any) => {
     const line = e.argv.join(' ')
@@ -250,6 +256,30 @@ test('Fix CI and Fix comments send a prompt', async ($, on) => {
   expect(seen.prompts.length).toBe(2)
   expect(seen.prompts[0].text).toMatch(/failing CI on PR #98/)
   expect(seen.prompts[1].text).toMatch(/leave the thread open/)
+})
+
+test('Fix CI hides while Auto-fix is on, and the PR shows', async ($, on) => {
+  const FAILED = { ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'FAILURE' } } }] } }
+  const { seen, world } = engine(on, { pulls: [FAILED], autoFix: true })
+  await start($)
+  const ui = await draw($)
+  expect(await button(ui)).toBe(undefined)
+  expect(await chip(ui)).toBe('#98 CI failed')
+  // Switched off in the app: noticed with the next look at the checkout.
+  world.autoFix = false
+  await clock.advance(5_000)
+  expect(await button(await draw($))).toBe('Fix CI')
+  // Outside the app nobody answers, so the button stays.
+  world.autoFix = null
+  expect(await button(await draw($))).toBe('Fix CI')
+  // Asked only about a failed check.
+  world.pulls = [node]
+  await draw($)
+  const asked = () => seen.argv.filter(one => one.startsWith('ccd_pr get_status https')).length
+  const before = asked()
+  expect(before > 0).toBe(true)
+  await clock.advance(20_000)
+  expect(asked()).toBe(before)
 })
 
 const UNPUSHED = { pulls: [{ ...node, headRefOid: 'a0' }] }
