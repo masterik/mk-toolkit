@@ -1,7 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle } from './art'
-import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt } from './repo'
+import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle, pullSvg } from './art'
+import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt, toneOf } from './repo'
 import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { segmentsOf } from './usage'
 import type { Segment } from './usage'
@@ -18,7 +18,7 @@ const LABELS: Record<Step, string> = {
   push: 'Push',
   'create-pr': 'Create PR',
   'fix-ci': 'Fix CI',
-  comments: 'Address comments',
+  comments: 'Fix comments',
   finish: 'Finish',
 }
 /** The steps that are an mkit skill, by command. */
@@ -298,13 +298,14 @@ export const register: Register = (on, options) => {
     const segments = segmentsOf(await $.session.usage(), await $.clock.now())
     const pull = isCurrent(local, remote) ? remote.pull : null
     const blocker = pull && remote ? blockerOf(pull, remote.sync) : null
-    const chip = pull ? `#${pull.number} ${blocker ?? 'ready'}` : ''
     // A step that waits for the person's answer is under way: its button would start it again.
     const isUnderWay = isWorking || isPushing || isWaiting || flow !== null
     const found = hasButtons && !isUnderWay ? nextStep(local, remote) : null
     const skill = found ? SKILLS[found] : undefined
     const step = skill !== undefined && !commands.has(skill) ? null : found
     if (segments.length === 0 && !pull && !step) return next(e)
+    // The button says what the status would, so only one of the two shows.
+    const shown = step ? null : pull
 
     // Each prompt is submitted inside the press: only there does it count as the person's.
     const press = async () => {
@@ -321,7 +322,7 @@ export const register: Register = (on, options) => {
         void $.prompt.submit({ text: fixCiPrompt(pull), asUser: true, consent: 'Pressed Fix CI' })
       } else if (step === 'comments') {
         flow = step
-        void $.prompt.submit({ text: commentsPrompt(pull), asUser: true, consent: 'Pressed Address comments' })
+        void $.prompt.submit({ text: commentsPrompt(pull), asUser: true, consent: 'Pressed Fix comments' })
       } else if (step === 'push' && branch && !isPushing) {
         isPushing = true
         $.ui.invalidate('ui.render')
@@ -384,6 +385,11 @@ export const register: Register = (on, options) => {
       const { Svg } = $.ui.resolve(e)
       return <Svg source={DOT_SVG} alt="In progress" width={DOT.width} height={DOT.height} />
     }
+    const pullIcon = () => {
+      if (e.surface !== 'desktop') return null
+      const { Svg } = $.ui.resolve(e)
+      return <Svg source={pullSvg(toneOf(blocker))} alt={`Pull request: ${blocker ?? 'ready'}`} width={ICON.width} height={ICON.height} />
+    }
     const button = (one: Step) => {
       if (e.surface !== 'desktop') return <Button key={one} label={LABELS[one]} variant="primary" onPress={press} />
       // The padding and the border bring one line of text to the native button's 28 px.
@@ -426,8 +432,13 @@ export const register: Register = (on, options) => {
         {(pull || step) && (
           <Box key="actions" flexDirection="row" alignItems="center" columnGap={gap} flexShrink={0} paddingX={1} {...(isDesktop ? { flexGrow: 1, justifyContent: 'flex-end' } : {})}>
             {!isDesktop && segments.length > 0 && <Text dimColor>│</Text>}
-            {PASSING.has(blocker) && pulse()}
-            {pull && <Link href={pull.url} label={chip} />}
+            {shown && PASSING.has(blocker) && pulse()}
+            {shown && (
+              <Box flexDirection="row" alignItems="center" columnGap={0.75} flexShrink={0}>
+                {pullIcon()}
+                <Link href={shown.url} label={`#${shown.number} ${blocker ?? 'ready'}`} />
+              </Box>
+            )}
             {step && button(step)}
           </Box>
         )}

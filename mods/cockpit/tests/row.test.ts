@@ -84,13 +84,13 @@ const button = async (ui: any) => (await ui.find({ type: 'Button' }))?.props?.la
 const chip = async (ui: any) => (await ui.find({ type: 'Link' }))?.props?.label
 const start = ($: any) => $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
 
-test('the row shows the usage, the PR and Finish, on the desktop and the terminal', async ($, on) => {
+test('the row shows the usage and Finish, which stands in for the PR, on the desktop and the terminal', async ($, on) => {
   const { seen } = engine(on)
   await start($)
   for (const surface of ['desktop', 'terminal']) {
     const ui = await draw($, surface)
     expect((await ui.find({ type: 'Text', text: '84k' }))?.text).toBe('84k')
-    expect(await chip(ui)).toBe('#98 ready')
+    expect(await chip(ui)).toBe(undefined)
     expect(await button(ui)).toBe('Finish')
     await ui.unmount()
   }
@@ -179,6 +179,23 @@ test('a dot pulses while CI runs, on the desktop', async ($, on) => {
   expect(await pulse('terminal')).toBe(null)
 })
 
+test("the PR's icon takes the status's color", async ($, on) => {
+  const { world } = engine(on)
+  await start($)
+  const icon = async () => {
+    const drawings = await ((await draw($)) as any).findAll({ type: 'Svg' })
+    return drawings.find((svg: any) => /^Pull request/.test(svg.props.alt))?.props
+  }
+  // Finish shows in its place.
+  expect(await icon()).toBe(undefined)
+  world.pulls = [{ ...node, isDraft: true }]
+  expect(await icon()).toMatchObject({ alt: 'Pull request: draft' })
+  expect((await icon()).source).toContain('#8a8a8a')
+  world.pulls = [{ ...node, mergeable: 'CONFLICTING' }]
+  expect((await icon()).source).toContain('#d64545')
+  expect(await chip(await draw($))).toBe('#98 conflict')
+})
+
 test('every desktop button is drawn as wide as the longest label', async ($, on) => {
   const { world } = engine(on)
   await start($)
@@ -186,9 +203,9 @@ test('every desktop button is drawn as wide as the longest label', async ($, on)
     const boxes = await ((await draw($)) as any).findAll({ type: 'Box' })
     return boxes.find((box: any) => box.props?.backgroundColor === 'text')?.props.width
   }
-  expect(await width()).toBe(17)
+  expect(await width()).toBe(13)
   world.status += '? new.txt\n'
-  expect(await width()).toBe(17)
+  expect(await width()).toBe(13)
 })
 
 test('without mkit its buttons hide, and Fix CI stays', async ($, on) => {
@@ -215,7 +232,7 @@ test("a stranger's PR from a branch of the same name is not this branch's", asyn
   expect(await button(ui)).toBe('Create PR')
 })
 
-test('Fix CI and Address comments send a prompt', async ($, on) => {
+test('Fix CI and Fix comments send a prompt', async ($, on) => {
   const { seen, world } = engine(on, {
     pulls: [{ ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'FAILURE' } } }] } }],
   })
@@ -223,7 +240,7 @@ test('Fix CI and Address comments send a prompt', async ($, on) => {
   await (await draw($)).press({ key: 'fix-ci' })
   world.pulls = [{ ...node, reviewThreads: { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] } }]
   const ui = await draw($)
-  expect(await chip(ui)).toBe('#98 1 open thread')
+  expect(await chip(ui)).toBe(undefined)
   await ui.press({ key: 'comments' })
   expect(seen.prompts.length).toBe(2)
   expect(seen.prompts[0].text).toMatch(/failing CI on PR #98/)

@@ -39,12 +39,22 @@ const ICONS: Record<Segment['key'], string> = {
 }
 
 /** The icon, centered in a drawing as tall as the pill's inside: this is what sets the pill's height. */
-export function iconSvg(segment: Segment): string {
+export const iconSvg = (segment: Segment) => stroked(ICONS[segment.key], `rgb(${colorOf(segment)})`)
+
+/** Two branches, one with an arrow back: a pull request. */
+export const pullSvg = (tone: Tone) =>
+  stroked(
+    '<circle cx="6" cy="5.5" r="2.7"/><circle cx="6" cy="18.5" r="2.7"/><circle cx="18" cy="18.5" r="2.7"/>' +
+      '<path d="M6 8.2v7.6M18 15.8V9a3.5 3.5 0 0 0-3.5-3.5h-2M15.3 2.7l-2.8 2.8 2.8 2.8"/>',
+    TONES[tone],
+  )
+
+function stroked(shape: string, color: string): string {
   const { width, height } = ICON
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-    `<g transform="translate(0 ${(height - width) / 2}) scale(${width / 24})" fill="none" stroke="rgb(${colorOf(segment)})" ` +
-    `stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[segment.key]}</g></svg>`
+    `<g transform="translate(0 ${(height - width) / 2}) scale(${width / 24})" fill="none" stroke="${color}" ` +
+    `stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${shape}</g></svg>`
   )
 }
 

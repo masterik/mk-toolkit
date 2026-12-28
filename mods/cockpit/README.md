@@ -4,15 +4,18 @@ One row above the prompt, in the Claude desktop app and the terminal:
 
 - **Usage pills**: context, 5-hour limit, 7-day limit and prompt cache.
 - **PR chip**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
-  In the desktop app a dot pulses beside it while CI runs or GitHub checks the PR.
+  It is hidden while a button shows, since the button says what is next.
+  In the desktop app the icon's color shows the status: green for ready, yellow for waiting or something to do,
+  red for a failed check, a conflict or requested changes, grey for a draft. A dot pulses beside it while CI
+  runs or GitHub checks the PR.
 - **One button**: the next git step.
 
-Usage sits on the left, the PR and the button on the right.
+Usage sits on the left, the PR or the button on the right.
 
 In the terminal the row is plain text:
 
 ```
-ctx 84k  5h 37%  7d 60%  cache 52m  │  #98 ready  [ Finish ]
+ctx 84k  5h 37%  7d 60%  cache 52m  │  [ Finish ]
 ```
 
 ## Install
@@ -56,7 +59,7 @@ turn ends without a question.
 | Push | the open PR lacks local commits | runs `git push`, never forced |
 | Create PR | a feature branch has commits the default branch lacks, and no open PR | runs `/mkit:create-pr` |
 | Fix CI | a check failed | asks Claude to fix it, commit and push |
-| Address comments | review threads are open | asks Claude to fix, commit, push, reply, and resolve what it fixed |
+| Fix comments | review threads are open | asks Claude to fix, commit, push, reply, and resolve what it fixed |
 | Finish | the PR is ready | runs `/mkit:finish` |
 
 - **Ready** means: not a draft, no conflict, CI passed or absent, no open review thread, no changes requested,

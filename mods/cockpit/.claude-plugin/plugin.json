@@ -8,7 +8,7 @@
     "buttons": {
       "type": "boolean",
       "title": "Next-step button",
-      "description": "Shows one button for the next git step: Commit, Push, Create PR, Fix CI, Address comments or Finish",
+      "description": "Shows one button for the next git step: Commit, Push, Create PR, Fix CI, Fix comments or Finish",
       "default": true
     },
     "github": {

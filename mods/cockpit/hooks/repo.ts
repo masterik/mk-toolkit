@@ -120,6 +120,13 @@ export function parsePulls(stdout: string, branch: string): Github {
 /** The blockers that end by themselves. */
 export const PASSING: ReadonlySet<string | null> = new Set(['CI running', 'checking'])
 
+/** The color of the PR's icon. */
+export function toneOf(blocker: string | null): 'success' | 'warning' | 'error' | 'inactive' {
+  if (blocker === null) return 'success'
+  if (blocker === 'draft') return 'inactive'
+  return ['conflict', 'CI failed', 'changes requested'].includes(blocker) ? 'error' : 'warning'
+}
+
 /** What keeps the PR from being ready, the first thing only; null when it is ready. */
 export function blockerOf(pull: Pull, sync: Sync): string | null {
   if (pull.isDraft) return 'draft'
