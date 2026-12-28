@@ -48,6 +48,16 @@ export function iconSvg(segment: Segment): string {
   )
 }
 
+/** A pulsing dot, for a state that ends by itself. It stands still for a person who asked for less motion. */
+export const DOT = { width: 10, height: 10 }
+export const DOT_SVG =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${DOT.width}" height="${DOT.height}" viewBox="0 0 10 10">` +
+  '<style>@media (prefers-reduced-motion: no-preference){' +
+  '.dot{animation:dot 1.6s ease-in-out infinite}.ring{transform-origin:5px 5px;animation:ring 1.6s ease-out infinite}}' +
+  '@keyframes dot{50%{opacity:.45}}@keyframes ring{from{transform:scale(.5);opacity:.6}to{transform:scale(1);opacity:0}}</style>' +
+  `<circle class="ring" cx="5" cy="5" r="5" fill="${TONES.warning}" opacity="0"/>` +
+  `<circle class="dot" cx="5" cy="5" r="2.75" fill="${TONES.warning}"/></svg>`
+
 /**
  * A rounded bar. With an `elapsed` time, the gap between the use and the time is hatched: grey
  * while there is margin, in the bar's color where the use is ahead.

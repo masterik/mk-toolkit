@@ -43,6 +43,8 @@ function engine(on: any, change: Partial<World> = {}) {
   on('ui.invalidate', () => ({ value: undefined }))
   on('ui.toast', (_: any, e: any) => { seen.toasts.push(e.text); return { value: undefined } })
   on('command.list', () => ({ value: world.commands.map(name => ({ name, description: '', source: 'plugin' })) }))
+  on('session.state', (_: any, e: any) => ({ status: e.status }))
+  on('tool.call', () => ({ result: {} }))
   on('command.run', (_: any, e: any) => { seen.ran.push(e.command); return { text: '' } })
   on('prompt.submit', (_: any, e: any) => { seen.prompts.push(e); return { text: e.text } })
   on('fs.exists', (_: any, e: any) => { seen.looked.push(e.path); return { value: world.hasHook } })
@@ -69,11 +71,11 @@ function engine(on: any, change: Partial<World> = {}) {
 
 let clock: ReturnType<typeof mock.clock>
 
-async function draw($: any, surface = 'desktop', props = {}) {
+async function draw($: any, surface = 'desktop', props = {}, answer = '') {
   const mount = () => $.ui.mount({ plugin: 'cockpit', surface, component: 'AbovePrompt', props: { ...PROPS, ...props } })
   // The first drawing starts the reading; the end of a turn waits for a fresh one.
   await (await mount()).unmount()
-  await $.turn.complete({ answer: '', reason: 'answer', turnId: 't', durationMs: 1, isAborted: false })
+  await $.turn.complete({ answer, reason: 'answer', turnId: 't', durationMs: 1, isAborted: false })
   // The hook leaves the reading running, so a turn never waits on git or gh.
   await clock.settle()
   return mount()
@@ -124,6 +126,69 @@ test('the button hides while Claude works; the chip stays', async ($, on) => {
   const ui = await draw($, 'desktop', { isWorking: true })
   expect(await button(ui)).toBe(undefined)
   expect(await chip(ui)).toBe('#98 ready')
+})
+
+test('the button hides while a prompt waits on the person', async ($, on) => {
+  engine(on)
+  await start($)
+  await $.session.state({ status: 'waiting', waitingFor: 'input needed' })
+  expect(await button(await draw($))).toBe(undefined)
+  await $.session.state({ status: 'idle' })
+  expect(await button(await draw($))).toBe('Finish')
+})
+
+test('a skill that ends its turn with a question keeps the button hidden until it is done', async ($, on) => {
+  const { world } = engine(on, { pulls: [] })
+  const ask = 'Title: Add x\n\n**Create this PR?**'
+  await start($)
+  // A question alone hides nothing: no skill asked it.
+  expect(await button(await draw($, 'desktop', {}, ask))).toBe('Create PR')
+
+  await ($.command as any).run({ command: 'mkit:create-pr' })
+  expect(await button(await draw($, 'desktop', {}, ask))).toBe(undefined)
+  // A step the skill does on its way is not offered either.
+  world.status += '? new.txt\n'
+  expect(await button(await draw($, 'desktop', {}, ask))).toBe(undefined)
+  world.status = '# branch.oid a1\n# branch.head feat/x\n'
+  // The PR is there: the next question is about something else.
+  world.pulls = [node]
+  expect(await button(await draw($, 'desktop', {}, 'Archive the session?'))).toBe('Finish')
+})
+
+test('a skill that ends without a question gives the button back', async ($, on) => {
+  engine(on, { pulls: [] })
+  await start($)
+  await draw($)
+  await $.tool.call({ tool: 'Skill', skill: 'mkit:create-pr' })
+  // The desktop app's next-step box holds the question; the answer's text does not.
+  await $.tool.call({ tool: 'mcp__ccd_turn__wrap_up', ask: 'Create this PR?', recap: '' })
+  expect(await button(await draw($))).toBe(undefined)
+  expect(await button(await draw($, 'desktop', {}, 'Not created.'))).toBe('Create PR')
+})
+
+test('a dot pulses while CI runs, on the desktop', async ($, on) => {
+  const { world } = engine(on)
+  const pulse = async (surface: string) => {
+    const drawings = await ((await draw($, surface)) as any).findAll({ type: 'Svg' })
+    return drawings.find((svg: any) => svg.props.alt === 'In progress') ?? null
+  }
+  await start($)
+  expect(await pulse('desktop')).toBe(null)
+  world.pulls = [{ ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'PENDING' } } }] } }]
+  expect((await pulse('desktop'))?.props?.source).toContain('animation:dot')
+  expect(await pulse('terminal')).toBe(null)
+})
+
+test('every desktop button is drawn as wide as the longest label', async ($, on) => {
+  const { world } = engine(on)
+  await start($)
+  const width = async () => {
+    const boxes = await ((await draw($)) as any).findAll({ type: 'Box' })
+    return boxes.find((box: any) => box.props?.backgroundColor === 'text')?.props.width
+  }
+  expect(await width()).toBe(17)
+  world.status += '? new.txt\n'
+  expect(await width()).toBe(17)
 })
 
 test('without mkit its buttons hide, and Fix CI stays', async ($, on) => {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { barSvg } from '../hooks/art'
-import { blockerOf, nextStep, parsePulls, parseStatus } from '../hooks/repo'
+import { blockerOf, isAsking, nextStep, parsePulls, parseStatus } from '../hooks/repo'
 import type { Local, Pull, Remote } from '../hooks/repo'
 import { duration, runsOutAt, segmentsOf } from '../hooks/usage'
 
@@ -146,6 +146,11 @@ describe('usage', () => {
       '<1m', '52m', '2h', '2h30', '3d', '3d12h',
     ])
   })
+})
+
+test('a question is told from an address or an operator', () => {
+  for (const text of ['Create it?', '**Create it?**\n\n- yes', 'Ça va ?', '作成しますか？', 'Go ("now?")']) expect(isAsking(text)).toBe(true)
+  for (const text of ['Done.', 'See https://a.b/c?d=1 now', '']) expect(isAsking(text)).toBe(false)
 })
 
 test('the bar hatches the gap between the use and the time elapsed', () => {

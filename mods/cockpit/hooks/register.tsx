@@ -1,7 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import { BAR, ICON, barSvg, iconSvg, pillStyle } from './art'
-import { PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isCurrent, nextStep, parsePulls, parseStatus, pushPrompt } from './repo'
+import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle } from './art'
+import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt } from './repo'
 import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { segmentsOf } from './usage'
 import type { Segment } from './usage'
@@ -28,6 +28,11 @@ const SKILLS: Partial<Record<Step, string>> = {
   finish: 'mkit:finish',
 }
 
+/** The desktop app sizes its own button to the label, so each is drawn as wide as the longest one, in columns. */
+const BUTTON_WIDTH = Math.max(...Object.values(LABELS).map(one => one.length)) + 1
+
+const stepOf = (command: string) => (Object.keys(SKILLS) as Step[]).find(one => SKILLS[one] === command)
+
 let hasGithub = true
 let local: Local | null = null
 let remote: Remote | null = null
@@ -39,6 +44,12 @@ let commands: ReadonlySet<string> = new Set()
 let isDrawn = false
 let isWorking = false
 let isPushing = false
+/** A permission prompt or a question is open. */
+let isWaiting = false
+/** The step Claude is on, until a turn ends without a question. */
+let flow: Step | null = null
+/** The desktop app's next-step box asks its question outside the answer's text. */
+let hasAsked = false
 let isRefreshing = false
 /** What a refresh asked for while one ran still has to do. */
 let waiting: 'none' | 'local' | 'github' = 'none'
@@ -160,6 +171,7 @@ async function refresh($: EngineInterface, isForced: boolean): Promise<void> {
   } finally {
     isRefreshing = false
   }
+  if (flow && isReached(flow, local, remote)) flow = null
   await redraw($)
 }
 
@@ -167,7 +179,7 @@ async function refresh($: EngineInterface, isForced: boolean): Promise<void> {
 async function redraw($: EngineInterface): Promise<void> {
   const segments = segmentsOf(await $.session.usage(), await $.clock.now())
   const shown = segments.map(({ bar, ...rest }) => [rest, Math.round(bar?.fill ?? 0), Math.round(bar?.elapsed ?? 0)])
-  const now = JSON.stringify([shown, local, remote, [...commands].filter(one => one.startsWith('mkit:'))])
+  const now = JSON.stringify([shown, local, remote, isWaiting, flow, [...commands].filter(one => one.startsWith('mkit:'))])
   if (now === drawing) return
   drawing = now
   $.ui.invalidate('ui.render')
@@ -216,6 +228,8 @@ async function runSkill($: EngineInterface, command: string): Promise<void> {
   try {
     await $.command.run({ command })
   } catch (error) {
+    flow = null
+    $.ui.invalidate('ui.render')
     $.ui.toast(`/${command} did not run: ${String(error)}`)
   }
 }
@@ -226,6 +240,9 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     ticker?.cancel()
+    flow = null
+    isWaiting = false
+    hasAsked = false
     ticker = $.clock.every(LOCAL_MS, () => {
       if (isDrawn && !isWorking && !isPushing) void refresh($, false)
       else if (isDrawn) void redraw($)
@@ -239,7 +256,31 @@ export const register: Register = (on, options) => {
     return result
   })
 
+  on('session.state', async ($, e, next) => {
+    isWaiting = e.status === 'waiting'
+    if (isDrawn) await redraw($)
+    return next(e)
+  })
+
+  // A skill starts from the person's command or from Claude's Skill tool.
+  on('command.run', ($, e, next) => {
+    flow = stepOf(e.command) ?? flow
+    return next(e)
+  })
+  on('tool.call', { tool: 'Skill' }, ($, e, next) => {
+    if (!e.agentId) flow = stepOf(e.skill) ?? flow
+    return next(e)
+  })
+  on('tool.call', { tool: 'mcp__ccd_turn__wrap_up' }, ($, e, next) => {
+    if (!e.agentId) hasAsked = Boolean(e.ask)
+    return next(e)
+  })
+
   on('turn.complete', async ($, e, next) => {
+    if (!e.agentId) {
+      if (e.reason !== 'answer' || !(hasAsked || isAsking(e.answer))) flow = null
+      hasAsked = false
+    }
     const result = await next(e)
     if (isDrawn && !e.agentId) void refresh($, true)
     return result
@@ -256,8 +297,11 @@ export const register: Register = (on, options) => {
 
     const segments = segmentsOf(await $.session.usage(), await $.clock.now())
     const pull = isCurrent(local, remote) ? remote.pull : null
-    const chip = pull && remote ? `#${pull.number} ${blockerOf(pull, remote.sync) ?? 'ready'}` : ''
-    const found = hasButtons && !isWorking && !isPushing ? nextStep(local, remote) : null
+    const blocker = pull && remote ? blockerOf(pull, remote.sync) : null
+    const chip = pull ? `#${pull.number} ${blocker ?? 'ready'}` : ''
+    // A step that waits for the person's answer is under way: its button would start it again.
+    const isUnderWay = isWorking || isPushing || isWaiting || flow !== null
+    const found = hasButtons && !isUnderWay ? nextStep(local, remote) : null
     const skill = found ? SKILLS[found] : undefined
     const step = skill !== undefined && !commands.has(skill) ? null : found
     if (segments.length === 0 && !pull && !step) return next(e)
@@ -266,20 +310,24 @@ export const register: Register = (on, options) => {
     const press = async () => {
       if (!step) return
       if (skill !== undefined) {
+        flow = step
         void runSkill($, skill)
         return
       }
       if (!pull) return
       const branch = local?.branch
       if (step === 'fix-ci') {
+        flow = step
         void $.prompt.submit({ text: fixCiPrompt(pull), asUser: true, consent: 'Pressed Fix CI' })
       } else if (step === 'comments') {
+        flow = step
         void $.prompt.submit({ text: commentsPrompt(pull), asUser: true, consent: 'Pressed Address comments' })
       } else if (step === 'push' && branch && !isPushing) {
         isPushing = true
         $.ui.invalidate('ui.render')
         try {
           if (await hasPrePushHook($)) {
+            flow = step
             void $.prompt.submit({ text: pushPrompt(pull), asUser: true, consent: 'Pressed Push' })
           } else {
             await push($, branch)
@@ -331,6 +379,33 @@ export const register: Register = (on, options) => {
       ))
     }
 
+    const pulse = () => {
+      if (e.surface !== 'desktop') return null
+      const { Svg } = $.ui.resolve(e)
+      return <Svg source={DOT_SVG} alt="In progress" width={DOT.width} height={DOT.height} />
+    }
+    const button = (one: Step) => {
+      if (e.surface !== 'desktop') return <Button key={one} label={LABELS[one]} variant="primary" onPress={press} />
+      // The padding and the border bring one line of text to the native button's 28 px.
+      return (
+        <Button key={one} label={LABELS[one]} plain onPress={press}>
+          <Box
+            width={BUTTON_WIDTH}
+            flexDirection="row"
+            alignItems="center"
+            justifyContent="center"
+            paddingX={0}
+            paddingY={0.3}
+            borderStyle="single"
+            borderColor="text"
+            backgroundColor="text"
+          >
+            <Text color="inverseText" wrap="truncate">{LABELS[one]}</Text>
+          </Box>
+        </Button>
+      )
+    }
+
     const isDesktop = e.surface === 'desktop'
     const gap = isDesktop ? 1 : 2
     // Two sections: usage on the left, the PR and its next step on the right. The terminal keeps
@@ -351,8 +426,9 @@ export const register: Register = (on, options) => {
         {(pull || step) && (
           <Box key="actions" flexDirection="row" alignItems="center" columnGap={gap} flexShrink={0} paddingX={1} {...(isDesktop ? { flexGrow: 1, justifyContent: 'flex-end' } : {})}>
             {!isDesktop && segments.length > 0 && <Text dimColor>│</Text>}
+            {PASSING.has(blocker) && pulse()}
             {pull && <Link href={pull.url} label={chip} />}
-            {step && <Button key={step} label={LABELS[step]} variant="primary" onPress={press} />}
+            {step && button(step)}
           </Box>
         )}
       </Box>

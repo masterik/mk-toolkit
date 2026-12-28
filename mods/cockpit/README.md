@@ -4,6 +4,7 @@ One row above the prompt, in the Claude desktop app and the terminal:
 
 - **Usage pills**: context, 5-hour limit, 7-day limit and prompt cache.
 - **PR chip**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
+  In the desktop app a dot pulses beside it while CI runs or GitHub checks the PR.
 - **One button**: the next git step.
 
 Usage sits on the left, the PR and the button on the right.
@@ -43,7 +44,11 @@ window and 15% used. A figure Claude Code does not report is left out.
 
 ## Button
 
-The first match wins. The button is hidden while Claude works.
+The first match wins. In the desktop app every button has the same size.
+
+The button is hidden while Claude works, and while a permission prompt or a question is open. If a step such as
+`/mkit:create-pr` ends its turn with a question, the button stays hidden until the step is done, or until a
+turn ends without a question.
 
 | Button | Shown when | A press |
 | --- | --- | --- |
