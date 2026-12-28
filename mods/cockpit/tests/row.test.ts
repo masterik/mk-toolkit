@@ -313,6 +313,25 @@ test('the checkout is read every 5 seconds, GitHub every 60', async ($, on) => {
   expect(count('gh')).toBe(gh + 1)
 })
 
+test('GitHub is read every 10 seconds while CI runs', async ($, on) => {
+  const running = { ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'PENDING' } } }] } }
+  // An open thread is named first; CI still runs.
+  const thread = { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] }
+  const { seen, world } = engine(on, { pulls: [{ ...running, reviewThreads: thread }] })
+  await start($)
+  await draw($)
+  const count = () => seen.argv.filter(one => one.startsWith('gh')).length
+  const before = count()
+  await clock.advance(20_000)
+  expect(count()).toBe(before + 2)
+  world.pulls = [node]
+  await clock.advance(10_000)
+  expect(count()).toBe(before + 3)
+  // CI is done: back to every minute.
+  await clock.advance(55_000)
+  expect(count()).toBe(before + 3)
+})
+
 test('a failed gh is asked again after a minute; "no PR" is not', async ($, on) => {
   const { seen, world } = engine(on, { pulls: null })
   await start($)

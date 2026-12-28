@@ -10,8 +10,8 @@ import type { Segment } from './usage'
 
 const LOCAL_MS = 5_000
 const GITHUB_MS = 60_000
-/** GitHub works a PR's mergeability out on the first ask: ask again soon. */
-const UNKNOWN_MS = 10_000
+/** While CI runs, or GitHub works out whether the PR can merge, the answer changes soon. */
+const PASSING_MS = 10_000
 
 const LABELS: Record<Step, string> = {
   commit: 'Commit',
@@ -143,10 +143,12 @@ async function refreshOnce($: EngineInterface, isForced: boolean): Promise<void>
   }
   const now = await $.clock.now()
   const subject = `${branch} ${head}`
-  const isUnknown = remote?.pull?.mergeable === 'UNKNOWN'
+  const pull = remote?.pull
+  // CI can run behind a blocker that is named first.
+  const isPassing = pull?.ci === 'running' || (pull && PASSING.has(blockerOf(pull, remote?.sync ?? null)))
   // No answer is asked for again too; an answer without a PR stands until the next turn or commit.
   const isOpen = remote === null || remote.pull !== null
-  const isDue = isOpen && now - remoteAt >= (isUnknown ? UNKNOWN_MS : GITHUB_MS)
+  const isDue = isOpen && now - remoteAt >= (isPassing ? PASSING_MS : GITHUB_MS)
   if (isForced || subject !== askedFor || isDue) {
     askedFor = subject
     remoteAt = now

@@ -72,8 +72,9 @@ turn ends without a question.
 ## Refresh
 
 - The checkout: after each turn, and every 5 seconds while Claude is idle.
-- GitHub: after each turn, push or new commit, and every 60 seconds while a PR is open or the last
-  query failed or was inconclusive. Each query costs one point of `gh`'s hourly GraphQL limit.
+- GitHub: after each turn, push or new commit. While Claude is idle, also every 10 seconds while CI runs or
+  GitHub checks the PR, and every 60 seconds while a PR is open or the last query failed or was inconclusive.
+  Each query costs one point of `gh`'s hourly GraphQL limit.
 
 ## Options
 
