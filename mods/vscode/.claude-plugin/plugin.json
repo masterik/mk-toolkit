@@ -1,6 +1,6 @@
 {
   "name": "vscode",
-  "version": "0.31.0",
+  "version": "0.31.1",
   "author": { "name": "Malik Amurlayev" },
   "license": "MIT",
   "description": "VS Code's default 2026 colors for the desktop app: Light 2026 by day, Dark 2026 by night."
