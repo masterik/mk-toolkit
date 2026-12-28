@@ -60,7 +60,7 @@ and say so — never `gate=ok` for a gate that did not run.
 - **None named, a repo doc states one** (`CONTRIBUTING.md`, `AGENTS.md`/`CLAUDE.md` saying PRs are squashed
   or rebased) → that style; name the doc.
 - **Neither** → the **default style**, `merge`. It is not a repo statement: it gives way without comment
-  where the remote refuses it and never overrides the user's worktrunk config.
+  where the remote refuses it.
 - **A style `finish` doesn't know** (`squish`) → say so in one line, then use the default.
 
 ### 4. Plan and go-ahead
@@ -85,7 +85,7 @@ A stacked PR adds a `Stack:` line naming every unmerged PR below that merges wit
 
 - **PR path** → [pr-merge.md](pr-merge.md), items 3–5.
 - **Local path** → `../_shared/references/worktree.md`, by `cleanup_path`: update the base, merge in the
-  style from step 3 (the `wt merge` flag mapping is there), remove the worktree, delete the branch.
+  style from step 3 (the command per style is there), remove the worktree, delete the branch.
 
 ### 6. Verify the cleanup
 
@@ -106,8 +106,8 @@ Bold verdict (`**Verdict:** merged into main, branch and worktree removed.` — 
 form per `../_shared/references/summary-format.md`.
 
 - The path that ran — local, or the PR (URL, method) — and **where the method came from**: named by you,
-  the default, or asked. Only when there is something to say: a named style the remote refused, a style
-  `finish` doesn't know, a `wt merge` whose output shows the user's config overrode the named style.
+  the default, or asked. Only when there is something to say: a named style the remote refused, or a style
+  `finish` doesn't know.
 - Stacked: every PR merged together, the `gh stack merge` outcome, the PRs still open above.
 - The gate verdict, or that it was skipped under the reuse rule and at which commit it passed.
 - What merged into what, the resulting base HEAD, branch and worktree removed.

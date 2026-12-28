@@ -18,7 +18,7 @@ are `tests/*.bats` at the repo root.
 | `secret-search.md` | the pattern, one call per layer, what a hit needs | `commit`, `review` |
 | `summary-format.md` | the closing message's form and how a decision is asked | every skill with a report |
 | `quality-gate.md` | find the gate, run it, the one reuse rule, a delegated diagnosis | `create-pr`, `finish` |
-| `worktree.md` | local merge and teardown per `cleanup_path`; `wt merge` style flags | `finish` (local path), `cleanup` |
+| `worktree.md` | local merge and teardown per `cleanup_path`; the merge command per style | `finish` (local path), `cleanup` |
 | `remote.md` | which remote: `facts.sh` keys, when to ask, `gh --repo` | `create-pr`, `finish`, `cleanup` (several remotes, or one the user names) |
 | `stacked-prs.md` | detecting a GitHub stack and the calls that change on one | `create-pr`, `finish` (stacked only) |
 | `agent-delegation.md` | briefs, return budgets, one writer per file, model per stage | `commit` (large tree), `review` |

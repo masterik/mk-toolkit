@@ -12,12 +12,10 @@ primary=/path/to/primary/checkout
 | `cleanup_path` | Meaning | Teardown |
 | --- | --- | --- |
 | `exit-worktree` | Claude Code's own (`.claude/worktrees/`) | merge, then Claude Code's **ExitWorktree** tool (`action: "remove"`) — never `git worktree remove` it from inside itself; no such tool (another host) → `git-worktree` |
-| `git-worktree` | any other linked worktree | `wt merge` / `wt remove` when worktrunk is available; plain git otherwise |
+| `git-worktree` | any other linked worktree | merge, then `git worktree remove` |
 | `none` | the primary checkout | nothing to tear down |
 
-worktrunk is optional: check `command -v wt` (or `type wt` — it may be a shell function) in your own shell.
-Every path is fully capable; none is a degraded fallback. Your run directory is under `$TMPDIR`, outside
-every worktree.
+Your run directory is under `$TMPDIR`, outside every worktree.
 
 ## Update the base first
 
@@ -26,27 +24,10 @@ checked out, so you merge onto the current base.
 
 ## Local merge, by `cleanup_path`
 
-**`git-worktree`, worktrunk available** — `wt merge <base>` merges, fast-forwards the base, removes the
-worktree and deletes the branch, firing the user's hooks. Add `-y` only when non-interactive completion is
-authorized; `--no-remove` only on request. A style the user named goes on the command line where a flag
-can carry it:
-
-| style named | run |
-| --- | --- |
-| none | `wt merge <base>` — worktrunk's own config, unchallenged |
-| `squash` | `wt merge <base>` — squash is worktrunk's default; no flag forces it back on |
-| `rebase` | `wt merge <base> --no-squash` |
-| `merge` | `wt merge <base> --no-squash --no-ff` |
-
-`wt merge`'s flags only turn defaults off, and `--config-set` accepts unknown keys silently — never use it,
-never edit the user's worktrunk config. If `wt merge`'s output shows it did not do what the named style asked
-(the user's config overrode it), say so in one line and leave it. A repo `.config/wt.toml` with `merge.*` keys
-that contradicts the named style → report the contradiction, let the user settle it.
-
 **`exit-worktree`** — merge into the base from `primary=` (below), then **ExitWorktree** (`action:
 "remove"`); a host without it takes the `git-worktree` steps.
 
-**`git-worktree`, no worktrunk:**
+**`git-worktree`:**
 
 ```bash
 git -C "<primary>" merge --no-ff <feature-branch>   # the style's command: below
@@ -65,7 +46,7 @@ git merge --no-ff <feature-branch>   # or --ff-only for linear history, if it fa
 git branch -d <feature-branch>
 ```
 
-On the plain-git paths the style decides the merge command: `merge` → `git merge --no-ff` · `rebase` →
+The style decides the merge command: `merge` → `git merge --no-ff` · `rebase` →
 rebase the feature branch onto `<base>`, then `--ff-only` · `squash` → `git merge --squash`, then one
 commit; the squash commit does not contain the branch tip, so `-d` refuses: delete with `git branch -D`, the
 squash just committed being the stated reason. No file → the commands as written. Say which you used.
