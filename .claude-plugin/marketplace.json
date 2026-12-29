@@ -10,14 +10,9 @@
       "description": "Coding-workflow skills for Claude Code: commit, review, create-pr, finish, cleanup, explain and recap, over a shared git-safety + Conventional Commits reference bundle, plus shorten for tightening text and writing rules applied to every session. Markdown plus a few bash scripts."
     },
     {
-      "name": "catppuccin",
-      "source": "./mods/catppuccin",
-      "description": "Catppuccin colors for the Claude desktop and mobile apps: Latte in light mode, Frappé, Macchiato or Mocha in dark, any of 14 accents. A theme mod; /catppuccin switches."
-    },
-    {
-      "name": "vscode",
-      "source": "./mods/vscode",
-      "description": "VS Code's default 2026 colors for the Claude desktop and mobile apps: Light 2026 in light mode, Dark 2026 in dark. A theme mod."
+      "name": "themes",
+      "source": "./mods/themes",
+      "description": "Color themes for the Claude desktop and mobile apps, each with a light and a dark mode: Catppuccin (Frappé, Macchiato or Mocha, any of 14 accents) and VS Code 2026. Pick one in the config menu or with /themes."
     },
     {
       "name": "cockpit",

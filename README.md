@@ -74,10 +74,11 @@ Outside Claude Code, call a skill by name ("use mkit's commit skill"). See the
 
 Claude Code marketplace only; the terminal draws no theme.
 
-| Theme | Install |
+| Mod | Install |
 | --- | --- |
-| [Catppuccin](mods/catppuccin/README.md) | `/plugin install catppuccin@masterik` |
-| [VS Code 2026](mods/vscode/README.md) | `/plugin install vscode@masterik` |
+| [Themes](mods/themes/README.md): Catppuccin and VS Code 2026, picked in the config menu or with `/themes` | `/plugin install themes@masterik` |
+
+`themes` replaces the `catppuccin` and `vscode` mods: [uninstall them](mods/themes/README.md#install).
 
 ## Other mods
 
