@@ -5,6 +5,7 @@ import type { Segment, Tone } from './usage'
 
 /** The app's button is 28 px tall, and a pill's border takes 1 px above and below. */
 export const ICON = { width: 16, height: 26 }
+/** A bar's size where the pill has no width to spare. */
 export const BAR = { width: 44, height: 9 }
 
 const TONES: Record<Tone, string> = { success: '#3fa66b', warning: '#d9962b', error: '#d64545', inactive: '#8a8a8a' }
@@ -21,9 +22,13 @@ const ALERTS: Partial<Record<Tone, string>> = { warning: '217,150,30', error: '2
 /** A pill keeps its own color until its figure needs attention. */
 const colorOf = ({ key, tone }: Segment) => ALERTS[tone] ?? TINTS[key]
 
+export const pillStyle = (segment: Segment) => tinted(colorOf(segment))
+
+/** The PR's pill: grey while it waits, as its icon then has the text's color. */
+export const pullStyle = (tone: Tone) => tinted(tone === 'success' ? '63,166,107' : tone === 'error' ? '220,70,70' : '127,127,127')
+
 /** Translucent, so a pill sits on any theme. */
-export function pillStyle(segment: Segment) {
-  const rgb = colorOf(segment)
+function tinted(rgb: string) {
   return { borderStyle: 'round', borderColor: `rgba(${rgb},0.35)`, backgroundColor: `rgba(${rgb},0.12)` }
 }
 
@@ -72,8 +77,8 @@ export const DOT_SVG =
  * A rounded bar. With an `elapsed` time, the gap between the use and the time is hatched: grey
  * while there is margin, in the bar's color where the use is ahead.
  */
-export function barSvg({ fill, elapsed }: NonNullable<Segment['bar']>, tone: Tone): string {
-  const { width, height } = BAR
+export function barSvg({ fill, elapsed }: NonNullable<Segment['bar']>, tone: Tone, width = BAR.width): string {
+  const { height } = BAR
   const color = TONES[tone]
   const x = (percent: number) => Math.round((percent / 100) * width * 10) / 10
   const [used, time] = [x(fill), x(elapsed ?? fill)]

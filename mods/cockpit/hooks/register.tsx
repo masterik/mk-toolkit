@@ -1,6 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle, pullSvg } from './art'
+import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle, pullStyle, pullSvg } from './art'
+import { GAP, detailsOf, fit } from './fit'
 import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt, toneOf } from './repo'
 import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { segmentsOf } from './usage'
@@ -30,6 +31,18 @@ const SKILLS: Partial<Record<Step, string>> = {
 
 /** The desktop app sizes its own button to the label, so each is drawn as wide as the longest one, in columns. */
 const BUTTON_WIDTH = Math.max(...Object.values(LABELS).map(one => one.length)) + 1
+
+/** A pill in the desktop app: it takes a share of the free width, and never less than its content. */
+const PILL = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  columnGap: GAP,
+  flexGrow: 1,
+  flexShrink: 0,
+  paddingX: 1,
+  paddingY: 0,
+} as const
 
 const stepOf = (command: string) => (Object.keys(SKILLS) as Step[]).find(one => SKILLS[one] === command)
 
@@ -325,7 +338,7 @@ export const register: Register = (on, options) => {
     if (segments.length === 0 && !pull && !step) return next(e)
     // The button says what the status would, so only one of the two shows.
     const shown = step ? null : pull
-    const chip = shown ? `#${shown.number} ${blocker ?? 'ready'}` : ''
+    const label = shown ? `#${shown.number} ${blocker ?? 'ready'}` : ''
 
     // Each prompt is submitted inside the press: only there does it count as the person's.
     const press = async () => {
@@ -362,6 +375,7 @@ export const register: Register = (on, options) => {
     }
 
     const { Box, Button, Link, Text } = $.ui.resolve(e)
+    const isDesktop = e.surface === 'desktop'
     const figures = () => {
       if (e.surface !== 'desktop') {
         return segments.map(one => (
@@ -372,14 +386,20 @@ export const register: Register = (on, options) => {
         ))
       }
       const { Svg } = $.ui.resolve(e)
+      const beside = step ? BUTTON_WIDTH : shown ? { label, hasDot: PASSING.has(blocker) } : null
+      const { level, barWidth } = fit(segments, e.props.bodyColumns, beside)
       const words = (one: Segment) => (one.bar ? one.note : one.value)
+      const colorOf = (one: Segment) => (one.tone === 'success' ? {} : { color: one.tone })
       return segments.map(one => (
-        <Box key={one.key} flexDirection="row" alignItems="center" columnGap={0.75} flexShrink={0} paddingX={1} paddingY={0} {...pillStyle(one)}>
+        <Box key={one.key} {...PILL} {...pillStyle(one)}>
           <Svg source={iconSvg(one)} alt={one.label} width={ICON.width} height={ICON.height} />
           {/* The icon says context and cache; the two limits differ by their span. */}
           {one.bar && <Text>{one.label}</Text>}
-          {one.bar && <Svg source={barSvg(one.bar, one.tone)} alt={one.value || 'no reading'} width={BAR.width} height={BAR.height} />}
-          {words(one) && <Text bold tabular {...(one.tone === 'success' ? {} : { color: one.tone })}>{words(one)}</Text>}
+          {one.bar && <Svg source={barSvg(one.bar, one.tone, barWidth)} alt={one.value || 'no reading'} width={barWidth} height={BAR.height} />}
+          {words(one) && <Text bold tabular wrap="truncate" {...colorOf(one)}>{words(one)}</Text>}
+          {detailsOf(one, level).map(({ text, isMain }) => (
+            <Text tabular wrap="truncate" {...(isMain ? { bold: true, ...colorOf(one) } : { dimColor: true })}>{text}</Text>
+          ))}
           <Box
             position="absolute"
             bottom={1.5}
@@ -432,39 +452,40 @@ export const register: Register = (on, options) => {
       )
     }
 
-    const isDesktop = e.surface === 'desktop'
-    const gap = isDesktop ? 1 : 2
-    // Two sections: usage on the left, the PR and its next step on the right. The terminal keeps
-    // them together behind a rule, since its right edge holds the band's own control.
+    const status = () => {
+      if (!shown) return null
+      return (
+        <Box key="pull" {...(isDesktop ? { ...PILL, ...pullStyle(toneOf(blocker)) } : { flexShrink: 0 })}>
+          {pullIcon()}
+          {/* The text's own color, not a link's: the icon and the pill carry the status. */}
+          <Link href={shown.url} label={label}>
+            <Text color="text">{label}</Text>
+          </Link>
+          {PASSING.has(blocker) && pulse()}
+        </Box>
+      )
+    }
+
+    if (!isDesktop) {
+      // Plain text, kept together behind a rule: the right edge holds the band's own control.
+      return (
+        <Box flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} paddingX={1}>
+          {figures()}
+          {segments.length > 0 && (shown || step) && <Text dimColor>│</Text>}
+          {status()}
+          {step && button(step)}
+        </Box>
+      )
+    }
+    // One line of pills that share the free width: a PR or a button takes its room from them.
+    // Where even their content does not fit, the line wraps.
     return (
-      <Box
-        flexDirection="row"
-        flexWrap="wrap"
-        alignItems="center"
-        rowGap={isDesktop ? 0.5 : 0}
-        {...(isDesktop ? { width: '100%' } : {})}
-      >
-        {segments.length > 0 && (
-          <Box key="usage" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={gap} rowGap={isDesktop ? 0.5 : 0} paddingX={1}>
-            {figures()}
-          </Box>
-        )}
-        {(pull || step) && (
-          <Box key="actions" flexDirection="row" alignItems="center" columnGap={gap} flexShrink={0} paddingX={1} {...(isDesktop ? { flexGrow: 1, justifyContent: 'flex-end' } : {})}>
-            {!isDesktop && segments.length > 0 && <Text dimColor>│</Text>}
-            {shown && (
-              <Box flexDirection="row" alignItems="center" columnGap={0.75} flexShrink={0}>
-                {pullIcon()}
-                {/* The text's own color, not a link's: the icon beside it carries the status. */}
-                <Link href={shown.url} label={chip}>
-                  <Text color="text">{chip}</Text>
-                </Link>
-                {PASSING.has(blocker) && pulse()}
-              </Box>
-            )}
-            {step && button(step)}
-          </Box>
-        )}
+      <Box width="100%" flexDirection="row">
+        <Box key="row" flexGrow={1} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={1} rowGap={0.5} paddingX={1}>
+          {figures()}
+          {status()}
+          {step && button(step)}
+        </Box>
       </Box>
     )
   })

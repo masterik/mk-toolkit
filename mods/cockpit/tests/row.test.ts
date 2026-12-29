@@ -87,7 +87,7 @@ async function draw($: any, surface = 'desktop', props = {}, answer = '') {
   return mount()
 }
 const button = async (ui: any) => (await ui.find({ type: 'Button' }))?.props?.label
-const chip = async (ui: any) => (await ui.find({ type: 'Link' }))?.props?.label
+const pill = async (ui: any) => (await ui.find({ type: 'Link' }))?.props?.label
 const start = ($: any) => $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
 
 test('the row shows the usage and Finish, which stands in for the PR, on the desktop and the terminal', async ($, on) => {
@@ -96,7 +96,7 @@ test('the row shows the usage and Finish, which stands in for the PR, on the des
   for (const surface of ['desktop', 'terminal']) {
     const ui = await draw($, surface)
     expect((await ui.find({ type: 'Text', text: '84k' }))?.text).toBe('84k')
-    expect(await chip(ui)).toBe(undefined)
+    expect(await pill(ui)).toBe(undefined)
     expect(await button(ui)).toBe('Finish')
     await ui.unmount()
   }
@@ -126,12 +126,12 @@ test('Commit shows no size and runs the skill', async ($, on) => {
   expect(seen.ran).toEqual(['mkit:commit'])
 })
 
-test('the button hides while Claude works; the chip stays', async ($, on) => {
+test('the button hides while Claude works; the pill stays', async ($, on) => {
   engine(on)
   await start($)
   const ui = await draw($, 'desktop', { isWorking: true })
   expect(await button(ui)).toBe(undefined)
-  expect(await chip(ui)).toBe('#98 ready')
+  expect(await pill(ui)).toBe('#98 ready')
 })
 
 test('the button hides while a prompt waits on the person', async ($, on) => {
@@ -203,7 +203,7 @@ test("the PR's icon takes the status's color", async ($, on) => {
   world.pulls = [{ ...node, mergeable: 'CONFLICTING' }]
   expect((await icon()).source).toContain('#d64545')
   const ui: any = await draw($)
-  expect(await chip(ui)).toBe('#98 conflict')
+  expect(await pill(ui)).toBe('#98 conflict')
   expect((await ui.find({ type: 'Text', text: '#98 conflict' }))?.props?.color).toBe('text')
 })
 
@@ -239,7 +239,7 @@ test("a stranger's PR from a branch of the same name is not this branch's", asyn
   engine(on, { pulls: [{ ...node, isCrossRepository: true, headRefOid: 'zz' }], counts: '2\t3\n' })
   await start($)
   const ui = await draw($)
-  expect(await chip(ui)).toBe(undefined)
+  expect(await pill(ui)).toBe(undefined)
   expect(await button(ui)).toBe('Create PR')
 })
 
@@ -251,7 +251,7 @@ test('Fix CI and Fix comments send a prompt', async ($, on) => {
   await (await draw($)).press({ key: 'fix-ci' })
   world.pulls = [{ ...node, reviewThreads: { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] } }]
   const ui = await draw($)
-  expect(await chip(ui)).toBe(undefined)
+  expect(await pill(ui)).toBe(undefined)
   await ui.press({ key: 'comments' })
   expect(seen.prompts.length).toBe(2)
   expect(seen.prompts[0].text).toMatch(/failing CI on PR #98/)
@@ -264,7 +264,7 @@ test('Fix CI hides while Auto-fix is on, and the PR shows', async ($, on) => {
   await start($)
   const ui = await draw($)
   expect(await button(ui)).toBe(undefined)
-  expect(await chip(ui)).toBe('#98 CI failed')
+  expect(await pill(ui)).toBe('#98 CI failed')
   // Switched off in the app: noticed with the next look at the checkout.
   world.autoFix = false
   await clock.advance(5_000)
@@ -383,19 +383,19 @@ test('with more open PRs than were read, "no PR" is not claimed', async ($, on) 
   expect(await button(await draw($))).toBe(undefined)
 })
 
-test('option: no button, and the chip stays', { options: { buttons: false } }, async ($, on) => {
+test('option: no button, and the pill stays', { options: { buttons: false } }, async ($, on) => {
   engine(on)
   await start($)
   const ui = await draw($)
   expect(await button(ui)).toBe(undefined)
-  expect(await chip(ui)).toBe('#98 ready')
+  expect(await pill(ui)).toBe('#98 ready')
 })
 
 test('option: no GitHub', { options: { github: false } }, async ($, on) => {
   const { seen } = engine(on)
   await start($)
   const ui = await draw($)
-  expect(await chip(ui)).toBe(undefined)
+  expect(await pill(ui)).toBe(undefined)
   expect(await button(ui)).toBe(undefined)
   expect(seen.argv.some(one => one.startsWith('gh'))).toBe(false)
 })
@@ -413,7 +413,7 @@ test('each figure is its own pill, as tall as the button', async ($, on) => {
   await start($)
   const ui: any = await draw($)
   const boxes = await ui.findAll({ type: 'Box' })
-  const pills = boxes.filter((box: any) => /^rgba/.test(box.props?.borderColor ?? ''))
+  const pills = PILLS(boxes)
   expect(pills.length).toBe(4)
   // A limit near its end takes the alert tint in place of its own.
   expect(pills[1].props.borderColor).toBe('rgba(220,70,70,0.35)')
@@ -421,15 +421,71 @@ test('each figure is its own pill, as tall as the button', async ($, on) => {
   const heights = (await ui.findAll({ type: 'Svg' })).map((svg: any) => svg.props.height)
   // Context and cache have no bar.
   expect(heights).toEqual([26, 26, 9, 26, 9, 26])
-  // The bar stands for the percentage, which is in the hover card.
-  expect(await ui.find({ type: 'Text', text: /^95%$/ })).toBe(undefined)
   expect(await ui.find({ type: 'Text', text: '95% used' })).toBeDefined()
 })
 
-test('usage and actions are two sections, and the actions leave with nothing to do', async ($, on) => {
-  engine(on, { pulls: null })
+const PILLS = (boxes: any[]) => boxes.filter(box => /^rgba/.test(box.props?.borderColor ?? ''))
+
+test('the PR is a pill in the color of its status', async ($, on) => {
+  const { world } = engine(on, { pulls: [{ ...node, isDraft: true }] })
   await start($)
-  const ui: any = await draw($)
-  expect(await ui.find({ type: 'Box', key: 'usage' })).toBeDefined()
-  expect(await ui.find({ type: 'Box', key: 'actions' })).toBe(undefined)
+  const last = async () => PILLS(await ((await draw($)) as any).findAll({ type: 'Box' })).at(-1)?.props
+  expect((await last()).borderColor).toBe('rgba(127,127,127,0.35)')
+  world.pulls = [{ ...node, mergeable: 'CONFLICTING' }]
+  expect((await last()).borderColor).toBe('rgba(220,70,70,0.35)')
+})
+
+test('the pills share the free width of one line, and the button keeps its own', async ($, on) => {
+  const { world } = engine(on)
+  await start($)
+  const row = async () => {
+    const ui: any = await draw($)
+    expect((await ui.find({ type: 'Box', key: 'row' }))?.props?.flexGrow).toBe(1)
+    return ui.findAll({ type: 'Box' })
+  }
+  let boxes = await row()
+  expect(PILLS(boxes).map(box => box.props.flexGrow)).toEqual([1])
+  expect(boxes.find((box: any) => box.props?.backgroundColor === 'text')?.props.flexGrow).toBe(undefined)
+  // The PR joins the same line, and grows like the rest.
+  world.pulls = [{ ...node, isDraft: true }]
+  boxes = await row()
+  expect(PILLS(boxes).map(box => box.props.flexGrow)).toEqual([1, 1])
+})
+
+test('a pill says more in a wide panel, and drops it as the panel narrows', async ($, on) => {
+  const { world } = engine(on, {
+    usage: {
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: 12, resetsAt: new Date(NOW + 3_600_000).toISOString() },
+        { kind: 'seven_day', percentUsed: 34, resetsAt: new Date(NOW + 86_400_000).toISOString() },
+      ],
+      promptCache: { isWarm: true, ttl: '1h', expiresAt: NOW + 3_000_000 },
+    },
+  })
+  await start($)
+  const at = async (bodyColumns: number) => {
+    const ui: any = await draw($, 'desktop', { bodyColumns })
+    let said = 0
+    for (const text of [/^12%$/, /^of 200k$/, /^1h left$/, /^until /]) if (await ui.find({ type: 'Text', text })) said += 1
+    const bars = (await ui.findAll({ type: 'Svg' })).filter((svg: any) => svg.props.height === 9).map((svg: any) => svg.props.width)
+    await ui.unmount()
+    return { said, bars }
+  }
+  expect(await at(60)).toEqual({ said: 0, bars: [44, 44] })
+  const wide = await at(140)
+  expect(wide.said).toBe(4)
+  // The bars take the rest, equally.
+  expect(wide.bars[0] > 44).toBe(true)
+  expect(wide.bars[0]).toBe(wide.bars[1])
+  // Never more in a narrower panel.
+  let last = 4
+  for (let columns = 140; columns >= 60; columns -= 4) {
+    const { said } = await at(columns)
+    expect(said <= last).toBe(true)
+    last = said
+  }
+  // A button takes its room from the details.
+  const withButton = (await at(90)).said
+  world.pulls = null
+  expect((await at(90)).said > withButton).toBe(true)
 })

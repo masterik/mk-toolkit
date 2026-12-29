@@ -3,14 +3,14 @@
 One row above the prompt, in the Claude desktop app and the terminal:
 
 - **Usage pills**: context, 5-hour limit, 7-day limit and prompt cache.
-- **PR chip**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
+- **PR pill**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
   It is hidden while a button shows, since the button says what is next.
-  In the desktop app the icon's color shows the status: green for ready, red for a failed check, a conflict or
-  requested changes, grey for a draft, and the text's color for the rest. A dot pulses after it while CI runs
-  or GitHub checks the PR.
+  In the desktop app the pill's color shows the status: green for ready, red for a failed check, a conflict or
+  requested changes, and grey for the rest. While CI runs or GitHub checks the PR, a dot pulses after the text.
 - **One button**: the next git step.
 
-Usage sits on the left, the PR or the button on the right.
+Usage comes first, then the PR or the button. In the desktop app the pills fill the width of the panel. They get
+narrower when a PR or a button joins them, and wrap when their content does not fit on one line.
 
 In the terminal the row is plain text:
 
@@ -25,13 +25,22 @@ ctx 84k  5h 37%  7d 60%  cache 52m  │  [ Finish ]
 /plugin install cockpit@masterik
 ```
 
-The button and the chip need `git` and a signed-in [`gh`](https://cli.github.com). Commit, Create PR and
+The button and the PR pill need `git` and a signed-in [`gh`](https://cli.github.com). Commit, Create PR and
 Finish run [mkit](../../README.md)'s skills; without mkit, those three stay hidden.
 
 ## Usage pills
 
 In the desktop app, each figure is a pill with an icon and a hover card with the details. Context shows its
-tokens, and the cache its time left. `5h` and `7d` show a bar, with the percentage in the card.
+tokens, and the cache its time left. `5h` and `7d` show a bar.
+
+The pills say more when the panel has room. The details come in this order, and leave in the reverse order:
+
+1. `5h`, `7d`: the percentage used.
+2. Context: the size of the window.
+3. `5h`, `7d`: the time before the reset.
+4. Cache: the time of day when the cache expires.
+
+The bars take the width that is left.
 
 The hatched part of a bar is the gap between your use and the time elapsed: grey while you have margin, in the
 bar's color when you are ahead of the time.
@@ -79,7 +88,7 @@ turn ends without a question.
 ## Options
 
 - **Next-step button**: off hides the button.
-- **GitHub checks**: off hides the chip, and leaves Commit as the only button.
+- **GitHub checks**: off hides the PR pill, and leaves Commit as the only button.
 
 The idea of usage in a band above the prompt comes from Eric Cologni's
 [Token Weather Usage](https://github.com/augiefra/claude-mods). The style of its bars and icons is

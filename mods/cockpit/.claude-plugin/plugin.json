@@ -3,7 +3,7 @@
   "version": "0.32.0",
   "author": { "name": "Malik Amurlayev" },
   "license": "MIT",
-  "description": "One row above the prompt: context, 5-hour and 7-day limits and prompt cache in compact pills, the open PR's state, and a button for the next git step. Commit, Create PR and Finish run mkit's skills.",
+  "description": "One row above the prompt: context, 5-hour and 7-day limits and prompt cache and the open PR's state in pills that fill the width, and a button for the next git step. Commit, Create PR and Finish run mkit's skills.",
   "userConfig": {
     "buttons": {
       "type": "boolean",
@@ -14,7 +14,7 @@
     "github": {
       "type": "boolean",
       "title": "GitHub checks",
-      "description": "Reads the branch's pull request with gh. Off: no PR chip, and Commit is the only button",
+      "description": "Reads the branch's pull request with gh. Off: no PR pill, and Commit is the only button",
       "default": true
     }
   }
