@@ -20,7 +20,7 @@ just ci                               # the gate: `just bats` + `just mods`; run
 bats tests/facts.bats                 # one suite; `-f <regex>` for one test
 just mods                             # validate + test every mod (needs `claude`)
 claude --plugin-dir plugin            # try the work tree's plugin, not the installed copy
-claude --plugin-dir mods/catppuccin   # same for a mod
+claude --plugin-dir mods/themes       # same for a mod
 bash plugin/skills/_shared/scripts/facts.sh commit               # starting facts
 bash plugin/skills/_shared/scripts/branch-status.sh --no-fetch   # cleanup's classifier
 ```
@@ -43,7 +43,7 @@ changed or not; never bump one by hand. The GitHub Release is the changelog, one
 | `plugin/skills/<name>/SKILL.md` | one skill; a branch only it takes sits beside it (`finish/pr-merge.md`) |
 | `plugin/skills/_shared/` | references and `scripts/`; its `README.md` lists who reads what |
 | `plugin/hooks/` | the hooks: the desktop app's Commit and Create PR buttons → the skills; `writing-rules.md` → each session and subagent where the hooks run |
-| `mods/<name>/` | one mod per folder: a theme, or UI (`cockpit`) |
+| `mods/<name>/` | one mod per folder: the color themes (`themes`), or UI (`cockpit`) |
 | `tests/*.bats` | tests for the plugin's scripts |
 | `tools/release.sh` | the only maintainer script |
 | `docs/` | not shipped; pointers below |
@@ -141,7 +141,9 @@ runs none.
 
 - **New mod** = its folder (`plugin.json` at any version ≤ the current one) + one `"./mods/<name>"` entry in
   `.claude-plugin/marketplace.json`, in one commit.
-- **In a theme, build every color with `makeColors`**, no key by hand. Each theme's test keeps `"Desktop won't paint"`
+- **New theme** = a color file in `mods/themes/hooks/`, an entry in `themes.ts` and an option in its `plugin.json`,
+  never a new mod.
+- **In a theme, build every color with `makeColors`**, no key by hand. The `themes` test keeps `"Desktop won't paint"`
   problems at zero.
 - `hooks/make-colors.js` and `.d.ts` are vendored verbatim from Claude Code's plugin-authoring kit: never
   edit; re-copy when the build updates, then `just mods` (contrast rules move with the design system).

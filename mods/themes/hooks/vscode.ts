@@ -1,12 +1,11 @@
-import type { EngineInterface, Register, ThemeSetArgs } from 'claude-code'
-
+import type { Built } from './look'
 import { makeColors } from './make-colors.js'
 
 // VS Code's default themes, extensions/theme-defaults/themes/2026-{light,dark}.json in
 // https://github.com/microsoft/vscode (MIT).
 
 /** The whole look: Light 2026 in light mode, Dark 2026 in dark. */
-export function buildLook(): { look: ThemeSetArgs; problems: string[] } {
+export function buildVscode(): Built {
   const { theme, problems } = makeColors({
     label: 'VS Code Light / Dark 2026',
     id: 'vscode-2026',
@@ -87,38 +86,4 @@ export function buildLook(): { look: ThemeSetArgs; problems: string[] } {
 
   // The ground behind the conversation is the editor: white light, `#121314` dark.
   return { look: { colors: theme, backdrop: { color: 'surface-1' } }, problems }
-}
-
-async function apply($: EngineInterface): Promise<void> {
-  const { look, problems } = buildLook()
-  const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
-  if (unpainted !== undefined) {
-    $.ui.toast(unpainted)
-  }
-  let set
-  try {
-    set = await $.theme.set(look)
-  } catch (error) {
-    // A build that takes no backdrop: the colors alone.
-    $.ui.log(String(error))
-    set = await $.theme.set({ colors: look.colors })
-  }
-  // Clears a reason left from an earlier set once the theme draws.
-  $.ui.status(set.isDrawn ? undefined : set.reason)
-}
-
-export const register: Register = on => {
-  on('session.start', async ($, e, next) => {
-    await apply($)
-    return next(e)
-  })
-
-  // A session can start before any app attaches; set the look again once one that draws it joins.
-  on('session.attach', async ($, e, next) => {
-    const result = await next(e)
-    if (e.surface === 'desktop' || e.surface === 'mobile') {
-      await apply($)
-    }
-    return result
-  })
 }

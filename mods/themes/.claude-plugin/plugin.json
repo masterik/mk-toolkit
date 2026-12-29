@@ -1,0 +1,23 @@
+{
+  "name": "themes",
+  "version": "0.32.0",
+  "author": { "name": "Malik Amurlayev" },
+  "license": "MIT",
+  "description": "Color themes for the desktop and mobile apps, each with a light and a dark mode: Catppuccin with your pick of accent, and VS Code 2026. /themes switches.",
+  "userConfig": {
+    "theme": {
+      "type": "string",
+      "title": "Theme",
+      "description": "Color theme; each covers light and dark mode (Catppuccin is Latte in light mode)",
+      "default": "catppuccin-mocha",
+      "options": ["catppuccin-frappe", "catppuccin-macchiato", "catppuccin-mocha", "vscode-2026"]
+    },
+    "accent": {
+      "type": "string",
+      "title": "Accent",
+      "description": "Catppuccin themes only: accent color (default is mauve)",
+      "default": "default",
+      "options": ["default", "rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach", "yellow", "green", "teal", "sky", "sapphire", "blue", "lavender"]
+    }
+  }
+}

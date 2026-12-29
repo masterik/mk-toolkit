@@ -16,7 +16,7 @@ just ci          # bats tests/ + every mod's validate and tests (needs `claude`)
 Run `just --list` to list every recipe. Bare `just` runs `ci`.
 
 To try plugin changes, load the work tree's `plugin/` instead of the installed copy:
-`claude --plugin-dir plugin`. For a mod: `claude --plugin-dir mods/catppuccin`.
+`claude --plugin-dir plugin`. For a mod: `claude --plugin-dir mods/themes`.
 
 ## Layout and rules
 
