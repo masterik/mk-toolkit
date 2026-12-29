@@ -43,12 +43,23 @@ function describe(choice: Choice): string {
 
 const menuKey = (menu: Choice) => `${menu.theme} ${menu.accent}`
 
+async function forget($: EngineInterface): Promise<void> {
+  await $.store.delete('menu')
+  await $.store.delete('theme')
+  await $.store.delete('accent')
+}
+
 /**
  * The latest change wins: a /themes choice is stored with the config menu's values at that time, and
  * stands until those values change or `/themes reset`.
  */
 async function current($: EngineInterface, menu: Choice): Promise<Choice> {
-  if ((await $.store.get('menu')) !== menuKey(menu)) return menu
+  const saved = await $.store.get('menu')
+  if (saved !== menuKey(menu)) {
+    // Forgotten, not skipped: the menu going back to those values must not bring the choice back.
+    if (saved !== undefined) await forget($)
+    return menu
+  }
   const theme = await $.store.get('theme')
   const accent = await $.store.get('accent')
   return {
@@ -121,9 +132,7 @@ export const register: Register = (on, options) => {
       await $.store.set('accent', now.accent)
       await $.store.set('menu', menuKey(menu))
     } else if (words.includes('reset')) {
-      await $.store.delete('menu')
-      await $.store.delete('theme')
-      await $.store.delete('accent')
+      await forget($)
     }
 
     await apply($, now)

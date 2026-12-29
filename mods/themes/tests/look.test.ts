@@ -30,6 +30,7 @@ const run = async ($: Engine, args: string) =>
   ).text
 
 // A value missing from `plugin.json`'s options counts as unset, so the default would answer here.
+// The default itself needs no more: the engine refuses a manifest whose default is not an option.
 for (const [theme, { label }] of THEMES) {
   test(`the config menu offers ${theme}`, { options: { theme } }, async ($, on) => {
     mock.store(on, {})
@@ -65,8 +66,15 @@ test('reset with an unknown word keeps the saved choice', async ($, on) => {
   expect(await run($, '')).toContain('Frappé, blue accent')
 })
 
-test('a menu change wins over an older command choice', { options: { theme: 'vscode-2026' } }, async ($, on) => {
-  mock.store(on, { theme: 'catppuccin-frappe', accent: 'blue', menu: 'catppuccin-mocha default' })
+test('a menu change wins over an older command choice and forgets it', { options: { theme: 'vscode-2026' } }, async ($, on) => {
+  const saved = new Map([['theme', 'catppuccin-frappe'], ['accent', 'blue'], ['menu', 'catppuccin-mocha default']])
+  on('store.get', (_, e) => ({ value: saved.get(e.key) }))
+  on('store.delete', (_, e) => {
+    saved.delete(e.key)
+    return { value: undefined }
+  })
   quiet(on)
   expect(await run($, '')).toContain('VS Code')
+  // Left in the store, the choice would come back when the menu returns to `catppuccin-mocha`.
+  expect([...saved.keys()]).toEqual([])
 })
