@@ -1,0 +1,435 @@
+import { expect, mock, test } from 'claude-code/testing'
+
+const NOW = Date.UTC(2026, 11, 28, 12)
+const PROPS = {
+  hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100,
+  scroll: { offset: 0, bodyRows: 10 }, view: {},
+}
+
+type World = {
+  status: string
+  pulls: object[] | null
+  hasMore: boolean
+  counts: string
+  target: string
+  hooksPath: string | null
+  hasHook: boolean
+  commands: string[]
+  push: { exitCode: number; stderr: string }
+  usage: object
+  autoFix: boolean | null
+}
+
+const node = {
+  number: 98, url: 'https://github.com/o/r/pull/98', isDraft: false, isCrossRepository: false,
+  mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', reviewDecision: null, headRefOid: 'a1',
+  reviewThreads: { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: true }] },
+  commits: { nodes: [{ commit: { statusCheckRollup: { state: 'SUCCESS' } } }] },
+}
+
+/** Stands for the engine, git and gh beneath the mod. */
+function engine(on: any, change: Partial<World> = {}) {
+  const world: World = {
+    status: '# branch.oid a1\n# branch.head feat/x\n', pulls: [node], hasMore: false, counts: '1\t0\n', target: 'refs/remotes/origin/feat/x',
+    hooksPath: null, hasHook: false, commands: ['mkit:commit', 'mkit:create-pr', 'mkit:finish'],
+    push: { exitCode: 0, stderr: '' }, usage: {}, autoFix: null, ...change,
+  }
+  const seen = { argv: [] as string[], ran: [] as string[], prompts: [] as any[], toasts: [] as string[], looked: [] as string[] }
+  clock = mock.clock(on, { now: NOW })
+  on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
+  on('turn.complete', () => ({ text: '' }))
+  on('session.usage', () => ({
+    value: { startedAt: NOW, context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], ...world.usage },
+  }))
+  on('ui.invalidate', () => ({ value: undefined }))
+  on('ui.toast', (_: any, e: any) => { seen.toasts.push(e.text); return { value: undefined } })
+  on('command.list', () => ({ value: world.commands.map(name => ({ name, description: '', source: 'plugin' })) }))
+  on('session.state', (_: any, e: any) => ({ status: e.status }))
+  on('tool.call', () => ({ result: {} }))
+  on('command.run', (_: any, e: any) => { seen.ran.push(e.command); return { text: '' } })
+  on('prompt.submit', (_: any, e: any) => { seen.prompts.push(e); return { text: e.text } })
+  on('mcp.call', (_: any, e: any) => {
+    seen.argv.push(`${e.server} ${e.tool} ${e.args.url}`)
+    if (world.autoFix === null) throw new Error('no such server')
+    return { value: { content: [{ type: 'text', text: JSON.stringify({ monitor: { auto_fix: world.autoFix } }) }], isError: false } }
+  })
+  on('fs.exists', (_: any, e: any) => { seen.looked.push(e.path); return { value: world.hasHook } })
+  on('process.run', (_: any, e: any) => {
+    const line = e.argv.join(' ')
+    seen.argv.push(line)
+    const answer = (stdout: string | null) => ({ value: { exitCode: stdout === null ? 1 : 0, stdout: stdout ?? '', stderr: '' } })
+    if (line.startsWith('git status')) return answer(world.status)
+    if (line.startsWith('gh api')) {
+      const repository = { defaultBranchRef: { name: 'main' }, merged: { nodes: [] }, open: { pageInfo: { hasNextPage: world.hasMore }, nodes: world.pulls } }
+      return answer(world.pulls && JSON.stringify({ data: { repository } }))
+    }
+    if (line.includes('--left-right')) return answer(world.counts)
+    if (line.includes('%(push)')) return answer(`origin\t${world.target}\n`)
+    if (line.startsWith('git for-each-ref')) return answer('refs/remotes/origin/main\n')
+    if (line.startsWith('git rev-list')) return answer('2\n')
+    if (line.includes('--git-common-dir')) return answer('/repo\n/repo/.git\n')
+    if (line.includes('core.hooksPath')) return answer(world.hooksPath)
+    if (line === 'git push') return { value: { stdout: '', ...world.push } }
+    throw new Error(`unexpected command: ${line}`)
+  })
+  return { seen, world }
+}
+
+let clock: ReturnType<typeof mock.clock>
+
+async function draw($: any, surface = 'desktop', props = {}, answer = '') {
+  const mount = () => $.ui.mount({ plugin: 'cockpit', surface, component: 'AbovePrompt', props: { ...PROPS, ...props } })
+  // The first drawing starts the reading; the end of a turn waits for a fresh one.
+  await (await mount()).unmount()
+  await $.turn.complete({ answer, reason: 'answer', turnId: 't', durationMs: 1, isAborted: false })
+  // The hook leaves the reading running, so a turn never waits on git or gh.
+  await clock.settle()
+  return mount()
+}
+const button = async (ui: any) => (await ui.find({ type: 'Button' }))?.props?.label
+const chip = async (ui: any) => (await ui.find({ type: 'Link' }))?.props?.label
+const start = ($: any) => $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+
+test('the row shows the usage and Finish, which stands in for the PR, on the desktop and the terminal', async ($, on) => {
+  const { seen } = engine(on)
+  await start($)
+  for (const surface of ['desktop', 'terminal']) {
+    const ui = await draw($, surface)
+    expect((await ui.find({ type: 'Text', text: '84k' }))?.text).toBe('84k')
+    expect(await chip(ui)).toBe(undefined)
+    expect(await button(ui)).toBe('Finish')
+    await ui.unmount()
+  }
+  const ui = await draw($)
+  await ui.press({ key: 'finish' })
+  expect(seen.ran).toEqual(['mkit:finish'])
+})
+
+test('no row on VS Code or mobile, and nothing runs before a row is drawn', async ($, on) => {
+  const { seen } = engine(on)
+  await start($)
+  await clock.advance(20_000)
+  for (const surface of ['vscode', 'mobile']) {
+    const ui = await draw($, surface)
+    expect(await button(ui)).toBe(undefined)
+    await ui.unmount()
+  }
+  expect(seen.argv).toEqual([])
+})
+
+test('Commit shows no size and runs the skill', async ($, on) => {
+  const { seen } = engine(on, { status: '# branch.oid a1\n# branch.head feat/x\n? new.txt\n' })
+  await start($)
+  const ui = await draw($)
+  expect(await button(ui)).toBe('Commit')
+  await ui.press({ key: 'commit' })
+  expect(seen.ran).toEqual(['mkit:commit'])
+})
+
+test('the button hides while Claude works; the chip stays', async ($, on) => {
+  engine(on)
+  await start($)
+  const ui = await draw($, 'desktop', { isWorking: true })
+  expect(await button(ui)).toBe(undefined)
+  expect(await chip(ui)).toBe('#98 ready')
+})
+
+test('the button hides while a prompt waits on the person', async ($, on) => {
+  engine(on)
+  await start($)
+  await $.session.state({ status: 'waiting', waitingFor: 'input needed' })
+  expect(await button(await draw($))).toBe(undefined)
+  await $.session.state({ status: 'idle' })
+  expect(await button(await draw($))).toBe('Finish')
+})
+
+test('a skill that ends its turn with a question keeps the button hidden until it is done', async ($, on) => {
+  const { world } = engine(on, { pulls: [] })
+  const ask = 'Title: Add x\n\n**Create this PR?**'
+  await start($)
+  // A question alone hides nothing: no skill asked it.
+  expect(await button(await draw($, 'desktop', {}, ask))).toBe('Create PR')
+
+  await ($.command as any).run({ command: 'mkit:create-pr' })
+  expect(await button(await draw($, 'desktop', {}, ask))).toBe(undefined)
+  // A step the skill does on its way is not offered either.
+  world.status += '? new.txt\n'
+  expect(await button(await draw($, 'desktop', {}, ask))).toBe(undefined)
+  world.status = '# branch.oid a1\n# branch.head feat/x\n'
+  // The PR is there: the next question is about something else.
+  world.pulls = [node]
+  expect(await button(await draw($, 'desktop', {}, 'Archive the session?'))).toBe('Finish')
+})
+
+test('a skill that ends without a question gives the button back', async ($, on) => {
+  engine(on, { pulls: [] })
+  await start($)
+  await draw($)
+  await $.tool.call({ tool: 'Skill', skill: 'mkit:create-pr' })
+  // The desktop app's next-step box holds the question; the answer's text does not.
+  await $.tool.call({ tool: 'mcp__ccd_turn__wrap_up', ask: 'Create this PR?', recap: '' })
+  expect(await button(await draw($))).toBe(undefined)
+  expect(await button(await draw($, 'desktop', {}, 'Not created.'))).toBe('Create PR')
+})
+
+test('a dot pulses while CI runs, on the desktop', async ($, on) => {
+  const { world } = engine(on)
+  const pulse = async (surface: string) => {
+    const drawings = await ((await draw($, surface)) as any).findAll({ type: 'Svg' })
+    return drawings.find((svg: any) => svg.props.alt === 'In progress') ?? null
+  }
+  await start($)
+  expect(await pulse('desktop')).toBe(null)
+  world.pulls = [{ ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'PENDING' } } }] } }]
+  expect((await pulse('desktop'))?.props?.source).toContain('animation:dot')
+  // The dot comes last, after the PR's icon.
+  const alts = (await ((await draw($)) as any).findAll({ type: 'Svg' })).map((svg: any) => svg.props.alt)
+  expect(alts.slice(-2)).toEqual(['Pull request: CI running', 'In progress'])
+  expect(await pulse('terminal')).toBe(null)
+})
+
+test("the PR's icon takes the status's color", async ($, on) => {
+  const { world } = engine(on)
+  await start($)
+  const icon = async () => {
+    const drawings = await ((await draw($)) as any).findAll({ type: 'Svg' })
+    return drawings.find((svg: any) => /^Pull request/.test(svg.props.alt))?.props
+  }
+  // Finish shows in its place.
+  expect(await icon()).toBe(undefined)
+  world.pulls = [{ ...node, isDraft: true }]
+  expect(await icon()).toMatchObject({ alt: 'Pull request: draft' })
+  expect((await icon()).source).toContain('#8a8a8a')
+  world.pulls = [{ ...node, mergeable: 'CONFLICTING' }]
+  expect((await icon()).source).toContain('#d64545')
+  const ui: any = await draw($)
+  expect(await chip(ui)).toBe('#98 conflict')
+  expect((await ui.find({ type: 'Text', text: '#98 conflict' }))?.props?.color).toBe('text')
+})
+
+test('every desktop button is drawn as wide as the longest label', async ($, on) => {
+  const { world } = engine(on)
+  await start($)
+  const width = async () => {
+    const boxes = await ((await draw($)) as any).findAll({ type: 'Box' })
+    return boxes.find((box: any) => box.props?.backgroundColor === 'text')?.props.width
+  }
+  expect(await width()).toBe(13)
+  world.status += '? new.txt\n'
+  expect(await width()).toBe(13)
+})
+
+test('without mkit its buttons hide, and Fix CI stays', async ($, on) => {
+  const { world } = engine(on, { commands: [] })
+  await start($)
+  expect(await button(await draw($))).toBe(undefined)
+  world.pulls = [{ ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'FAILURE' } } }] } }]
+  expect(await button(await draw($))).toBe('Fix CI')
+})
+
+test('a failed gh is not "no PR"', async ($, on) => {
+  const { world } = engine(on, { pulls: [] })
+  await start($)
+  expect(await button(await draw($))).toBe('Create PR')
+  world.pulls = null
+  expect(await button(await draw($))).toBe(undefined)
+})
+
+test("a stranger's PR from a branch of the same name is not this branch's", async ($, on) => {
+  engine(on, { pulls: [{ ...node, isCrossRepository: true, headRefOid: 'zz' }], counts: '2\t3\n' })
+  await start($)
+  const ui = await draw($)
+  expect(await chip(ui)).toBe(undefined)
+  expect(await button(ui)).toBe('Create PR')
+})
+
+test('Fix CI and Fix comments send a prompt', async ($, on) => {
+  const { seen, world } = engine(on, {
+    pulls: [{ ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'FAILURE' } } }] } }],
+  })
+  await start($)
+  await (await draw($)).press({ key: 'fix-ci' })
+  world.pulls = [{ ...node, reviewThreads: { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] } }]
+  const ui = await draw($)
+  expect(await chip(ui)).toBe(undefined)
+  await ui.press({ key: 'comments' })
+  expect(seen.prompts.length).toBe(2)
+  expect(seen.prompts[0].text).toMatch(/failing CI on PR #98/)
+  expect(seen.prompts[1].text).toMatch(/leave the thread open/)
+})
+
+test('Fix CI hides while Auto-fix is on, and the PR shows', async ($, on) => {
+  const FAILED = { ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'FAILURE' } } }] } }
+  const { seen, world } = engine(on, { pulls: [FAILED], autoFix: true })
+  await start($)
+  const ui = await draw($)
+  expect(await button(ui)).toBe(undefined)
+  expect(await chip(ui)).toBe('#98 CI failed')
+  // Switched off in the app: noticed with the next look at the checkout.
+  world.autoFix = false
+  await clock.advance(5_000)
+  expect(await button(await draw($))).toBe('Fix CI')
+  // Outside the app nobody answers, so the button stays.
+  world.autoFix = null
+  expect(await button(await draw($))).toBe('Fix CI')
+  // Asked only about a failed check.
+  world.pulls = [node]
+  await draw($)
+  const asked = () => seen.argv.filter(one => one.startsWith('ccd_pr get_status https')).length
+  const before = asked()
+  expect(before > 0).toBe(true)
+  await clock.advance(20_000)
+  expect(asked()).toBe(before)
+})
+
+const UNPUSHED = { pulls: [{ ...node, headRefOid: 'a0' }] }
+
+test('Push runs a plain git push and reads GitHub again', async ($, on) => {
+  const { seen } = engine(on, UNPUSHED)
+  await start($)
+  const ui = await draw($)
+  const asked = seen.argv.filter(one => one.startsWith('gh')).length
+  await ui.press({ key: 'push' })
+  expect(seen.argv.filter(one => /git push/.test(one))).toEqual(['git push'])
+  expect(seen.toasts).toEqual(['Pushed to origin/feat/x'])
+  expect(seen.argv.filter(one => one.startsWith('gh')).length).toBe(asked + 1)
+})
+
+test('Push refuses a target that is not the branch', async ($, on) => {
+  const { seen, world } = engine(on, UNPUSHED)
+  await start($)
+  // The second one only ends in the branch's name.
+  for (const target of ['origin/main', 'origin/archive/feat/x']) {
+    world.target = `refs/remotes/${target}`
+    await (await draw($)).press({ key: 'push' })
+    expect(seen.toasts.at(-1)).toBe(`Not pushed: git would push to ${target}`)
+  }
+  world.target = ''
+  await (await draw($)).press({ key: 'push' })
+  expect(seen.toasts.at(-1)).toBe('Not pushed: this branch has no push target')
+  expect(seen.argv.includes('git push')).toBe(false)
+})
+
+test('a rejected push says why', async ($, on) => {
+  const stderr = 'To github.com:o/r\n ! [rejected] feat/x -> feat/x (fetch first)\nerror: failed to push'
+  const { seen } = engine(on, { ...UNPUSHED, push: { exitCode: 1, stderr } })
+  await start($)
+  await (await draw($)).press({ key: 'push' })
+  expect(seen.toasts).toEqual(['Push failed: ! [rejected] feat/x -> feat/x (fetch first)'])
+})
+
+test('with a pre-push hook, Claude pushes: git runs without hooks here', async ($, on) => {
+  // A worktree's own setting wins over the repository's; the engine's switch, at `command`, is not a setting.
+  // A folder's name can hold a tab.
+  const hooksPath = 'local\t.local\nworktree\t.hus\tky\ncommand\t/dev/null\n'
+  const { seen } = engine(on, { ...UNPUSHED, hooksPath, hasHook: true })
+  await start($)
+  await (await draw($)).press({ key: 'push' })
+  expect(seen.argv.includes('git push')).toBe(false)
+  expect(seen.looked).toEqual(['/repo/.hus\tky/pre-push'])
+  expect(seen.prompts[0].text).toMatch(/pre-push hook runs/)
+})
+
+test('the checkout is read every 5 seconds, GitHub every 60', async ($, on) => {
+  const { seen } = engine(on)
+  await start($)
+  await draw($)
+  const count = (start: string) => seen.argv.filter(one => one.startsWith(start)).length
+  const [git, gh] = [count('git status'), count('gh')]
+  await clock.advance(55_000)
+  expect(count('git status')).toBe(git + 11)
+  expect(count('gh')).toBe(gh)
+  await clock.advance(5_000)
+  expect(count('gh')).toBe(gh + 1)
+})
+
+test('GitHub is read every 10 seconds while CI runs', async ($, on) => {
+  const running = { ...node, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'PENDING' } } }] } }
+  // An open thread is named first; CI still runs.
+  const thread = { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] }
+  const { seen, world } = engine(on, { pulls: [{ ...running, reviewThreads: thread }] })
+  await start($)
+  await draw($)
+  const count = () => seen.argv.filter(one => one.startsWith('gh')).length
+  const before = count()
+  await clock.advance(20_000)
+  expect(count()).toBe(before + 2)
+  world.pulls = [node]
+  await clock.advance(10_000)
+  expect(count()).toBe(before + 3)
+  // CI is done: back to every minute.
+  await clock.advance(55_000)
+  expect(count()).toBe(before + 3)
+})
+
+test('a failed gh is asked again after a minute; "no PR" is not', async ($, on) => {
+  const { seen, world } = engine(on, { pulls: null })
+  await start($)
+  await draw($)
+  const count = () => seen.argv.filter(one => one.startsWith('gh')).length
+  const failed = count()
+  await clock.advance(55_000)
+  expect(count()).toBe(failed)
+  world.pulls = []
+  await clock.advance(5_000)
+  expect(count()).toBe(failed + 1)
+  await clock.advance(120_000)
+  expect(count()).toBe(failed + 1)
+})
+
+test('with more open PRs than were read, "no PR" is not claimed', async ($, on) => {
+  engine(on, { pulls: [], hasMore: true })
+  await start($)
+  expect(await button(await draw($))).toBe(undefined)
+})
+
+test('option: no button, and the chip stays', { options: { buttons: false } }, async ($, on) => {
+  engine(on)
+  await start($)
+  const ui = await draw($)
+  expect(await button(ui)).toBe(undefined)
+  expect(await chip(ui)).toBe('#98 ready')
+})
+
+test('option: no GitHub', { options: { github: false } }, async ($, on) => {
+  const { seen } = engine(on)
+  await start($)
+  const ui = await draw($)
+  expect(await chip(ui)).toBe(undefined)
+  expect(await button(ui)).toBe(undefined)
+  expect(seen.argv.some(one => one.startsWith('gh'))).toBe(false)
+})
+
+test('each figure is its own pill, as tall as the button', async ($, on) => {
+  engine(on, {
+    usage: {
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: 95, resetsAt: new Date(NOW + 3_600_000).toISOString() },
+        { kind: 'seven_day', percentUsed: 10, resetsAt: new Date(NOW + 86_400_000).toISOString() },
+      ],
+      promptCache: { isWarm: true, ttl: '1h', expiresAt: NOW + 3_000_000 },
+    },
+  })
+  await start($)
+  const ui: any = await draw($)
+  const boxes = await ui.findAll({ type: 'Box' })
+  const pills = boxes.filter((box: any) => /^rgba/.test(box.props?.borderColor ?? ''))
+  expect(pills.length).toBe(4)
+  // A limit near its end takes the alert tint in place of its own.
+  expect(pills[1].props.borderColor).toBe('rgba(220,70,70,0.35)')
+  // Measured in the app: a button is 28 px, a pill's border 2 px, and a row's "stretch" does nothing.
+  const heights = (await ui.findAll({ type: 'Svg' })).map((svg: any) => svg.props.height)
+  // Context and cache have no bar.
+  expect(heights).toEqual([26, 26, 9, 26, 9, 26])
+  // The bar stands for the percentage, which is in the hover card.
+  expect(await ui.find({ type: 'Text', text: /^95%$/ })).toBe(undefined)
+  expect(await ui.find({ type: 'Text', text: '95% used' })).toBeDefined()
+})
+
+test('usage and actions are two sections, and the actions leave with nothing to do', async ($, on) => {
+  engine(on, { pulls: null })
+  await start($)
+  const ui: any = await draw($)
+  expect(await ui.find({ type: 'Box', key: 'usage' })).toBeDefined()
+  expect(await ui.find({ type: 'Box', key: 'actions' })).toBe(undefined)
+})

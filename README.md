@@ -6,7 +6,7 @@ plugin marketplace with two kinds of plugin, released together on one version:
 - **mkit**: Markdown skills that take work from edits to committed, reviewed and merged. They drive `git`,
   `gh` and review tools rather than replacing them, and read gate commands, commit scopes and reviewers from
   your repo. No config files.
-- **Theme mods** for the Claude desktop and mobile apps.
+- **Mods** for the Claude apps: themes, and a row above the prompt with usage and the next git step.
 
 ## Skills
 
@@ -78,6 +78,14 @@ Claude Code marketplace only; the terminal draws no theme.
 | --- | --- |
 | [Catppuccin](mods/catppuccin/README.md) | `/plugin install catppuccin@masterik` |
 | [VS Code 2026](mods/vscode/README.md) | `/plugin install vscode@masterik` |
+
+## Other mods
+
+Claude Code marketplace only.
+
+| Mod | Install |
+| --- | --- |
+| [Cockpit](mods/cockpit/README.md): usage, PR state and the next git step, above the prompt | `/plugin install cockpit@masterik` |
 
 ## Contributing
 

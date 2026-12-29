@@ -18,6 +18,11 @@
       "name": "vscode",
       "source": "./mods/vscode",
       "description": "VS Code's default 2026 colors for the Claude desktop and mobile apps: Light 2026 in light mode, Dark 2026 in dark. A theme mod."
+    },
+    {
+      "name": "cockpit",
+      "source": "./mods/cockpit",
+      "description": "One row above the prompt in the Claude desktop app and the terminal: context, 5-hour and 7-day limits and prompt cache in compact pills, the open PR's state, and a button for the next git step."
     }
   ]
 }

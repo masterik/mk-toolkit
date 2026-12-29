@@ -33,7 +33,8 @@ lockstep releases and most of `AGENTS.md`, for tools no workflow skill used.
 ## Consequences
 
 - CI is the bats suite (Linux, macOS `/bin/bash` 3.2, Windows Git Bash) plus a PowerShell smoke call of both
-  scripts on Windows.
+  scripts on Windows. The macOS job is off since 2026-12-28, for now (no free runners): until it is back, bash
+  3.2 is tested by hand, with `just bats` on a Mac.
 - The `masterik/homebrew-tap` `mkit` cask is no longer updated; delete it or leave it at 0.28.0.
 - Existing installs of the binary keep working until removed (`brew uninstall mkit`); nothing calls it.
 - Old ADRs keep their binary text as history; this one decides.

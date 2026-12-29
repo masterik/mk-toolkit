@@ -1,7 +1,7 @@
 # AGENTS.md
 
 **mk-toolkit** — personal agentic-coding toolkit, shipped as a **plugin marketplace**: the **mkit** plugin
-(`plugin/`: standalone skills, shared references, bash scripts and hooks) and theme **mods**
+(`plugin/`: standalone skills, shared references, bash scripts and hooks) and **mods**
 (`mods/`), all on one version. Skills orchestrate `git`, `gh` and review tools; no new git logic.
 Targets Claude Code, Codex and Copilot; on Windows, PowerShell hosts with the scripts under Git
 Bash.
@@ -25,8 +25,9 @@ bash plugin/skills/_shared/scripts/facts.sh commit               # starting fact
 bash plugin/skills/_shared/scripts/branch-status.sh --no-fetch   # cleanup's classifier
 ```
 
-CI runs bats on Linux (bash 5), macOS (bash 3.2) and Windows (Git Bash, plus a PowerShell smoke call), and
-the mods on Linux.
+CI runs bats on Linux (bash 5) and Windows (Git Bash, plus a PowerShell smoke call), and the mods on Linux.
+The macOS job is off for now (no free runners): only `just bats` on a Mac tests bash 3.2, so run it there
+after changing a script.
 
 **Commits**: Conventional Commits, scopes from `git log`. `just release` picks the version from them:
 breaking or `feat` → minor while pre-1.0, else patch.
@@ -42,7 +43,7 @@ changed or not; never bump one by hand. The GitHub Release is the changelog, one
 | `plugin/skills/<name>/SKILL.md` | one skill; a branch only it takes sits beside it (`finish/pr-merge.md`) |
 | `plugin/skills/_shared/` | references and `scripts/`; its `README.md` lists who reads what |
 | `plugin/hooks/` | the hooks: the desktop app's Commit and Create PR buttons → the skills; `writing-rules.md` → each session and subagent where the hooks run |
-| `mods/<name>/` | one theme mod per folder |
+| `mods/<name>/` | one mod per folder: a theme, or UI (`cockpit`) |
 | `tests/*.bats` | tests for the plugin's scripts |
 | `tools/release.sh` | the only maintainer script |
 | `docs/` | not shipped; pointers below |
@@ -140,7 +141,7 @@ runs none.
 
 - **New mod** = its folder (`plugin.json` at any version ≤ the current one) + one `"./mods/<name>"` entry in
   `.claude-plugin/marketplace.json`, in one commit.
-- **Build every color with `makeColors`**, no key by hand. Each theme's test keeps `"Desktop won't paint"`
+- **In a theme, build every color with `makeColors`**, no key by hand. Each theme's test keeps `"Desktop won't paint"`
   problems at zero.
 - `hooks/make-colors.js` and `.d.ts` are vendored verbatim from Claude Code's plugin-authoring kit: never
   edit; re-copy when the build updates, then `just mods` (contrast rules move with the design system).
