@@ -2,7 +2,7 @@
 
 One row above the prompt, in the Claude desktop app and the terminal:
 
-- **Usage pills**: context, 5-hour limit, 7-day limit and prompt cache.
+- **Usage pills**: context, prompt cache, 5-hour limit and 7-day limit.
 - **PR pill**: the branch's open pull request and the first thing that blocks it. Click it to open the PR.
   It is hidden while a button shows, since the button says what is next.
   In the desktop app the pill's color shows the status: green for ready, red for a failed check, a conflict or
@@ -15,7 +15,7 @@ narrower when a PR or a button joins them, and wrap when their content does not 
 In the terminal the row is plain text:
 
 ```
-ctx 84k  5h 37%  7d 60%  cache 52m  │  [ Finish ]
+ctx 84k  cache 52m  5h 37%  7d 60%  │  [ Finish ]
 ```
 
 ## Install

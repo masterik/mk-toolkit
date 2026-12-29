@@ -416,11 +416,11 @@ test('each figure is its own pill, as tall as the button', async ($, on) => {
   const pills = PILLS(boxes)
   expect(pills.length).toBe(4)
   // A limit near its end takes the alert tint in place of its own.
-  expect(pills[1].props.borderColor).toBe('rgba(220,70,70,0.35)')
+  expect(pills[2].props.borderColor).toBe('rgba(220,70,70,0.35)')
   // Measured in the app: a button is 28 px, a pill's border 2 px, and a row's "stretch" does nothing.
   const heights = (await ui.findAll({ type: 'Svg' })).map((svg: any) => svg.props.height)
-  // Context and cache have no bar.
-  expect(heights).toEqual([26, 26, 9, 26, 9, 26])
+  // Context and cache come first, and have no bar.
+  expect(heights).toEqual([26, 26, 26, 9, 26, 9])
   expect(await ui.find({ type: 'Text', text: '95% used' })).toBeDefined()
 })
 

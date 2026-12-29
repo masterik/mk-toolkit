@@ -5,7 +5,7 @@ import type { SessionPromptCache, SessionRateLimit, SessionUsage } from 'claude-
 export type Tone = 'success' | 'warning' | 'error' | 'inactive'
 
 export type Segment = {
-  key: 'context' | 'hours' | 'week' | 'cache'
+  key: 'context' | 'cache' | 'hours' | 'week'
   label: string
   value: string
   /** A limit's bar: its use, and how much of its window has gone, 0 to 100 each. It stands for `value`. */
@@ -136,7 +136,7 @@ export function segmentsOf(usage: SessionUsage, now: number): Segment[] {
     const found = usage.rateLimits.find(one => one.kind === kind)
     return found ? limitSegment(found, now) : null
   }
-  return [contextSegment(usage), limit('five_hour'), limit('seven_day'), cacheSegment(usage.promptCache, now)].filter(
+  return [contextSegment(usage), cacheSegment(usage.promptCache, now), limit('five_hour'), limit('seven_day')].filter(
     one => one !== null,
   )
 }
