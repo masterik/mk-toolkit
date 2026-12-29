@@ -58,7 +58,7 @@ turn ends without a question.
 | Commit | there are uncommitted changes, untracked files included | runs `/mkit:commit` |
 | Push | the open PR lacks local commits | runs `git push`, never forced |
 | Create PR | a feature branch has commits the default branch lacks, and no open PR | runs `/mkit:create-pr` |
-| Fix CI | a check failed, and the desktop app's Auto-fix is off for the PR | asks Claude to fix it, commit and push |
+| Fix CI | a check failed, unless the desktop app reports Auto-fix on for the PR | asks Claude to fix it, commit and push |
 | Fix comments | review threads are open | asks Claude to fix, commit, push, reply, and resolve what it fixed |
 | Finish | the PR is ready | runs `/mkit:finish` |
 
