@@ -54,6 +54,19 @@ export const pullSvg = (tone: Tone) =>
     tone === 'warning' ? 'currentColor' : TONES[tone],
   )
 
+/** The button's menu part, as tall as a pill's inside. Grey: neither theme gives an Svg the button's text color. */
+export const CHEVRON = { width: 12, height: ICON.height }
+/** Points to where the button grows as the menu opens, and back when it is open. It turns while the menu moves. */
+export function chevronSvg(isOpen: boolean, isTurning: boolean): string {
+  const [from, to] = isOpen ? [0, 180] : [180, 0]
+  const turn = `@media (prefers-reduced-motion: no-preference){g{animation:turn .18s ease-out}}@keyframes turn{from{transform:rotate(${from}deg)}}`
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${CHEVRON.width}" height="${CHEVRON.height}" viewBox="0 0 12 26">` +
+    `<style>g{transform-origin:6px 13px;transform:rotate(${to}deg)}${isTurning ? turn : ''}</style>` +
+    '<g><path d="M7.8 9.5 4.2 13l3.6 3.5" fill="none" stroke="#7f7f7f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+  )
+}
+
 function stroked(shape: string, color: string): string {
   const { width, height } = ICON
   return (

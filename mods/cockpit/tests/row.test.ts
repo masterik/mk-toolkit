@@ -87,7 +87,9 @@ async function draw($: any, surface = 'desktop', props = {}, answer = '') {
   return mount()
 }
 const button = async (ui: any) => (await ui.find({ type: 'Button' }))?.props?.label
-const pill = async (ui: any) => (await ui.find({ type: 'Link' }))?.props?.label
+const links = async (ui: any): Promise<string[]> => (await ui.findAll({ type: 'Link' })).map((one: any) => one.props.label)
+/** The PR's pill, not the link in the button's menu. */
+const pill = async (ui: any) => (await links(ui)).find(label => label.startsWith('#'))
 const start = ($: any) => $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
 
 test('the row shows the usage and Finish, which stands in for the PR, on the desktop and the terminal', async ($, on) => {
@@ -211,8 +213,7 @@ test('every desktop button is drawn as wide as the longest label', async ($, on)
   const { world } = engine(on)
   await start($)
   const width = async () => {
-    const boxes = await ((await draw($)) as any).findAll({ type: 'Box' })
-    return boxes.find((box: any) => box.props?.backgroundColor === 'text')?.props.width
+    return (await ((await draw($)) as any).find({ type: 'Box', key: 'main-face' }))?.props.width
   }
   expect(await width()).toBe(13)
   world.status += '? new.txt\n'
@@ -250,6 +251,7 @@ test('Fix CI and Fix comments send a prompt', async ($, on) => {
   await start($)
   await (await draw($)).press({ key: 'fix-ci' })
   world.pulls = [{ ...node, reviewThreads: { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] } }]
+  await clock.advance(1_000)
   const ui = await draw($)
   expect(await pill(ui)).toBe(undefined)
   await ui.press({ key: 'comments' })
@@ -280,6 +282,141 @@ test('Fix CI hides while Auto-fix is on, and the PR shows', async ($, on) => {
   expect(before > 0).toBe(true)
   await clock.advance(20_000)
   expect(asked()).toBe(before)
+})
+
+const DIRTY = '# branch.oid a1\n# branch.head feat/x\n? new.txt\n'
+const THREAD = { ...node, reviewThreads: { pageInfo: { hasNextPage: false }, nodes: [{ isResolved: false }] } }
+const labels = async (ui: any) => (await ui.findAll({ type: 'Button' })).map((one: any) => one.props.label)
+
+test('a press opens the menu inside the button, and a second one closes it', async ($, on) => {
+  const { seen } = engine(on, { status: DIRTY, pulls: [THREAD] })
+  await start($)
+  for (const [surface, closed, open] of [['desktop', 'More actions', 'Close the menu'], ['terminal', '‹', '›']]) {
+    const shown = async () => {
+      const ui = await draw($, surface)
+      return { ui, labels: await labels(ui), links: await links(ui) }
+    }
+    let now = await shown()
+    expect(now).toMatchObject({ labels: ['Commit', closed], links: [] })
+    await now.ui.press({ key: 'more' })
+    now = await shown()
+    expect(now).toMatchObject({ labels: ['Commit', 'Fix comments', open], links: ['Open PR #98'] })
+    await now.ui.press({ key: 'more' })
+    await clock.advance(1_000)
+    expect((await shown()).labels).toEqual(['Commit', closed])
+  }
+  await (await draw($)).press({ key: 'more' })
+  await (await draw($)).press({ key: 'comments' })
+  expect(seen.prompts.length).toBe(1)
+  expect(seen.ran).toEqual([])
+})
+
+test('the menu slides: its Client sets the width, and the items stay until it is closed', async ($, on) => {
+  engine(on, { status: DIRTY, pulls: [THREAD] })
+  await start($)
+  const mount = (): any => $.ui.mount({ plugin: 'cockpit', surface: 'desktop', component: 'AbovePrompt', props: PROPS } as any)
+  await (await draw($)).unmount()
+  const ui = await mount()
+  const state = async () => ({
+    goal: (await ui.find({ type: 'Client' })).props.props.width,
+    width: (await ui.find({ type: 'Box', key: 'menu' })).props.width,
+    items: (await labels(ui)).includes('Fix comments'),
+  })
+  // 'Fix comments' and 'Open PR #98 ↗', each with the line before it.
+  const full = 14 + 15 + 0.25
+  expect(await state()).toEqual({ goal: 0, width: undefined, items: false })
+  await ui.press({ key: 'more' })
+  await ui.redraw(PROPS)
+  expect(await state()).toEqual({ goal: full, width: undefined, items: true })
+  await clock.advance(1_000)
+  await ui.redraw(PROPS)
+  expect(await state()).toEqual({ goal: full, width: full, items: true })
+  await ui.press({ key: 'more' })
+  await ui.redraw(PROPS)
+  expect(await state()).toEqual({ goal: 0, width: undefined, items: true })
+  await clock.advance(1_000)
+  await ui.redraw(PROPS)
+  expect(await state()).toEqual({ goal: 0, width: undefined, items: false })
+})
+
+test('the slide moves by frames, turns back midway, and jumps for a person who asked for less motion', async ($, on) => {
+  engine(on, { status: DIRTY, pulls: [THREAD] })
+  await start($)
+  await (await draw($)).unmount()
+  const ui: any = await $.ui.mount({ plugin: 'cockpit', surface: 'desktop', component: 'AbovePrompt', props: PROPS } as any)
+  const width = async () => (await ui.drawn({ in: 'slide' })).props.width
+  const press = async () => {
+    await ui.press({ key: 'more' })
+    await ui.redraw(PROPS)
+  }
+  expect(await width()).toBe(0)
+  await press()
+  const seen = [await width()]
+  for (let frame = 0; frame < 5; frame += 1) {
+    await ui.advance(16)
+    seen.push(await width())
+  }
+  // Wider with every frame, from nothing.
+  expect(seen[0]).toBe(0)
+  expect(seen.every((one, i) => i === 0 || one > seen[i - 1])).toBe(true)
+  const midway = seen.at(-1)
+  await press()
+  await ui.advance(16)
+  expect((await width()) < midway && (await width()) > 0).toBe(true)
+  await ui.advance(300)
+  expect(await width()).toBe(0)
+  await ui.setMotionReduced(true)
+  await press()
+  expect(await width()).toBe(29.25)
+})
+
+test('the pills give their details up to the open menu', async ($, on) => {
+  engine(on, { status: DIRTY, pulls: [THREAD] })
+  await start($)
+  const details = async () => (await (await draw($, 'desktop', { bodyColumns: 50 })).find({ type: 'Text', text: /^of 200k$/ })) !== undefined
+  expect(await details()).toBe(true)
+  await (await draw($)).press({ key: 'more' })
+  expect(await details()).toBe(false)
+})
+
+test('a button with nothing else to offer has no menu', async ($, on) => {
+  engine(on, { pulls: [] })
+  await start($)
+  expect(await labels(await draw($))).toEqual(['Create PR'])
+})
+
+test('the menu closes when Claude works or the next step changes', async ($, on) => {
+  const { world } = engine(on, { status: DIRTY, pulls: [THREAD] })
+  await start($)
+  await (await draw($)).press({ key: 'more' })
+  await (await draw($, 'desktop', { isWorking: true })).unmount()
+  expect(await labels(await draw($))).toEqual(['Commit', 'More actions'])
+  await (await draw($)).press({ key: 'more' })
+  world.status = '# branch.oid a1\n# branch.head feat/x\n'
+  expect(await labels(await draw($))).toEqual(['Fix comments', 'More actions'])
+})
+
+test('a button lights under the pointer, and shows a press before it goes', async ($, on) => {
+  engine(on)
+  await start($)
+  const ui: any = await draw($)
+  // One shape holds both parts, and each part has its own tint. A found Box leaves its own hover out; its parent's children carry it.
+  const whole = await ui.find({ type: 'Box', key: 'split' })
+  expect(whole.props).toMatchObject({ backgroundColor: 'text', overflow: 'hidden' })
+  const parts = whole.children.filter((part: any) => part.type === 'Button').map((part: any) => part.children[0])
+  expect(parts.map((part: any) => part.props.key)).toEqual(['main-face', 'more-face'])
+  for (const part of parts) expect(part.hover?.backgroundColor).toMatch(/^rgba/)
+  await ui.press({ key: 'finish' })
+  await ui.unmount()
+  const mount = (): any => $.ui.mount({ plugin: 'cockpit', surface: 'desktop', component: 'AbovePrompt', props: PROPS } as any)
+  const busy = await mount()
+  expect(await busy.find({ type: 'Box', key: 'busy' })).toBeDefined()
+  // It takes no second press.
+  expect(await labels(busy)).toEqual([])
+  await busy.unmount()
+  await clock.advance(1_000)
+  const after = await mount()
+  expect(await after.find({ type: 'Box', key: 'busy' })).toBe(undefined)
 })
 
 const UNPUSHED = { pulls: [{ ...node, headRefOid: 'a0' }] }
@@ -419,8 +556,8 @@ test('each figure is its own pill, as tall as the button', async ($, on) => {
   expect(pills[2].props.borderColor).toBe('rgba(220,70,70,0.35)')
   // Measured in the app: a button is 28 px, a pill's border 2 px, and a row's "stretch" does nothing.
   const heights = (await ui.findAll({ type: 'Svg' })).map((svg: any) => svg.props.height)
-  // Context and cache come first, and have no bar.
-  expect(heights).toEqual([26, 26, 26, 9, 26, 9])
+  // Context and cache come first, and have no bar. The button's menu part comes last.
+  expect(heights).toEqual([26, 26, 26, 9, 26, 9, 26])
   expect(await ui.find({ type: 'Text', text: '95% used' })).toBeDefined()
 })
 

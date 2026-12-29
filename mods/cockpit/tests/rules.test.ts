@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { barSvg } from '../hooks/art'
-import { blockerOf, isAsking, nextStep, parsePulls, parseStatus } from '../hooks/repo'
+import { blockerOf, isAsking, parsePulls, parseStatus, stepsOf } from '../hooks/repo'
 import type { Local, Pull, Remote } from '../hooks/repo'
 import { duration, runsOutAt, segmentsOf } from '../hooks/usage'
 
@@ -19,7 +19,21 @@ const synced = { ahead: 0, behind: 0 }
 const remote: Remote = { branch: 'feat/x', head: 'a1', defaultBranch: 'main', pull, sync: synced, isMerged: false, ahead: null }
 const without: Remote = { ...remote, pull: null, sync: null, ahead: 2 }
 
+const nextStep = (...args: Parameters<typeof stepsOf>) => stepsOf(...args)[0] ?? null
+
 describe('next step', () => {
+  test('the other possible steps follow it', () => {
+    const dirty = { ...local, isDirty: true }
+    const all = { ...pull, ci: 'failed', openThreads: 2 } as Pull
+    expect(stepsOf(dirty, { ...remote, pull: all, sync: { ahead: 1, behind: 0 } })).toEqual(['commit', 'push', 'fix-ci', 'comments'])
+    // Create PR commits first, so it needs no commit yet.
+    expect(stepsOf(dirty, { ...without, ahead: 0 })).toEqual(['commit', 'create-pr'])
+    // Not offered: Finish over uncommitted changes, and anything on a checkout that is behind.
+    expect(stepsOf(dirty, remote)).toEqual(['commit'])
+    expect(stepsOf(dirty, { ...remote, pull: all, sync: { ahead: 1, behind: 1 } })).toEqual(['commit'])
+    expect(stepsOf(dirty, { ...without, ahead: null })).toEqual(['commit'])
+  })
+
   test('the first match wins', () => {
     const all = { ...pull, ci: 'failed', openThreads: 2 } as Pull
     const ahead = { ahead: 1, behind: 0 }

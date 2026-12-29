@@ -7,7 +7,7 @@ One row above the prompt, in the Claude desktop app and the terminal:
   It is hidden while a button shows, since the button says what is next.
   In the desktop app the pill's color shows the status: green for ready, red for a failed check, a conflict or
   requested changes, and grey for the rest. While CI runs or GitHub checks the PR, a dot pulses after the text.
-- **One button**: the next git step.
+- **One button**: the next git step. Its menu holds the other steps that are possible now.
 
 Usage comes first, then the PR or the button. In the desktop app the pills fill the width of the panel. They get
 narrower when a PR or a button joins them, and wrap when their content does not fit on one line.
@@ -15,7 +15,7 @@ narrower when a PR or a button joins them, and wrap when their content does not 
 In the terminal the row is plain text:
 
 ```
-ctx 84k  cache 52m  5h 37%  7d 60%  │  [ Finish ]
+ctx 84k  cache 52m  5h 37%  7d 60%  │  [ Finish ] [ ‹ ]
 ```
 
 ## Install
@@ -57,6 +57,14 @@ window and 15% used. A figure Claude Code does not report is left out.
 ## Button
 
 The first match wins. In the desktop app every button has the same size.
+
+The `‹` part opens a menu with every other step in the table that is possible now, and a link to the PR. The part is
+left out when the menu would be empty. In the desktop app the button itself grows: the steps slide in between its label
+and the `‹` part, and the pills get narrower to make room. There is no slide if you asked for less motion. The menu
+closes with a second press, when you pick a step, when Claude starts to work, or when the next step changes.
+
+In the desktop app a button changes its shade a little under the pointer. After a press it turns hollow with a pulsing
+dot for a moment, or until the push ends.
 
 The button is hidden while Claude works, and while a permission prompt or a question is open. If a step such as
 `/mkit:create-pr` ends its turn with a question, the button stays hidden until the step is done, or until a

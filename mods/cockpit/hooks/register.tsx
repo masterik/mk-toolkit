@@ -1,8 +1,8 @@
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, RenderChildren } from 'claude-code'
 
-import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle, pullStyle, pullSvg } from './art'
+import { BAR, CHEVRON, DOT, DOT_SVG, ICON, barSvg, chevronSvg, iconSvg, pillStyle, pullStyle, pullSvg } from './art'
 import { GAP, detailsOf, fit } from './fit'
-import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt, toneOf } from './repo'
+import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, parsePulls, parseStatus, pushPrompt, stepsOf, toneOf } from './repo'
 import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { segmentsOf } from './usage'
 import type { Segment } from './usage'
@@ -31,6 +31,11 @@ const SKILLS: Partial<Record<Step, string>> = {
 
 /** The desktop app sizes its own button to the label, so each is drawn as wide as the longest one, in columns. */
 const BUTTON_WIDTH = Math.max(...Object.values(LABELS).map(one => one.length)) + 1
+/** The part of the button that opens its menu, and the line before each part but the first. */
+const MORE_WIDTH = 3
+const SPLIT = 0.125
+/** How long a pressed button shows the press: the step itself can take a moment to start. */
+const PRESSED_MS = 700
 
 /** A pill in the desktop app: it takes a share of the free width, and never less than its content. */
 const PILL = {
@@ -43,6 +48,19 @@ const PILL = {
   paddingX: 1,
   paddingY: 0,
 } as const
+
+/** The 26 px inside a button's border, in lines of the app's 20 px. */
+const INSIDE_HEIGHT = 1.3
+/** When a slide of the menu is over for certain; `slide.tsx` takes less. */
+const SLID_MS = 300
+
+/** Translucent, so it reads on any theme. */
+const FACE_HOVER = 'rgba(127,127,127,0.18)'
+const DIVIDER = 'rgba(127,127,127,0.45)'
+
+const pullText = ({ number }: Pull) => `Open PR #${number} ↗`
+/** A menu item is as wide as its text, with a column on each side. */
+const itemWidth = (text: string) => text.length + 2
 
 const stepOf = (command: string) => (Object.keys(SKILLS) as Step[]).find(one => SKILLS[one] === command)
 
@@ -59,6 +77,15 @@ let commands: ReadonlySet<string> = new Set()
 let isDrawn = false
 let isWorking = false
 let isPushing = false
+/** The step whose button was just pressed. */
+let pressed: Step | null = null
+/** The step whose button has its menu open: another step's button starts closed. */
+let menuOf: Step | null = null
+/** The menu is on its way open or closed; its items stay drawn until it is closed. */
+let isSliding = false
+let sliding: { cancel: () => void } | undefined
+/** The last button had a menu, so its pressed look keeps that width. */
+let hadMenu = false
 /** A permission prompt or a question is open. */
 let isWaiting = false
 /** The step Claude is on, until a turn ends without a question. */
@@ -254,6 +281,25 @@ async function push($: EngineInterface, branch: string): Promise<void> {
   }
 }
 
+function showPress($: EngineInterface, step: Step): void {
+  pressed = step
+  $.ui.invalidate('ui.render')
+  $.clock.after(PRESSED_MS, () => {
+    pressed = null
+    $.ui.invalidate('ui.render')
+  })
+}
+
+function slideMenu($: EngineInterface): void {
+  sliding?.cancel()
+  isSliding = true
+  sliding = $.clock.after(SLID_MS, () => {
+    isSliding = false
+    $.ui.invalidate('ui.render')
+  })
+  $.ui.invalidate('ui.render')
+}
+
 async function runSkill($: EngineInterface, command: string): Promise<void> {
   try {
     await $.command.run({ command })
@@ -271,6 +317,9 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     ticker?.cancel()
     flow = null
+    pressed = null
+    menuOf = null
+    isSliding = false
     isWaiting = false
     hasAsked = false
     ticker = $.clock.every(LOCAL_MS, () => {
@@ -330,19 +379,37 @@ export const register: Register = (on, options) => {
     const blocker = pull && remote ? blockerOf(pull, remote.sync) : null
     // A step that waits for the person's answer is under way: its button would start it again.
     const isUnderWay = isWorking || isPushing || isWaiting || flow !== null
-    const wanted = hasButtons && !isUnderWay ? nextStep(local, remote) : null
-    // Auto-fix wakes Claude on a failed check by itself.
-    const found = wanted === 'fix-ci' && isAutoFixed ? null : wanted
-    const skill = found ? SKILLS[found] : undefined
-    const step = skill !== undefined && !commands.has(skill) ? null : found
+    const [wanted, ...rest] = hasButtons && !isUnderWay ? stepsOf(local, remote) : []
+    const canRun = (one: Step) => {
+      // Auto-fix wakes Claude on a failed check by itself.
+      if (one === 'fix-ci' && isAutoFixed) return false
+      const skill = SKILLS[one]
+      return skill === undefined || commands.has(skill)
+    }
+    const offered = wanted && canRun(wanted) ? wanted : null
+    const others = offered ? rest.filter(canRun) : []
+    /** The step a press just started: its button shows that, and takes no press. */
+    const busy = hasButtons ? (pressed ?? (isPushing ? 'push' : null)) : null
+    const step = busy ?? offered
+    if (!busy) hadMenu = others.length > 0 || (offered !== null && pull !== null)
+    const hasMenu = hadMenu
+    if (!step || busy) {
+      menuOf = null
+      isSliding = false
+    }
+    const isOpen = step !== null && menuOf === step
+    const hasItems = isOpen || (isSliding && e.surface === 'desktop')
     if (segments.length === 0 && !pull && !step) return next(e)
     // The button says what the status would, so only one of the two shows.
     const shown = step ? null : pull
     const label = shown ? `#${shown.number} ${blocker ?? 'ready'}` : ''
 
     // Each prompt is submitted inside the press: only there does it count as the person's.
-    const press = async () => {
-      if (!step) return
+    const press = async (step: Step) => {
+      if (pressed || isPushing) return
+      menuOf = null
+      const skill = SKILLS[step]
+      if (step !== 'push') showPress($, step)
       if (skill !== undefined) {
         flow = step
         void runSkill($, skill)
@@ -356,7 +423,7 @@ export const register: Register = (on, options) => {
       } else if (step === 'comments') {
         flow = step
         void $.prompt.submit({ text: commentsPrompt(pull), asUser: true, consent: 'Pressed Fix comments' })
-      } else if (step === 'push' && branch && !isPushing) {
+      } else if (step === 'push' && branch) {
         isPushing = true
         $.ui.invalidate('ui.render')
         try {
@@ -374,6 +441,13 @@ export const register: Register = (on, options) => {
       }
     }
 
+    const items = [...others.map(one => LABELS[one]), ...(pull ? [pullText(pull)] : [])]
+    const menuWidth = items.reduce((sum, text) => sum + SPLIT + itemWidth(text), 0)
+    const toggle = () => {
+      menuOf = isOpen ? null : step
+      slideMenu($)
+    }
+
     const { Box, Button, Link, Text } = $.ui.resolve(e)
     const isDesktop = e.surface === 'desktop'
     const figures = () => {
@@ -386,7 +460,8 @@ export const register: Register = (on, options) => {
         ))
       }
       const { Svg } = $.ui.resolve(e)
-      const beside = step ? BUTTON_WIDTH : shown ? { label, hasDot: PASSING.has(blocker) } : null
+      const buttons = BUTTON_WIDTH + (hasMenu ? SPLIT + MORE_WIDTH : 0) + (hasItems ? menuWidth : 0)
+      const beside = step ? buttons : shown ? { label, hasDot: PASSING.has(blocker) } : null
       const { level, barWidth } = fit(segments, e.props.bodyColumns, beside)
       const words = (one: Segment) => (one.bar ? one.note : one.value)
       const colorOf = (one: Segment) => (one.tone === 'success' ? {} : { color: one.tone })
@@ -430,25 +505,96 @@ export const register: Register = (on, options) => {
       const { Svg } = $.ui.resolve(e)
       return <Svg source={pullSvg(toneOf(blocker))} alt={`Pull request: ${blocker ?? 'ready'}`} width={ICON.width} height={ICON.height} />
     }
-    const button = (one: Step) => {
-      if (e.surface !== 'desktop') return <Button key={one} label={LABELS[one]} variant="primary" onPress={press} />
-      // The padding and the border bring one line of text to the native button's 28 px.
+    const FACE = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingX: 0, borderStyle: 'single' } as const
+    // The padding and the border bring one line of text to the native button's 28 px.
+    const LINE = 0.3
+    /** A part of the button, on the button's own color. The hover is a tint: no theme color is only a little lighter or darker. */
+    const face = (key: string, width: number, paddingY: number, content: RenderChildren) => (
+      <Box key={key} width={width} flexShrink={0} flexDirection="row" alignItems="center" justifyContent="center" paddingY={paddingY} hover={{ backgroundColor: FACE_HOVER }}>
+        {content}
+      </Box>
+    )
+    const pullLink = () =>
+      pull && (
+        <Link href={pull.url} label={`Open PR #${pull.number}`}>
+          <Text color={isDesktop ? 'inverseText' : 'text'}>{pullText(pull)}</Text>
+        </Link>
+      )
+    const divider = () => <Box width={SPLIT} height={0.8} flexShrink={0} backgroundColor={DIVIDER} />
+    /** What the menu holds. In the desktop app each item is one more part of the button. */
+    const menuItems = () => {
+      if (!isDesktop) return [...others.map(one => <Button key={one} label={LABELS[one]} onPress={() => press(one)} />), pullLink()]
+      const label = (one: Step) => <Text color="inverseText" wrap="truncate">{LABELS[one]}</Text>
+      return [
+        ...others.flatMap(one => [
+          divider(),
+          <Button key={one} label={LABELS[one]} plain onPress={() => press(one)}>
+            {face(`item-${one}`, itemWidth(LABELS[one]), LINE, label(one))}
+          </Button>,
+        ]),
+        pull && divider(),
+        pull && face('item-pull', itemWidth(pullText(pull)), LINE, pullLink()),
+      ]
+    }
+    /**
+     * The menu in the desktop app: a window on the items, which the Client in it opens and closes. The items are
+     * out of the flow, so they never set its width. At rest an open one has its own width: without a
+     * running Client it still opens, in one step.
+     */
+    const menu = () => {
+      if (e.surface !== 'desktop') return null
+      const { Client } = $.ui.resolve(e)
       return (
-        <Button key={one} label={LABELS[one]} plain onPress={press}>
-          <Box
-            width={BUTTON_WIDTH}
-            flexDirection="row"
-            alignItems="center"
-            justifyContent="center"
-            paddingX={0}
-            paddingY={0.3}
-            borderStyle="single"
-            borderColor="text"
-            backgroundColor="text"
-          >
-            <Text color="inverseText" wrap="truncate">{LABELS[one]}</Text>
+        <Box key="menu" flexDirection="row" flexShrink={0} height={INSIDE_HEIGHT} overflow="hidden" {...(isOpen && !isSliding ? { width: menuWidth } : {})}>
+          <Client key="slide" module="./slide.tsx" props={{ width: isOpen ? menuWidth : 0 }} />
+          {hasItems && (
+            <Box position="absolute" top={0} bottom={0} left={0} width={menuWidth} flexDirection="row" alignItems="center">
+              {menuItems()}
+            </Box>
+          )}
+        </Box>
+      )
+    }
+    const chevron = () => {
+      if (e.surface !== 'desktop') return null
+      const { Svg } = $.ui.resolve(e)
+      return face('more-face', MORE_WIDTH, 0, <Svg source={chevronSvg(isOpen, isSliding)} alt="" width={CHEVRON.width} height={CHEVRON.height} />)
+    }
+    const button = (one: Step) => {
+      if (e.surface !== 'desktop') {
+        if (busy) return <Text dimColor>{`[ ${LABELS[one]}… ]`}</Text>
+        return (
+          <Box key="split" flexDirection="row" columnGap={1} flexShrink={0}>
+            <Button key={one} label={LABELS[one]} variant="primary" onPress={() => press(one)} />
+            {isOpen && menuItems()}
+            {hasMenu && <Button key="more" label={isOpen ? '›' : '‹'} onPress={toggle} />}
           </Box>
-        </Button>
+        )
+      }
+      if (busy) {
+        // Hollow, with the pulsing dot: pressed, and on its way.
+        return (
+          <Box key="busy" {...FACE} paddingY={LINE} width={BUTTON_WIDTH + (hasMenu ? SPLIT + MORE_WIDTH : 0)} columnGap={GAP} flexShrink={0} borderColor="inactive">
+            <Text wrap="truncate">{LABELS[one]}</Text>
+            {pulse()}
+          </Box>
+        )
+      }
+      return (
+        // One shape: the border and the color are around every part, and a line divides them. It grows as the
+        // menu opens, and the part that closes the menu stays at its end, under the pointer.
+        <Box key="split" {...FACE} columnGap={0} paddingY={0} flexShrink={0} overflow="hidden" borderColor="text" backgroundColor="text">
+          <Button key={one} label={LABELS[one]} plain onPress={() => press(one)}>
+            {face('main-face', BUTTON_WIDTH, LINE, <Text color="inverseText" wrap="truncate">{LABELS[one]}</Text>)}
+          </Button>
+          {hasMenu && menu()}
+          {hasMenu && divider()}
+          {hasMenu && (
+            <Button key="more" label={isOpen ? 'Close the menu' : 'More actions'} plain onPress={toggle}>
+              {chevron()}
+            </Button>
+          )}
+        </Box>
       )
     }
 

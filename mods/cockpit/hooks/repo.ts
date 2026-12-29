@@ -154,20 +154,25 @@ export function isCurrent(local: Local | null, remote: Remote | null): remote is
   return local !== null && remote !== null && local.branch === remote.branch && local.head === remote.head
 }
 
-/** The one next step, or null. The first match wins. */
-export function nextStep(local: Local | null, remote: Remote | null): Step | null {
-  if (!local) return null
-  if (local.isDirty) return 'commit'
-  if (!isCurrent(local, remote) || remote.branch === remote.defaultBranch) return null
+/** Every step that is possible now. The first one is the next step; the others go in the button's menu. */
+export function stepsOf(local: Local | null, remote: Remote | null): Step[] {
+  if (!local) return []
+  const steps: Step[] = local.isDirty ? ['commit'] : []
+  if (!isCurrent(local, remote) || remote.branch === remote.defaultBranch) return steps
 
   const { pull, sync } = remote
-  if (!pull) return !remote.isMerged && remote.ahead !== null && remote.ahead > 0 ? 'create-pr' : null
-  // Behind or unknown: any step here would start from the wrong commit.
-  if (!sync || sync.behind > 0) return null
-  if (sync.ahead > 0) return 'push'
-  if (pull.ci === 'failed') return 'fix-ci'
-  if (pull.openThreads > 0) return 'comments'
-  return blockerOf(pull, sync) === null ? 'finish' : null
+  if (!pull) {
+    // The skill commits first, so uncommitted changes are enough.
+    const hasWork = remote.ahead !== null && (remote.ahead > 0 || local.isDirty)
+    return !remote.isMerged && hasWork ? [...steps, 'create-pr'] : steps
+  }
+  // Behind or unknown: any other step here would start from the wrong commit.
+  if (!sync || sync.behind > 0) return steps
+  if (sync.ahead > 0) steps.push('push')
+  if (pull.ci === 'failed') steps.push('fix-ci')
+  if (pull.openThreads > 0) steps.push('comments')
+  // Finish is never one of several: uncommitted changes would be left behind.
+  return steps.length === 0 && blockerOf(pull, sync) === null ? ['finish'] : steps
 }
 
 /** True when a turn's last message ends by asking the person something: a list after the question holds its options. */
