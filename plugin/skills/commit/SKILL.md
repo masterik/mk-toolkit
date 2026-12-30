@@ -46,8 +46,8 @@ Then this repo's commit rules, discovered every run:
      with no commits yet is the exception. `default_branch=unknown` → ask which branch is the default first.
    - Otherwise confirm `branch=` is the intended one (matters with `linked=yes`).
    - Read **both** `unstaged_stat` and `staged_stat`, and the `untracked` list.
-   - An `untracked_file_list:` entry ending in `/` is another checkout: never stage it (`../_shared/references/git-safety.md`,
-     "Another checkout inside this one"). Nothing else changed → say so and stop.
+   - An `untracked_file_list:` entry ending in `/` (or `/"`, when git quotes the path) is another checkout: never stage it
+     (`../_shared/references/git-safety.md`, "Another checkout inside this one"). Nothing else changed → say so and stop.
    - Full diff per file, only for files you must judge — never the whole tree at once.
 2. **Decide commit boundaries.** Split feature vs refactor, backend vs frontend, formatting vs logic, tests
    vs prod code, dependency bumps vs behaviour changes. Changes mixed within one file → patch staging.
