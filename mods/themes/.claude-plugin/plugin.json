@@ -1,6 +1,6 @@
 {
   "name": "themes",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "author": { "name": "Malik Amurlayev" },
   "license": "MIT",
   "description": "Color themes for the desktop and mobile apps, each with a light and a dark mode: Catppuccin with your pick of accent, and VS Code 2026. /themes switches.",
