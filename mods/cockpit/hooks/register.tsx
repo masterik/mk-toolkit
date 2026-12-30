@@ -53,8 +53,8 @@ let flow: Step | null = null
 /** The desktop app's next-step box asks its question outside the answer's text. */
 let hasAsked = false
 let isRefreshing = false
-/** What a refresh asked for while one ran still has to do. */
-let waiting: 'none' | 'local' | 'github' = 'none'
+/** A forced refresh was asked for while another one ran. */
+let isForcedNext = false
 let drawing = ''
 let ticker: { cancel: () => void } | undefined
 
@@ -72,8 +72,9 @@ async function run($: EngineInterface, argv: string[]): Promise<string | null> {
 async function readLocal($: EngineInterface): Promise<Local | null> {
   const argv = ['git', 'status', '--porcelain=v2', '--branch']
   let status = await run($, argv)
-  // Only then: the flag would override a `status.showUntrackedFiles=no` in the person's git config.
-  if (status !== null && hasUntrackedFolder(status)) status = await run($, [...argv, '--untracked-files=all'])
+  // Only when the folder decides: listing every file can be slow, and the flag would override a
+  // `status.showUntrackedFiles=no` in the person's git config.
+  if (status !== null && hasUntrackedFolder(status) && !parseStatus(status).isDirty) status = await run($, [...argv, '--untracked-files=all'])
   return status === null ? null : parseStatus(status)
 }
 
@@ -177,16 +178,16 @@ async function refreshOnce($: EngineInterface, isForced: boolean): Promise<void>
 /** Reads the checkout, and GitHub when that is due or `isForced`; one at a time. */
 async function refresh($: EngineInterface, isForced: boolean): Promise<void> {
   if (isRefreshing) {
-    if (isForced || waiting === 'none') waiting = isForced ? 'github' : 'local'
+    // A tick is dropped, not queued: with a slow git the queue would never empty, and the row never redraw.
+    if (isForced) isForcedNext = true
     return
   }
   isRefreshing = true
   try {
     await refreshOnce($, isForced)
-    while (waiting !== 'none') {
-      const isNextForced = waiting === 'github'
-      waiting = 'none'
-      await refreshOnce($, isNextForced)
+    while (isForcedNext) {
+      isForcedNext = false
+      await refreshOnce($, true)
     }
   } finally {
     isRefreshing = false
