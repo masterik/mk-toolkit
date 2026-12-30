@@ -49,6 +49,8 @@ Dirty tree → do `commit`'s work inline (`../commit/SKILL.md`). **Never merge w
 Another checkout inside this one is not a change (`../_shared/references/git-safety.md`): only that → step 2.
 **But removing this worktree would delete it**: one present and `cleanup_path=` not `none` → name its path and ask
 before any merge, whatever go-ahead was given. No explicit yes to deleting it → stop.
+With a yes, step 5 must force the removal on either path (`git worktree remove --force`, or ExitWorktree with
+`discard_changes: true`), and only if `status --porcelain -uall` then lists nothing but that path.
 
 ### 2. Gate
 
