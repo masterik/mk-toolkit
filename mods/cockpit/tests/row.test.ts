@@ -19,6 +19,8 @@ type World = {
   usage: object
   autoFix: boolean | null
   store: Record<string, unknown>
+  /** Runs once, just before the next write: another session's own write. */
+  beforeWrite: (() => void) | null
 }
 
 const node = {
@@ -33,7 +35,7 @@ function engine(on: any, change: Partial<World> = {}) {
   const world: World = {
     status: '# branch.oid a1\n# branch.head feat/x\n', pulls: [node], hasMore: false, counts: '1\t0\n', target: 'refs/remotes/origin/feat/x',
     hooksPath: null, hasHook: false, commands: ['mkit:commit', 'mkit:create-pr', 'mkit:finish'],
-    push: { exitCode: 0, stderr: '' }, usage: {}, autoFix: null, store: {}, ...change,
+    push: { exitCode: 0, stderr: '' }, usage: {}, autoFix: null, store: {}, beforeWrite: null, ...change,
   }
   const seen = { argv: [] as string[], ran: [] as string[], prompts: [] as any[], toasts: [] as string[], looked: [] as string[] }
   clock = mock.clock(on, { now: NOW })
@@ -43,8 +45,24 @@ function engine(on: any, change: Partial<World> = {}) {
     value: { startedAt: NOW, context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], ...world.usage },
   }))
   on('session.measure', (_: any, e: any) => ({ changed: e.changed }))
-  on('store.get', (_: any, e: any) => ({ value: world.store[e.key] }))
-  on('store.set', (_: any, e: any) => { world.store[e.key] = e.value; return { value: undefined } })
+  // A value's version is its place among all the values the key had.
+  const versions: unknown[] = [undefined]
+  const versionOf = (value: unknown) => {
+    if (!versions.includes(value)) versions.push(value)
+    return versions.indexOf(value)
+  }
+  on('store.get', (_: any, e: any) => {
+    const value = world.store[e.key]
+    return e.isVersioned ? { value, version: versionOf(value) } : { value }
+  })
+  on('store.set', (_: any, e: any) => {
+    const other = world.beforeWrite
+    world.beforeWrite = null
+    other?.()
+    const isSet = e.ifVersion === undefined || e.ifVersion === versionOf(world.store[e.key])
+    if (isSet) world.store[e.key] = e.value
+    return { value: e.ifVersion === undefined ? undefined : { isSet, version: versionOf(world.store[e.key]) } }
+  })
   on('ui.invalidate', () => ({ value: undefined }))
   on('ui.toast', (_: any, e: any) => { seen.toasts.push(e.text); return { value: undefined } })
   on('command.list', () => ({ value: world.commands.map(name => ({ name, description: '', source: 'plugin' })) }))
@@ -671,19 +689,38 @@ test('usage is at the left, and the button or the PR at the right', async ($, on
   expect((await sizes($, 200)).keys).toEqual(['context', 'cache', 'hours', 'week'])
 })
 
-test('the limits are saved, and stand in for the ones a resumed session does not have yet', async ($, on) => {
+test('a session without limits yet shows the ones an earlier session saved', async ($, on) => {
+  engine(on, { store: { limits: { at: NOW - 60_000, rateLimits: LIMITS.rateLimits } } })
+  await start($)
+  const pills = PILLS(await ((await draw($)) as any).findAll({ type: 'Box' }))
+  expect(pills.map(box => box.key ?? box.props.key)).toEqual(['context', 'cache', 'hours', 'week'])
+  // In grey, all but the context.
+  expect(pills.slice(1).map(box => box.props.borderColor)).toEqual(Array(3).fill('rgba(127,127,127,0.35)'))
+})
+
+test('the limits are saved, but never over a newer reading', async ($, on) => {
   const { world } = engine(on)
   await start($)
-  const keys = async () => PILLS(await ((await draw($)) as any).findAll({ type: 'Box' })).map(box => box.key ?? box.props.key)
-  expect(await keys()).toEqual(['context', 'cache'])
-
-  const context = { tokens: 1, window: 200_000, percent: 1 }
-  await $.session.measure({ context, rateLimits: LIMITS.rateLimits, changed: ['rateLimits'] })
-  expect(world.store).toEqual({ limits: { at: NOW, rateLimits: LIMITS.rateLimits } })
-  expect(await keys()).toEqual(['context', 'cache', 'hours', 'week'])
+  const measure = (rateLimits: object[]) =>
+    $.session.measure({ context: { tokens: 1, window: 200_000, percent: 1 }, rateLimits, changed: ['rateLimits'] } as any)
+  const mine = { at: NOW, rateLimits: LIMITS.rateLimits }
+  await measure(LIMITS.rateLimits)
+  expect(world.store).toEqual({ limits: mine })
   // No reading never replaces the last one.
-  await $.session.measure({ context, rateLimits: [], changed: ['context', 'rateLimits'] })
-  expect(world.store).toEqual({ limits: { at: NOW, rateLimits: LIMITS.rateLimits } })
+  await measure([])
+  expect(world.store).toEqual({ limits: mine })
+
+  const [newer, older] = [1, -1].map(minutes => ({ at: NOW + minutes * 60_000, rateLimits: [] }))
+  world.store.limits = newer
+  await measure(LIMITS.rateLimits)
+  expect(world.store).toEqual({ limits: newer })
+  // Another session writes between the read and the write: only its newer reading stays.
+  for (const [other, stays] of [[newer, newer], [older, mine]]) {
+    world.store.limits = undefined
+    world.beforeWrite = () => { world.store.limits = other }
+    await measure(LIMITS.rateLimits)
+    expect(world.store).toEqual({ limits: stays })
+  }
 })
 
 test('all pills are large or small together, and only their content sets their width', async ($, on) => {

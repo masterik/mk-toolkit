@@ -60,8 +60,9 @@ window and 15% used.
 
 A figure Claude Code does not report is left out, except the cache. A new or resumed session has no limits and no cache
 before its first answer. Until then, the cache pill is grey and shows `–`. `5h` and `7d` show the last known
-reading in grey, and the hover card says when it was read. Your real use can be higher by now. The mod keeps that one
-reading in its own Claude Code store, for all your sessions.
+reading in grey, and the hover card says when it was read. Your real use can be higher by now. If a limit has reset
+since that reading, its pill shows an empty bar and `–`, and the hover card says that there is no new reading yet. The
+mod keeps the newest reading in its own Claude Code store, for all your sessions.
 
 ## Button
 

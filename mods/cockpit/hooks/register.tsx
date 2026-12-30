@@ -248,6 +248,20 @@ async function readSaved($: EngineInterface): Promise<Saved | null> {
   }
 }
 
+/** Keeps the limits for the next session, unless another session has read newer ones since `at`. */
+async function saveLimits($: EngineInterface, next: Saved): Promise<void> {
+  try {
+    // A miss means that another session wrote in between: compare with what it wrote.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const { value, version } = await $.store.get('limits', { isVersioned: true })
+      if ((parseSaved(value)?.at ?? 0) > next.at) return
+      if ((await $.store.set('limits', next, { ifVersion: version })).isSet) return
+    }
+  } catch {
+    // The row still has this session's own reading.
+  }
+}
+
 /** Redraws only when the row would differ: the figures also change with time alone. */
 async function redraw($: EngineInterface): Promise<void> {
   const usage = await $.session.usage()
@@ -349,14 +363,10 @@ export const register: Register = (on, options) => {
   })
 
   on('session.measure', async ($, e, next) => {
+    // The time of the reading, not of the write: what runs beneath can take a while.
+    const at = await $.clock.now()
     const result = await next(e)
-    if (e.changed.includes('rateLimits') && e.rateLimits.length > 0) {
-      try {
-        await $.store.set('limits', { at: await $.clock.now(), rateLimits: e.rateLimits })
-      } catch {
-        // The row still has this session's own reading.
-      }
-    }
+    if (e.changed.includes('rateLimits') && e.rateLimits.length > 0) await saveLimits($, { at, rateLimits: e.rateLimits })
     if (isDrawn) await redraw($)
     return result
   })
