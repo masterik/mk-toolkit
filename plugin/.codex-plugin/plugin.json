@@ -1,6 +1,6 @@
 {
   "name": "mkit",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "description": "Coding-workflow skills: commit, review, create-pr, finish, cleanup, explain, recap and shorten, over a shared git-safety + Conventional Commits reference bundle, plus writing rules applied to every session. Markdown plus a few bash scripts.",
   "author": {
     "name": "Malik Amurlayev",
