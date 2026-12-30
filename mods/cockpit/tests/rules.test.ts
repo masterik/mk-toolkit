@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { barSvg } from '../hooks/art'
-import { blockerOf, isAsking, parsePulls, parseStatus, stepsOf } from '../hooks/repo'
+import { blockerOf, extrasOf, isAsking, parsePulls, parseStatus, stepsOf } from '../hooks/repo'
 import type { Local, Pull, Remote } from '../hooks/repo'
 import { duration, runsOutAt, segmentsOf } from '../hooks/usage'
 
@@ -32,6 +32,13 @@ describe('next step', () => {
     expect(stepsOf(dirty, remote)).toEqual(['commit'])
     expect(stepsOf(dirty, { ...remote, pull: all, sync: { ahead: 1, behind: 1 } })).toEqual(['commit'])
     expect(stepsOf(dirty, { ...without, ahead: null })).toEqual(['commit'])
+  })
+
+  test('the menu adds what fits the next step', () => {
+    expect(extrasOf('create-pr')).toEqual(['draft-pr', 'review', 'merge'])
+    expect(extrasOf('commit')).toEqual(['review'])
+    // The work is on GitHub: a local review or merge is no longer the way.
+    for (const step of ['fix-ci', 'comments', 'finish', undefined] as const) expect(extrasOf(step)).toEqual([])
   })
 
   test('the first match wins', () => {

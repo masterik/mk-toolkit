@@ -51,7 +51,9 @@ export type Remote = {
   ahead: number | null
 }
 
-export type Step = 'commit' | 'push' | 'create-pr' | 'fix-ci' | 'comments' | 'finish'
+export type Step = 'commit' | 'push' | 'create-pr' | 'fix-ci' | 'comments' | 'finish' | Extra
+/** What only the menu offers: never the next step by itself. */
+export type Extra = 'draft-pr' | 'review' | 'merge'
 
 /** Reads `git status --porcelain=v2 --branch`. */
 export function parseStatus(stdout: string): Local {
@@ -175,6 +177,12 @@ export function stepsOf(local: Local | null, remote: Remote | null): Step[] {
   return steps.length === 0 && blockerOf(pull, sync) === null ? ['finish'] : steps
 }
 
+/** What else fits the next step: a review while the work is still local, and the other ways to land a branch without a PR. */
+export function extrasOf(next: Step | undefined): Extra[] {
+  if (next === 'create-pr') return ['draft-pr', 'review', 'merge']
+  return next === 'commit' || next === 'push' ? ['review'] : []
+}
+
 /** True when a turn's last message ends by asking the person something: a list after the question holds its options. */
 export function isAsking(answer: string): boolean {
   const lines = answer.split('\n').filter(line => line.trim() !== '')
@@ -185,7 +193,7 @@ export function isAsking(answer: string): boolean {
 /** True when what a skill was run for is there, whatever it asks next. */
 export function isReached(step: Step, local: Local | null, remote: Remote | null): boolean {
   if (step === 'commit') return local !== null && !local.isDirty
-  return step === 'create-pr' && isCurrent(local, remote) && remote.pull !== null
+  return (step === 'create-pr' || step === 'draft-pr') && isCurrent(local, remote) && remote.pull !== null
 }
 
 const DATA_ONLY =

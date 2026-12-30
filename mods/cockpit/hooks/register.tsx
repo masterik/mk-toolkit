@@ -2,8 +2,8 @@ import type { EngineInterface, Register, RenderChildren } from 'claude-code'
 
 import { BAR, CHEVRON, DOT, DOT_SVG, ICON, barSvg, chevronSvg, iconSvg, pillStyle, pullStyle, pullSvg } from './art'
 import { GAP, detailsOf, fit } from './fit'
-import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, parsePulls, parseStatus, pushPrompt, stepsOf, toneOf } from './repo'
-import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
+import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, extrasOf, fixCiPrompt, isAsking, isCurrent, isReached, parsePulls, parseStatus, pushPrompt, stepsOf, toneOf } from './repo'
+import type { Extra, Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { segmentsOf } from './usage'
 import type { Segment } from './usage'
 
@@ -14,7 +14,8 @@ const GITHUB_MS = 60_000
 /** While CI runs, or GitHub works out whether the PR can merge, the answer changes soon. */
 const PASSING_MS = 10_000
 
-const LABELS: Record<Step, string> = {
+/** What the button itself can say. */
+const MAIN_LABELS: Record<Exclude<Step, Extra>, string> = {
   commit: 'Commit',
   push: 'Push',
   'create-pr': 'Create PR',
@@ -22,15 +23,21 @@ const LABELS: Record<Step, string> = {
   comments: 'Fix comments',
   finish: 'Finish',
 }
-/** The steps that are an mkit skill, by command. */
+const LABELS: Record<Step, string> = { ...MAIN_LABELS, 'draft-pr': 'Draft PR', review: 'Review', merge: 'Merge locally' }
+/** The steps that are an mkit skill, by command. For a command two steps share, the first one is its step. */
 const SKILLS: Partial<Record<Step, string>> = {
   commit: 'mkit:commit',
   'create-pr': 'mkit:create-pr',
   finish: 'mkit:finish',
+  'draft-pr': 'mkit:create-pr',
+  review: 'mkit:review',
+  // Without an open PR, the skill merges locally.
+  merge: 'mkit:finish',
 }
+const ARGS: Partial<Record<Step, string>> = { 'draft-pr': 'as a draft' }
 
 /** The desktop app sizes its own button to the label, so each is drawn as wide as the longest one, in columns. */
-const BUTTON_WIDTH = Math.max(...Object.values(LABELS).map(one => one.length)) + 1
+const BUTTON_WIDTH = Math.max(...Object.values(MAIN_LABELS).map(one => one.length)) + 1
 /** The part of the button that opens its menu, and the line before each part but the first. */
 const MORE_WIDTH = 3
 const SPLIT = 0.125
@@ -300,9 +307,9 @@ function slideMenu($: EngineInterface): void {
   $.ui.invalidate('ui.render')
 }
 
-async function runSkill($: EngineInterface, command: string): Promise<void> {
+async function runSkill($: EngineInterface, command: string, args?: string): Promise<void> {
   try {
-    await $.command.run({ command })
+    await $.command.run({ command, ...(args === undefined ? {} : { args }) })
   } catch (error) {
     flow = null
     $.ui.invalidate('ui.render')
@@ -387,7 +394,7 @@ export const register: Register = (on, options) => {
       return skill === undefined || commands.has(skill)
     }
     const offered = wanted && canRun(wanted) ? wanted : null
-    const others = offered ? rest.filter(canRun) : []
+    const others = offered ? [...rest, ...extrasOf(offered)].filter(canRun) : []
     /** The step a press just started: its button shows that, and takes no press. */
     const busy = hasButtons ? (pressed ?? (isPushing ? 'push' : null)) : null
     const step = busy ?? offered
@@ -412,7 +419,7 @@ export const register: Register = (on, options) => {
       if (step !== 'push') showPress($, step)
       if (skill !== undefined) {
         flow = step
-        void runSkill($, skill)
+        void runSkill($, skill, ARGS[step])
         return
       }
       if (!pull) return

@@ -46,7 +46,7 @@ function engine(on: any, change: Partial<World> = {}) {
   on('command.list', () => ({ value: world.commands.map(name => ({ name, description: '', source: 'plugin' })) }))
   on('session.state', (_: any, e: any) => ({ status: e.status }))
   on('tool.call', () => ({ result: {} }))
-  on('command.run', (_: any, e: any) => { seen.ran.push(e.command); return { text: '' } })
+  on('command.run', (_: any, e: any) => { seen.ran.push([e.command, e.args].filter(Boolean).join(' ')); return { text: '' } })
   on('prompt.submit', (_: any, e: any) => { seen.prompts.push(e); return { text: e.text } })
   on('mcp.call', (_: any, e: any) => {
     seen.argv.push(`${e.server} ${e.tool} ${e.args.url}`)
@@ -380,9 +380,32 @@ test('the pills give their details up to the open menu', async ($, on) => {
 })
 
 test('a button with nothing else to offer has no menu', async ($, on) => {
-  engine(on, { pulls: [] })
+  engine(on, { status: DIRTY, commands: ['mkit:commit'], pulls: null })
   await start($)
-  expect(await labels(await draw($))).toEqual(['Create PR'])
+  expect(await labels(await draw($))).toEqual(['Commit'])
+})
+
+test('Create PR has a menu too: a draft, a review, and a merge without a PR', async ($, on) => {
+  const { seen } = engine(on, { pulls: [], commands: ['mkit:create-pr', 'mkit:finish', 'mkit:review'] })
+  await start($)
+  const ran = { 'draft-pr': 'mkit:create-pr as a draft', review: 'mkit:review', merge: 'mkit:finish' }
+  for (const [key, command] of Object.entries(ran)) {
+    await (await draw($)).press({ key: 'more' })
+    const ui = await draw($)
+    expect(await labels(ui)).toEqual(['Create PR', 'Draft PR', 'Review', 'Merge locally', 'Close the menu'])
+    await ui.press({ key })
+    expect(seen.ran.at(-1)).toBe(command)
+    await clock.advance(1_000)
+  }
+})
+
+test('Finish has the PR in its menu', async ($, on) => {
+  engine(on)
+  await start($)
+  await (await draw($)).press({ key: 'more' })
+  const ui = await draw($)
+  expect(await labels(ui)).toEqual(['Finish', 'Close the menu'])
+  expect(await links(ui)).toEqual(['Open PR #98'])
 })
 
 test('the menu closes when Claude works or the next step changes', async ($, on) => {

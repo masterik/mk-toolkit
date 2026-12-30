@@ -26,7 +26,8 @@ ctx 84k  cache 52m  5h 37%  7d 60%  │  [ Finish ] [ ‹ ]
 ```
 
 The button and the PR pill need `git` and a signed-in [`gh`](https://cli.github.com). Commit, Create PR and
-Finish run [mkit](../../README.md)'s skills; without mkit, those three stay hidden.
+Finish run [mkit](../../README.md)'s skills, and so do Draft PR, Review and Merge locally in the menu. Without mkit, all
+of them stay hidden.
 
 ## Usage pills
 
@@ -58,8 +59,8 @@ window and 15% used. A figure Claude Code does not report is left out.
 
 The first match wins. In the desktop app every button has the same size.
 
-The `‹` part opens a menu with every other step in the table that is possible now, and a link to the PR. The part is
-left out when the menu would be empty. In the desktop app the button itself grows: the steps slide in between its label
+The `‹` part opens a menu with every other step in the table that is possible now, what else fits the next step, and a
+link to the PR. The part is left out when the menu would be empty. In the desktop app the button itself grows: the steps slide in between its label
 and the `‹` part, and the pills get narrower to make room. There is no slide if you asked for less motion. The menu
 closes with a second press, when you pick a step, when Claude starts to work, or when the next step changes.
 
@@ -78,6 +79,15 @@ turn ends without a question.
 | Fix CI | a check failed, unless the desktop app reports Auto-fix on for the PR | asks Claude to fix it, commit and push |
 | Fix comments | review threads are open | asks Claude to fix, commit, push, reply, and resolve what it fixed |
 | Finish | the PR is ready | runs `/mkit:finish` |
+
+These are only in the menu:
+
+| Item | In the menu of | A press |
+| --- | --- | --- |
+| Draft PR | Create PR | runs `/mkit:create-pr as a draft` |
+| Review | Commit, Push, Create PR | runs `/mkit:review` |
+| Merge locally | Create PR | runs `/mkit:finish`, which merges without a PR |
+| Open PR | every button, while the branch has an open PR | opens the PR on GitHub |
 
 - **Ready** means: not a draft, no conflict, CI passed or absent, no open review thread, no changes requested,
   no required review missing, and the local commit is the PR's.
