@@ -8,6 +8,8 @@ const PROPS = {
 
 type World = {
   status: string
+  /** `git status` with every untracked file listed; absent when it says the same. */
+  allFiles?: string
   pulls: object[] | null
   hasMore: boolean
   counts: string
@@ -58,7 +60,7 @@ function engine(on: any, change: Partial<World> = {}) {
     const line = e.argv.join(' ')
     seen.argv.push(line)
     const answer = (stdout: string | null) => ({ value: { exitCode: stdout === null ? 1 : 0, stdout: stdout ?? '', stderr: '' } })
-    if (line.startsWith('git status')) return answer(world.status)
+    if (line.startsWith('git status')) return answer(line.endsWith('--untracked-files=all') ? world.allFiles ?? world.status : world.status)
     if (line.startsWith('gh api')) {
       const repository = { defaultBranchRef: { name: 'main' }, merged: { nodes: [] }, open: { pageInfo: { hasNextPage: world.hasMore }, nodes: world.pulls } }
       return answer(world.pulls && JSON.stringify({ data: { repository } }))
@@ -115,6 +117,17 @@ test('no row on VS Code or mobile, and nothing runs before a row is drawn', asyn
     await ui.unmount()
   }
   expect(seen.argv).toEqual([])
+})
+
+test('an untracked folder shows Commit only for files of this checkout', async ($, on) => {
+  const head = '# branch.oid a1\n# branch.head feat/x\n'
+  const { world } = engine(on, { status: `${head}? .claude/\n`, allFiles: `${head}? .claude/worktrees/w/\n` })
+  await start($)
+  const ui = await draw($)
+  expect(await button(ui)).toBe('Finish')
+  await ui.unmount()
+  world.allFiles = `${head}? .claude/worktrees/w/\n? .claude/new.txt\n`
+  expect(await button(await draw($))).toBe('Commit')
 })
 
 test('Commit shows no size and runs the skill', async ($, on) => {

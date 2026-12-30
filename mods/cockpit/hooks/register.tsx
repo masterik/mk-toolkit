@@ -1,7 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { BAR, DOT, DOT_SVG, ICON, barSvg, iconSvg, pillStyle, pullSvg } from './art'
-import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt, toneOf } from './repo'
+import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, fixCiPrompt, hasUntrackedFolder, isAsking, isCurrent, isReached, nextStep, parsePulls, parseStatus, pushPrompt, toneOf } from './repo'
 import type { Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { segmentsOf } from './usage'
 import type { Segment } from './usage'
@@ -70,7 +70,10 @@ async function run($: EngineInterface, argv: string[]): Promise<string | null> {
 }
 
 async function readLocal($: EngineInterface): Promise<Local | null> {
-  const status = await run($, ['git', 'status', '--porcelain=v2', '--branch'])
+  const argv = ['git', 'status', '--porcelain=v2', '--branch']
+  let status = await run($, argv)
+  // Only then: the flag would override a `status.showUntrackedFiles=no` in the person's git config.
+  if (status !== null && hasUntrackedFolder(status)) status = await run($, [...argv, '--untracked-files=all'])
   return status === null ? null : parseStatus(status)
 }
 
