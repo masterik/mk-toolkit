@@ -46,6 +46,7 @@ read, not fixes applied after. It never gates the merge and never replaces the g
 ### 1. Commit remaining work
 
 Dirty tree → do `commit`'s work inline (`../commit/SKILL.md`). **Never merge with uncommitted changes.**
+Another checkout inside this one is not a change (`../_shared/references/git-safety.md`): only that → step 2.
 
 ### 2. Gate
 

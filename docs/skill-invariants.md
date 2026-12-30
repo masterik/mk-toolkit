@@ -124,6 +124,7 @@ runs.
 | C70 | No destructive command without a request or a stated reason | `_shared/references/git-safety.md` · "**NEVER** run destructive commands" |
 | C71 | Never edit git config | `_shared/references/git-safety.md` · "**NEVER** update git config" |
 | C72 | Never skip hooks unasked; a failed hook → fix, new commit; never amend a pushed commit | `_shared/references/git-safety.md` · "**NEVER** skip hooks"; "**fix the problem, make a NEW commit.**"; "Never `--amend` a pushed commit" |
+| C73 | Another checkout inside this one is not a change, and is never staged | `_shared/references/git-safety.md` · "a `??` entry still ending in `/` is another checkout"; `commit/SKILL.md` · "is another checkout: never stage it"; `finish/SKILL.md`, `create-pr/SKILL.md` · "Another checkout inside this one is not a change" |
 
 ## Why (moved out of the skills)
 
@@ -136,6 +137,9 @@ runs.
   with a heredoc body. Plain single calls also run under PowerShell (#58). An improvised splitter once nearly
   got committed into a user's repo.
 - **Both stats (A14).** A bare `git diff --shortstat` is empty on a fully staged tree, which reads as clean.
+- **Nested checkout (C73).** Claude Code puts worktrees in `.claude/worktrees/`; where that is not ignored, `facts.sh`
+  says `clean=no` with no file to commit. `clean=` stays raw on purpose: removing the outer worktree would delete the
+  inner one, so a removal must still see it.
 - **Fresh temp files (C3, A23).** A reused patch name staged another file's hunks; a reused message file
   committed the previous message. `mktemp` with no template resolves the Darwin per-user temp dir and
   ignores `$TMPDIR`. Numbered, not `mktemp`: PowerShell has none (#58).
