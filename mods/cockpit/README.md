@@ -69,8 +69,8 @@ The first match wins. In the desktop app every button has the same size.
 
 The `‹` part opens a menu with every other step in the table that is possible now, what else fits the next step, and a
 link to the PR. The part is left out when the menu would be empty. In the desktop app the button itself grows: the
-steps slide in between its label and the `‹` part, and the pills get small if the free space is not enough. There
-is no slide if you asked for less motion. The menu closes with a second press, when you pick a step, when Claude starts
+steps slide in between its label and the `‹` part, and the pills slide to small at the same pace if the free
+space is not enough. There is no slide if you asked for less motion. The menu closes with a second press, when you pick a step, when Claude starts
 to work, or when the next step changes.
 
 In the desktop app a button changes its shade a little under the pointer. After a press it turns hollow with a pulsing

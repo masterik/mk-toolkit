@@ -1,19 +1,28 @@
 import type { ClientModule } from 'claude-code'
 
-// The width of the button's menu while it opens or closes. A mod redraws ten times a second at most, which
-// would jump; this runs on the app's frame clock. It draws nothing: the menu's Box is as wide as it is.
+// The width of the button's menu while it opens or closes, and of what a pill gains or loses meanwhile. A mod
+// redraws ten times a second at most, which would jump; this runs on the app's frame clock. It draws nothing:
+// the Box around it is as wide as it is.
 
 const FRAME_MS = 16
-/** How long the menu takes to open or close. */
+/** How long the menu takes to open or close; `barSvg` takes as long. */
 const SLIDE_MS = 180
 
 type Run = { at: number; from: number; goal: number; time: number; stop?: () => void }
 
 const easeOut = (time: number) => 1 - (1 - time) ** 3
 
-const Slide: ClientModule<{ width: number }, { run: Run }> = ({ width }, surface) => {
+type Props = {
+  width: number
+  /** The part of the width something else in the Box takes already. */
+  less?: number
+  /** The Box has its own width: this keeps up with the width, but takes none. */
+  isIdle?: boolean
+}
+
+const Slide: ClientModule<Props, { run: Run }> = ({ width, less = 0, isIdle = false }, surface) => {
   const { Box } = surface.elements
-  const run: Run = surface.state?.run ?? { at: 0, from: 0, goal: 0, time: 1 }
+  const run: Run = surface.state?.run ?? { at: width, from: width, goal: width, time: 1 }
   if (!surface.state) surface.setState({ run })
 
   if (width !== run.goal) {
@@ -34,7 +43,7 @@ const Slide: ClientModule<{ width: number }, { run: Run }> = ({ width }, surface
       })
     }
   }
-  return <Box width={run.at} height={1} />
+  return <Box width={isIdle ? 0 : Math.max(0, run.at - less)} height={1} />
 }
 
 export default Slide

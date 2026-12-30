@@ -1,7 +1,7 @@
 import type { EngineInterface, Register, RenderChildren } from 'claude-code'
 
-import { BAR, CHEVRON, DOT, DOT_SVG, ICON, barSvg, chevronSvg, iconSvg, pillStyle, pullStyle, pullSvg } from './art'
-import { GAP, fit } from './fit'
+import { BAR, BLANK, CHEVRON, DOT, DOT_SVG, ICON, barSvg, chevronSvg, iconSvg, pillStyle, pullStyle, pullSvg } from './art'
+import { GAP, columnsOf, detailsWidth, fit } from './fit'
 import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, extrasOf, fixCiPrompt, isAsking, isCurrent, isReached, parsePulls, parseStatus, pushPrompt, stepsOf, toneOf } from './repo'
 import type { Extra, Github, Local, Pull, Remote, Step, Sync } from './repo'
 import { parseSaved, segmentsOf } from './usage'
@@ -477,9 +477,13 @@ export const register: Register = (on, options) => {
 
     const { Box, Button, Link, Text } = $.ui.resolve(e)
     const isDesktop = e.surface === 'desktop'
-    const buttons = BUTTON_WIDTH + (hasMenu ? SPLIT + MORE_WIDTH : 0) + (hasItems ? menuWidth : 0)
-    const beside = step ? buttons : shown ? { label, hasDot: PASSING.has(blocker) } : null
-    const { isLarge, barWidth } = fit(segments, e.props.bodyColumns, beside)
+    const sizeWith = (menu: number) => {
+      const buttons = BUTTON_WIDTH + (hasMenu ? SPLIT + MORE_WIDTH : 0) + menu
+      return fit(segments, e.props.bodyColumns, step ? buttons : shown ? { label, hasDot: PASSING.has(blocker) } : null)
+    }
+    const size = sizeWith(isOpen ? menuWidth : 0)
+    // The pills change size while the menu slides, so together they never need more than the line.
+    const before = isSliding ? sizeWith(isOpen ? 0 : menuWidth) : size
     const figures = () => {
       if (e.surface !== 'desktop') {
         return segments.map(one => (
@@ -489,19 +493,53 @@ export const register: Register = (on, options) => {
           </Box>
         ))
       }
-      const { Svg } = $.ui.resolve(e)
+      const { Client, Svg } = $.ui.resolve(e)
       const words = (one: Segment) => (one.bar ? one.note : one.value)
       const colorOf = (one: Segment) => (one.tone === 'success' ? {} : { color: one.tone })
+      const bar = (one: Segment) => {
+        if (!one.bar) return null
+        const [from, to] = [before.barWidth, size.barWidth]
+        const isMoving = from !== to
+        const drawing = <Svg source={barSvg(one.bar, one.tone, to, from)} alt={one.value || 'no reading'} width={Math.max(from, to)} height={BAR.height} />
+        return (
+          <Box key={`bar-${one.key}`} flexDirection="row" alignItems="center" flexShrink={0} height={INSIDE_HEIGHT}>
+            <Client key={`bar-slide-${one.key}`} module="./slide.tsx" props={{ width: columnsOf(to), less: columnsOf(Math.min(from, to)), isIdle: !isMoving }} />
+            {isMoving && <Svg source={BLANK} alt="" width={Math.min(from, to)} height={BAR.height} />}
+            {isMoving ? <Box position="absolute" top={0} bottom={0} left={0} flexDirection="row" alignItems="center">{drawing}</Box> : drawing}
+          </Box>
+        )
+      }
+      /** What only a large pill says, behind a window that slides open. At rest the text has its own width. */
+      const more = (one: Segment) => {
+        if (one.details.length === 0) return null
+        const isMoving = before.isLarge !== size.isLarge
+        const width = detailsWidth(one)
+        // A little wider than the text, so no letter is cut before the window closes on it.
+        const window = isMoving ? ({ position: 'absolute', top: 0, bottom: 0, left: 0, width: width + 3 } as const) : {}
+        return (
+          <Box key={`more-${one.key}`} flexDirection="row" alignItems="center" flexShrink={0} height={INSIDE_HEIGHT} overflow="hidden">
+            <Client key={`slide-${one.key}`} module="./slide.tsx" props={{ width: size.isLarge ? width : 0, isIdle: !isMoving }} />
+            {(size.isLarge || isMoving) && (
+              <Box {...window} flexDirection="row" alignItems="center" columnGap={GAP} paddingLeft={GAP}>
+                {one.details.map(({ text, isMain }) => (
+                  <Text tabular wrap="truncate" {...(isMain ? { bold: true, ...colorOf(one) } : { dimColor: true })}>{text}</Text>
+                ))}
+              </Box>
+            )}
+          </Box>
+        )
+      }
       return segments.map(one => (
         <Box key={one.key} {...PILL} {...pillStyle(one)}>
           <Svg source={iconSvg(one)} alt={one.label} width={ICON.width} height={ICON.height} />
           {/* The icon says context and cache; the two limits differ by their span. */}
           {one.bar && <Text>{one.label}</Text>}
-          {one.bar && <Svg source={barSvg(one.bar, one.tone, barWidth)} alt={one.value || 'no reading'} width={barWidth} height={BAR.height} />}
-          {words(one) && <Text bold tabular wrap="truncate" {...colorOf(one)}>{words(one)}</Text>}
-          {isLarge && one.details.map(({ text, isMain }) => (
-            <Text tabular wrap="truncate" {...(isMain ? { bold: true, ...colorOf(one) } : { dimColor: true })}>{text}</Text>
-          ))}
+          {words(one) && bar(one)}
+          {/* Without a gap between the two: a closed window must leave none. */}
+          <Box flexDirection="row" alignItems="center" flexShrink={0}>
+            {words(one) ? <Text bold tabular wrap="truncate" {...colorOf(one)}>{words(one)}</Text> : bar(one)}
+            {more(one)}
+          </Box>
           <Box
             position="absolute"
             bottom={1.5}

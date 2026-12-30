@@ -322,7 +322,7 @@ test('the menu slides: its Client sets the width, and the items stay until it is
   await (await draw($)).unmount()
   const ui = await mount()
   const state = async () => ({
-    goal: (await ui.find({ type: 'Client' })).props.props.width,
+    goal: (await ui.find({ type: 'Client', key: 'slide' })).props.props.width,
     width: (await ui.find({ type: 'Box', key: 'menu' })).props.width,
     items: (await labels(ui)).includes('Fix comments'),
   })
@@ -380,7 +380,46 @@ test('the pills get small for the open menu', async ($, on) => {
   const details = async () => (await (await draw($, 'desktop', { bodyColumns: 50 })).find({ type: 'Text', text: /^of 200k$/ })) !== undefined
   expect(await details()).toBe(true)
   await (await draw($)).press({ key: 'more' })
+  await clock.advance(1_000)
   expect(await details()).toBe(false)
+})
+
+test('the pills change size along with the menu, and are never too wide on the way', async ($, on) => {
+  engine(on, { status: DIRTY, pulls: [THREAD], usage: LIMITS })
+  await start($)
+  const props = { ...PROPS, bodyColumns: 110 }
+  await (await draw($, 'desktop', props)).unmount()
+  const ui: any = await $.ui.mount({ plugin: 'cockpit', surface: 'desktop', component: 'AbovePrompt', props } as any)
+  const said = async () => (await ui.find({ type: 'Text', text: /^of 200k$/ })) !== undefined
+  const width = async (key: string) => (await ui.drawn({ in: key })).props.width
+  const parts = ['slide', 'slide-context', 'slide-cache', 'slide-hours', 'slide-week', 'bar-slide-hours', 'bar-slide-week']
+  const press = async () => {
+    await ui.press({ key: 'more' })
+    await ui.redraw(props)
+  }
+  // At rest the text has its own width.
+  expect([await said(), await width('slide-context')]).toEqual([true, 0])
+
+  for (const isOpening of [true, false]) {
+    await press()
+    // The text stays until the window has closed on it.
+    expect(await said()).toBe(true)
+    const frames: number[][] = []
+    for (let frame = 0; frame < 14; frame += 1) {
+      frames.push(await Promise.all(parts.map(width)))
+      await ui.advance(16)
+    }
+    const [menu, context] = [0, 1].map(part => frames.map(frame => frame[part] ?? 0))
+    const isRising = (values: number[]) => values.every((one, i) => i === 0 || one >= (values[i - 1] ?? 0))
+    expect(isRising(isOpening ? menu! : [...menu!].reverse())).toBe(true)
+    expect(isRising(isOpening ? [...context!].reverse() : context!)).toBe(true)
+    // What one side gains, the other has given up: no frame is wider than both ends.
+    const total = frames.map(frame => frame.reduce((sum, one) => sum + one, 0))
+    expect(Math.max(...total) <= Math.max(total[0]!, total.at(-1)!) + 0.001).toBe(true)
+    await clock.advance(1_000)
+    await ui.redraw(props)
+    expect(await said()).toBe(!isOpening)
+  }
 })
 
 test('a button with nothing else to offer has no menu', async ($, on) => {

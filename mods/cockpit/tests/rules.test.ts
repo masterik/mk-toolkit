@@ -211,6 +211,11 @@ test('the bar hatches the gap between the use and the time elapsed', () => {
   expect(bar(25, 75)).toContain('<rect x="11" width="22"')
   expect(bar(75, 25)).toContain('<rect x="11" width="22"')
   expect(bar(50)).not.toContain('url(#h)')
+  // On its way from another width, it is drawn as wide as the wider one, and scaled.
+  const moving = barSvg({ fill: 50 }, 'success', 50, 100)
+  expect(moving).toContain('width="100"')
+  expect(moving).toContain('.move{transform:scaleX(0.5)}')
+  expect(moving).toContain('from{transform:scaleX(1)}')
 })
 
 test('large pills take 80% of the line at most, and leave the button its room, however wide its menu is', () => {

@@ -46,6 +46,9 @@ const ICONS: Record<Segment['key'], string> = {
 /** The icon, centered in a drawing as tall as the pill's inside: this is what sets the pill's height. */
 export const iconSvg = (segment: Segment) => stroked(ICONS[segment.key], `rgb(${colorOf(segment)})`)
 
+/** Holds a place in the line, and shows nothing. */
+export const BLANK = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+
 /** Two branches, one with an arrow back: a pull request. While it waits, it has the text's color. */
 export const pullSvg = (tone: Tone) =>
   stroked(
@@ -88,9 +91,11 @@ export const DOT_SVG =
 
 /**
  * A rounded bar. With an `elapsed` time, the gap between the use and the time is hatched: grey
- * while there is margin, in the bar's color where the use is ahead.
+ * while there is margin, in the bar's color where the use is ahead. `from` another width, it moves to its own
+ * one, drawn as wide as the wider of the two.
  */
-export function barSvg({ fill, elapsed }: NonNullable<Segment['bar']>, tone: Tone, width = BAR.width): string {
+export function barSvg({ fill, elapsed }: NonNullable<Segment['bar']>, tone: Tone, goal = BAR.width, from = goal): string {
+  const width = Math.max(goal, from)
   const { height } = BAR
   const color = TONES[tone]
   const x = (percent: number) => Math.round((percent / 100) * width * 10) / 10
@@ -98,14 +103,20 @@ export function barSvg({ fill, elapsed }: NonNullable<Segment['bar']>, tone: Ton
   const solid = Math.min(used, time)
   const gap = Math.abs(used - time)
   const hatch = used > time ? color : '#8a8a8a'
+  const scale = (to: number) => `transform:scaleX(${to / width})`
+  // The curve and the time of `slide.tsx`, which moves what comes after the bar.
+  const move =
+    `<style>.move{${scale(goal)}}@media (prefers-reduced-motion: no-preference){.move{animation:move .18s cubic-bezier(.215,.61,.355,1)}}` +
+    `@keyframes move{from{${scale(from)}}}</style>`
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `<defs><clipPath id="c"><rect width="${width}" height="${height}" rx="${height / 2}"/></clipPath>` +
     `<pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
     `<rect width="4" height="4" fill="${hatch}" fill-opacity="0.3"/><rect width="1.7" height="4" fill="${hatch}"/></pattern></defs>` +
+    (from === goal ? '' : `${move}<g class="move">`) +
     `<g clip-path="url(#c)"><rect width="${width}" height="${height}" fill="#7f7f7f" fill-opacity="0.25"/>` +
     `<rect width="${solid}" height="${height}" fill="${color}"/>` +
     (gap > 0 ? `<rect x="${solid}" width="${gap}" height="${height}" fill="url(#h)"/>` : '') +
-    `</g></svg>`
+    `</g>${from === goal ? '' : '</g>'}</svg>`
   )
 }
