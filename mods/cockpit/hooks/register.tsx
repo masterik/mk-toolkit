@@ -4,8 +4,8 @@ import { BAR, CHEVRON, DOT, DOT_SVG, ICON, barSvg, chevronSvg, iconSvg, pillStyl
 import { GAP, detailsOf, fit } from './fit'
 import { PASSING, PULLS_QUERY, blockerOf, commentsPrompt, extrasOf, fixCiPrompt, isAsking, isCurrent, isReached, parsePulls, parseStatus, pushPrompt, stepsOf, toneOf } from './repo'
 import type { Extra, Github, Local, Pull, Remote, Step, Sync } from './repo'
-import { segmentsOf } from './usage'
-import type { Segment } from './usage'
+import { parseSaved, segmentsOf } from './usage'
+import type { Saved, Segment } from './usage'
 
 // The engine reads `$.noun.method(...)` from the source, so each call stays spelled out.
 
@@ -103,6 +103,8 @@ let isRefreshing = false
 /** What a refresh asked for while one ran still has to do. */
 let waiting: 'none' | 'local' | 'github' = 'none'
 let drawing = ''
+/** The last limits any session read: they stand in until this one has its own. */
+let saved: Saved | null = null
 let ticker: { cancel: () => void } | undefined
 
 /** Output of a command that succeeded; null for any failure, which is never an empty answer. */
@@ -239,9 +241,20 @@ async function refresh($: EngineInterface, isForced: boolean): Promise<void> {
   await redraw($)
 }
 
+async function readSaved($: EngineInterface): Promise<Saved | null> {
+  try {
+    return parseSaved(await $.store.get('limits'))
+  } catch {
+    return null
+  }
+}
+
 /** Redraws only when the row would differ: the figures also change with time alone. */
 async function redraw($: EngineInterface): Promise<void> {
-  const segments = segmentsOf(await $.session.usage(), await $.clock.now())
+  const usage = await $.session.usage()
+  // Another session can have read newer ones since.
+  if (usage.rateLimits.length === 0) saved = await readSaved($)
+  const segments = segmentsOf(usage, await $.clock.now(), saved)
   const shown = segments.map(({ bar, ...rest }) => [rest, Math.round(bar?.fill ?? 0), Math.round(bar?.elapsed ?? 0)])
   const now = JSON.stringify([shown, local, remote, isAutoFixed, isWaiting, flow, [...commands].filter(one => one.startsWith('mkit:'))])
   if (now === drawing) return
@@ -338,6 +351,13 @@ export const register: Register = (on, options) => {
 
   on('session.measure', async ($, e, next) => {
     const result = await next(e)
+    if (e.changed.includes('rateLimits') && e.rateLimits.length > 0) {
+      try {
+        await $.store.set('limits', { at: await $.clock.now(), rateLimits: e.rateLimits })
+      } catch {
+        // The row still has this session's own reading.
+      }
+    }
     if (isDrawn) await redraw($)
     return result
   })
@@ -377,11 +397,12 @@ export const register: Register = (on, options) => {
     isWorking = e.props.isWorking
     if (!isDrawn) {
       isDrawn = true
+      saved = await readSaved($)
       void refresh($, true)
     }
     if (e.props.hasSurvey) return next(e)
 
-    const segments = segmentsOf(await $.session.usage(), await $.clock.now())
+    const segments = segmentsOf(await $.session.usage(), await $.clock.now(), saved)
     const pull = isCurrent(local, remote) ? remote.pull : null
     const blocker = pull && remote ? blockerOf(pull, remote.sync) : null
     // A step that waits for the person's answer is under way: its button would start it again.

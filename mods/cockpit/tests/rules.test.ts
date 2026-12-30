@@ -3,7 +3,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import { barSvg } from '../hooks/art'
 import { blockerOf, extrasOf, isAsking, parsePulls, parseStatus, stepsOf } from '../hooks/repo'
 import type { Local, Pull, Remote } from '../hooks/repo'
-import { duration, runsOutAt, segmentsOf } from '../hooks/usage'
+import { duration, parseSaved, runsOutAt, segmentsOf } from '../hooks/usage'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -110,12 +110,41 @@ describe('reading', () => {
 
 describe('usage', () => {
   const usage = (extra: object) => ({ startedAt: 0, context: { window: 200_000 }, rateLimits: [], ...extra }) as any
-  const one = (extra: object) => segmentsOf(usage(extra), NOW)[0]
+  /** The figure the case is about: without a cache reading, the cache pill is only a placeholder. */
+  const one = (extra: object) => segmentsOf(usage(extra), NOW).find(({ key }) => key !== 'cache' || 'promptCache' in extra)
   const week = (percentUsed: number, resetIn: number) =>
     one({ rateLimits: [{ kind: 'seven_day', percentUsed, resetsAt: at(resetIn) }] })
 
-  test('a figure that is not reported is left out', () => {
-    expect(segmentsOf(usage({}), NOW)).toEqual([])
+  test('a figure that is not reported is left out, but the cache stays, in grey', () => {
+    expect(segmentsOf(usage({}), NOW).map(({ key, value, tone }) => [key, value, tone])).toEqual([['cache', '–', 'inactive']])
+  })
+
+  test('before the first answer the limits are the last known ones, in grey', () => {
+    // 95% used and ahead of the time: a fresh reading is red and has a warning.
+    const saved = {
+      at: NOW - HOUR,
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: 40, resetsAt: at(-1) },
+        { kind: 'seven_day', percentUsed: 95, resetsAt: at(3 * DAY) },
+      ],
+    }
+    const [, hours, week] = segmentsOf(usage({}), NOW, saved)
+    expect([week?.tone, week?.note, week?.value]).toEqual(['inactive', undefined, '95%'])
+    expect(week?.card.at(-1)).toMatch(/^Last known, from /)
+    expect(week?.card.some(line => line.startsWith('At this pace'))).toBe(false)
+    // Its window has ended since: the old use says nothing.
+    expect([hours?.tone, hours?.note, hours?.value]).toEqual(['inactive', '–', ''])
+
+    const fresh = segmentsOf(usage({ rateLimits: [{ kind: 'seven_day', percentUsed: 96, resetsAt: at(3 * DAY) }] }), NOW, saved)
+    expect(fresh.map(({ value, tone }) => [value, tone])).toEqual([['–', 'inactive'], ['96%', 'error']])
+    // An answer without limits: this account has none.
+    const answered = segmentsOf(usage({ promptCache: { isWarm: false } }), NOW, saved)
+    expect(answered.map(({ key }) => key)).toEqual(['cache'])
+  })
+
+  test('a stored value of another shape is dropped', () => {
+    for (const value of [undefined, null, 3, {}, { at: 'x', rateLimits: [] }, { at: 1, rateLimits: {} }]) expect(parseSaved(value)).toBe(null)
+    expect(parseSaved({ at: 1, rateLimits: [null, { kind: 'five_hour', percentUsed: 3 }] })).toEqual({ at: 1, rateLimits: [] })
   })
 
   test('context turns yellow at 60 and red at 80', () => {

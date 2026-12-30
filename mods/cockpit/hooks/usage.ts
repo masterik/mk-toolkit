@@ -40,6 +40,18 @@ function time(ms: number): string {
   return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
 }
 
+/** The limits another session or an earlier run last read, and when. */
+export type Saved = { at: number; rateLimits: SessionRateLimit[] }
+
+/** The stored value, or null for anything another version could have left there. */
+export function parseSaved(value: unknown): Saved | null {
+  const { at, rateLimits } = (value ?? {}) as Partial<Saved>
+  if (typeof at !== 'number' || !Array.isArray(rateLimits)) return null
+  // Without a reset time, nothing says when the reading stops being true.
+  const isUsable = (one: SessionRateLimit) => typeof one?.percentUsed === 'number' && Number.isFinite(Date.parse(one.resetsAt ?? ''))
+  return { at, rateLimits: rateLimits.filter(isUsable) }
+}
+
 const clock = (ms: number) => `${DAYS[new Date(ms).getDay()]} ${time(ms)}`
 
 function count(n: number): string {
@@ -111,8 +123,11 @@ function limitSegment(limit: SessionRateLimit, now: number): Segment | null {
   }
 }
 
-function cacheSegment(cache: SessionPromptCache | undefined, now: number): Segment | null {
-  if (!cache) return null
+function cacheSegment(cache: SessionPromptCache | undefined, now: number): Segment {
+  if (!cache) {
+    const card = ['Prompt cache', 'No reading before the first answer']
+    return { key: 'cache', label: 'cache', value: '–', tone: 'inactive', details: [], card }
+  }
   const left = cache.isWarm ? (cache.expiresAt ?? 0) - now : 0
   if (left <= 0) {
     const card = ['Prompt cache', 'Nothing cached']
@@ -130,11 +145,24 @@ function cacheSegment(cache: SessionPromptCache | undefined, now: number): Segme
   }
 }
 
-/** The pill's segments, in order. A figure the engine does not have is left out. */
-export function segmentsOf(usage: SessionUsage, now: number): Segment[] {
+/** A saved limit in grey: it can be too low by now, so it raises no alarm. */
+function muted(one: Segment, at: number): Segment {
+  const { note, ...rest } = one
+  // A window that has ended has its own note and card.
+  if (one.tone === 'inactive') return one
+  return { ...rest, tone: 'inactive', card: [...one.card.filter(line => !line.startsWith('At this pace')), `Last known, from ${clock(at)}`] }
+}
+
+/**
+ * The pill's segments, in order. A figure the engine does not have is left out, except the cache, which is
+ * always there. Before the first answer the limits are the saved ones. After it, no limits means there are none: not a subscription.
+ */
+export function segmentsOf(usage: SessionUsage, now: number, saved: Saved | null = null): Segment[] {
+  const old = usage.rateLimits.length === 0 && !usage.promptCache ? saved : null
   const limit = (kind: string) => {
-    const found = usage.rateLimits.find(one => one.kind === kind)
-    return found ? limitSegment(found, now) : null
+    const found = (old ?? usage).rateLimits.find(one => one.kind === kind)
+    const segment = found ? limitSegment(found, now) : null
+    return segment && old ? muted(segment, old.at) : segment
   }
   return [contextSegment(usage), cacheSegment(usage.promptCache, now), limit('five_hour'), limit('seven_day')].filter(
     one => one !== null,

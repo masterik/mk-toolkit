@@ -18,6 +18,7 @@ type World = {
   push: { exitCode: number; stderr: string }
   usage: object
   autoFix: boolean | null
+  store: Record<string, unknown>
 }
 
 const node = {
@@ -32,7 +33,7 @@ function engine(on: any, change: Partial<World> = {}) {
   const world: World = {
     status: '# branch.oid a1\n# branch.head feat/x\n', pulls: [node], hasMore: false, counts: '1\t0\n', target: 'refs/remotes/origin/feat/x',
     hooksPath: null, hasHook: false, commands: ['mkit:commit', 'mkit:create-pr', 'mkit:finish'],
-    push: { exitCode: 0, stderr: '' }, usage: {}, autoFix: null, ...change,
+    push: { exitCode: 0, stderr: '' }, usage: {}, autoFix: null, store: {}, ...change,
   }
   const seen = { argv: [] as string[], ran: [] as string[], prompts: [] as any[], toasts: [] as string[], looked: [] as string[] }
   clock = mock.clock(on, { now: NOW })
@@ -41,6 +42,9 @@ function engine(on: any, change: Partial<World> = {}) {
   on('session.usage', () => ({
     value: { startedAt: NOW, context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], ...world.usage },
   }))
+  on('session.measure', (_: any, e: any) => ({ changed: e.changed }))
+  on('store.get', (_: any, e: any) => ({ value: world.store[e.key] }))
+  on('store.set', (_: any, e: any) => { world.store[e.key] = e.value; return { value: undefined } })
   on('ui.invalidate', () => ({ value: undefined }))
   on('ui.toast', (_: any, e: any) => { seen.toasts.push(e.text); return { value: undefined } })
   on('command.list', () => ({ value: world.commands.map(name => ({ name, description: '', source: 'plugin' })) }))
@@ -617,6 +621,21 @@ test('the pills share the free width of one line, and the button keeps its own',
   expect(await row()).toEqual([1, 1, 1, 1, 1])
 })
 
+test('the limits are saved, and stand in for the ones a resumed session does not have yet', async ($, on) => {
+  const { world } = engine(on)
+  await start($)
+  const keys = async () => PILLS(await ((await draw($)) as any).findAll({ type: 'Box' })).map(box => box.key ?? box.props.key)
+  expect(await keys()).toEqual(['context', 'cache'])
+
+  const context = { tokens: 1, window: 200_000, percent: 1 }
+  await $.session.measure({ context, rateLimits: LIMITS.rateLimits, changed: ['rateLimits'] })
+  expect(world.store).toEqual({ limits: { at: NOW, rateLimits: LIMITS.rateLimits } })
+  expect(await keys()).toEqual(['context', 'cache', 'hours', 'week'])
+  // No reading never replaces the last one.
+  await $.session.measure({ context, rateLimits: [], changed: ['context', 'rateLimits'] })
+  expect(world.store).toEqual({ limits: { at: NOW, rateLimits: LIMITS.rateLimits } })
+})
+
 test('few pills in a wide panel stop growing, and the button stays at the right', async ($, on) => {
   const { world } = engine(on)
   await start($)
@@ -625,15 +644,15 @@ test('few pills in a wide panel stop growing, and the button stays at the right'
     const keys = (await ui.find({ type: 'Box', key: 'row' })).children.filter(Boolean).map((one: any) => one.props.key)
     return { keys, pills: PILLS(await ui.findAll({ type: 'Box' })).map(box => box.props) }
   }
-  // A resumed session has no more than its context before the first answer.
+  // A resumed session has no more than its context and an empty cache pill before the first answer.
   let now = await row()
-  expect(now.keys).toEqual(['context', 'free', 'split'])
+  expect(now.keys).toEqual(['context', 'cache', 'free', 'split'])
   expect(now.pills[0].flexGrow).toBe(0)
   expect(now.pills[0].width < 25).toBe(true)
   world.pulls = [{ ...node, isDraft: true }]
   now = await row()
-  expect(now.keys).toEqual(['context', 'free', 'pull'])
-  expect(now.pills.map(one => one.flexGrow)).toEqual([0, 0])
+  expect(now.keys).toEqual(['context', 'cache', 'free', 'pull'])
+  expect(now.pills.map(one => one.flexGrow)).toEqual([0, 0, 0])
 })
 
 test('a pill says more in a wide panel, and drops it as the panel narrows', async ($, on) => {

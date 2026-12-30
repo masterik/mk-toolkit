@@ -54,8 +54,11 @@ bar's color when you are ahead of the time.
 | Cache: time before the prompt cache expires | under 10 minutes (1 minute on a 5-minute cache) | expired, or nothing cached: `cold` |
 
 `7d` adds a day, such as `⚠ Sun`, when the week's average pace runs out before the reset. That estimate needs one day of the
-window and 15% used. A figure Claude Code does not report is left out: after you
-resume a session, the limits and the cache show from the first answer on.
+window and 15% used.
+
+A figure Claude Code does not report is left out, except the cache. A new or resumed session has no limits and no cache
+before its first answer. Until then, the cache pill is grey and shows `–`. `5h` and `7d` show the last known reading in grey, and the hover card says when it was read. Your
+real use can be higher by now. The mod keeps that one reading in its own Claude Code store, for all your sessions.
 
 ## Button
 
