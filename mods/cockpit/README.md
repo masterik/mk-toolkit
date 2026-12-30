@@ -9,8 +9,9 @@ One row above the prompt, in the Claude desktop app and the terminal:
   requested changes, and grey for the rest. While CI runs or GitHub checks the PR, a dot pulses after the text.
 - **One button**: the next git step. Its menu holds the other steps that are possible now.
 
-Usage comes first, then the PR or the button. In the desktop app the pills fill the width of the panel. They get
-narrower when a PR or a button joins them, and wrap when their content does not fit on one line.
+Usage comes first, then the PR or the button. In the desktop app the pills share the width of the panel, up to a limit:
+when there are few pills or the panel is wide, the space before the PR or the button stays free. The pills get narrower
+when a PR or a button joins them, and wrap when their content does not fit on one line.
 
 In the terminal the row is plain text:
 
@@ -41,7 +42,7 @@ The pills say more when the panel has room. The details come in this order, and 
 3. `5h`, `7d`: the time before the reset.
 4. Cache: the time of day when the cache expires.
 
-The bars take the width that is left.
+The bars take the width that is left, up to 100 px. The pills then get a little wider than their content.
 
 The hatched part of a bar is the gap between your use and the time elapsed: grey while you have margin, in the
 bar's color when you are ahead of the time.
@@ -53,16 +54,18 @@ bar's color when you are ahead of the time.
 | Cache: time before the prompt cache expires | under 10 minutes (1 minute on a 5-minute cache) | expired, or nothing cached: `cold` |
 
 `7d` adds a day, such as `⚠ Sun`, when the week's average pace runs out before the reset. That estimate needs one day of the
-window and 15% used. A figure Claude Code does not report is left out.
+window and 15% used. A figure Claude Code does not report is left out: after you
+resume a session, the limits and the cache show from the first answer on.
 
 ## Button
 
 The first match wins. In the desktop app every button has the same size.
 
 The `‹` part opens a menu with every other step in the table that is possible now, what else fits the next step, and a
-link to the PR. The part is left out when the menu would be empty. In the desktop app the button itself grows: the steps slide in between its label
-and the `‹` part, and the pills get narrower to make room. There is no slide if you asked for less motion. The menu
-closes with a second press, when you pick a step, when Claude starts to work, or when the next step changes.
+link to the PR. The part is left out when the menu would be empty. In the desktop app the button itself grows: the
+steps slide in between its label and the `‹` part, and the pills get narrower if the free space is not enough. There
+is no slide if you asked for less motion. The menu closes with a second press, when you pick a step, when Claude starts
+to work, or when the next step changes.
 
 In the desktop app a button changes its shade a little under the pointer. After a press it turns hollow with a pulsing
 dot for a moment, or until the push ends.

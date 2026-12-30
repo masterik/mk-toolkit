@@ -3,7 +3,7 @@
   "version": "0.32.0",
   "author": { "name": "Malik Amurlayev" },
   "license": "MIT",
-  "description": "One row above the prompt: context, prompt cache, 5-hour and 7-day limits and the open PR's state in pills that fill the width, and a button for the next git step. Commit, Create PR and Finish run mkit's skills.",
+  "description": "One row above the prompt: context, prompt cache, 5-hour and 7-day limits and the open PR's state in pills, and a button for the next git step. Commit, Create PR and Finish run mkit's skills.",
   "userConfig": {
     "buttons": {
       "type": "boolean",

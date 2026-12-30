@@ -595,33 +595,49 @@ test('the PR is a pill in the color of its status', async ($, on) => {
   expect((await last()).borderColor).toBe('rgba(220,70,70,0.35)')
 })
 
+const LIMITS = {
+  rateLimits: [
+    { kind: 'five_hour', percentUsed: 12, resetsAt: new Date(NOW + 3_600_000).toISOString() },
+    { kind: 'seven_day', percentUsed: 34, resetsAt: new Date(NOW + 86_400_000).toISOString() },
+  ],
+  promptCache: { isWarm: true, ttl: '1h', expiresAt: NOW + 3_000_000 },
+}
+
 test('the pills share the free width of one line, and the button keeps its own', async ($, on) => {
+  const { world } = engine(on, { usage: LIMITS })
+  await start($)
+  const row = async () => {
+    const ui: any = await draw($)
+    expect(await ui.find({ type: 'Box', key: 'free' })).toBe(undefined)
+    return PILLS(await ui.findAll({ type: 'Box' })).map(box => box.props.flexGrow)
+  }
+  expect(await row()).toEqual([1, 1, 1, 1])
+  // The PR joins the same line, and grows like the rest.
+  world.pulls = [{ ...node, isDraft: true }]
+  expect(await row()).toEqual([1, 1, 1, 1, 1])
+})
+
+test('few pills in a wide panel stop growing, and the button stays at the right', async ($, on) => {
   const { world } = engine(on)
   await start($)
   const row = async () => {
     const ui: any = await draw($)
-    expect((await ui.find({ type: 'Box', key: 'row' }))?.props?.flexGrow).toBe(1)
-    return ui.findAll({ type: 'Box' })
+    const keys = (await ui.find({ type: 'Box', key: 'row' })).children.filter(Boolean).map((one: any) => one.props.key)
+    return { keys, pills: PILLS(await ui.findAll({ type: 'Box' })).map(box => box.props) }
   }
-  let boxes = await row()
-  expect(PILLS(boxes).map(box => box.props.flexGrow)).toEqual([1])
-  expect(boxes.find((box: any) => box.props?.backgroundColor === 'text')?.props.flexGrow).toBe(undefined)
-  // The PR joins the same line, and grows like the rest.
+  // A resumed session has no more than its context before the first answer.
+  let now = await row()
+  expect(now.keys).toEqual(['context', 'free', 'split'])
+  expect(now.pills[0].flexGrow).toBe(0)
+  expect(now.pills[0].width < 25).toBe(true)
   world.pulls = [{ ...node, isDraft: true }]
-  boxes = await row()
-  expect(PILLS(boxes).map(box => box.props.flexGrow)).toEqual([1, 1])
+  now = await row()
+  expect(now.keys).toEqual(['context', 'free', 'pull'])
+  expect(now.pills.map(one => one.flexGrow)).toEqual([0, 0])
 })
 
 test('a pill says more in a wide panel, and drops it as the panel narrows', async ($, on) => {
-  const { world } = engine(on, {
-    usage: {
-      rateLimits: [
-        { kind: 'five_hour', percentUsed: 12, resetsAt: new Date(NOW + 3_600_000).toISOString() },
-        { kind: 'seven_day', percentUsed: 34, resetsAt: new Date(NOW + 86_400_000).toISOString() },
-      ],
-      promptCache: { isWarm: true, ttl: '1h', expiresAt: NOW + 3_000_000 },
-    },
-  })
+  const { world } = engine(on, { usage: LIMITS })
   await start($)
   const at = async (bodyColumns: number) => {
     const ui: any = await draw($, 'desktop', { bodyColumns })
@@ -634,9 +650,11 @@ test('a pill says more in a wide panel, and drops it as the panel narrows', asyn
   expect(await at(60)).toEqual({ said: 0, bars: [44, 44] })
   const wide = await at(140)
   expect(wide.said).toBe(4)
-  // The bars take the rest, equally.
+  // The bars take the rest first, equally.
   expect(wide.bars[0] > 44).toBe(true)
   expect(wide.bars[0]).toBe(wide.bars[1])
+  // Up to a limit.
+  expect((await at(300)).bars).toEqual([100, 100])
   // Never more in a narrower panel.
   let last = 4
   for (let columns = 140; columns >= 60; columns -= 4) {

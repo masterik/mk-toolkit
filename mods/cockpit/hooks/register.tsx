@@ -44,7 +44,7 @@ const SPLIT = 0.125
 /** How long a pressed button shows the press: the step itself can take a moment to start. */
 const PRESSED_MS = 700
 
-/** A pill in the desktop app: it takes a share of the free width, and never less than its content. */
+/** A pill in the desktop app: it takes a share of the free width, up to a limit, and never less than its content. */
 const PILL = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -457,6 +457,9 @@ export const register: Register = (on, options) => {
 
     const { Box, Button, Link, Text } = $.ui.resolve(e)
     const isDesktop = e.surface === 'desktop'
+    const buttons = BUTTON_WIDTH + (hasMenu ? SPLIT + MORE_WIDTH : 0) + (hasItems ? menuWidth : 0)
+    const beside = step ? buttons : shown ? { label, hasDot: PASSING.has(blocker) } : null
+    const { level, barWidth, widths } = fit(segments, e.props.bodyColumns, beside)
     const figures = () => {
       if (e.surface !== 'desktop') {
         return segments.map(one => (
@@ -467,13 +470,10 @@ export const register: Register = (on, options) => {
         ))
       }
       const { Svg } = $.ui.resolve(e)
-      const buttons = BUTTON_WIDTH + (hasMenu ? SPLIT + MORE_WIDTH : 0) + (hasItems ? menuWidth : 0)
-      const beside = step ? buttons : shown ? { label, hasDot: PASSING.has(blocker) } : null
-      const { level, barWidth } = fit(segments, e.props.bodyColumns, beside)
       const words = (one: Segment) => (one.bar ? one.note : one.value)
       const colorOf = (one: Segment) => (one.tone === 'success' ? {} : { color: one.tone })
-      return segments.map(one => (
-        <Box key={one.key} {...PILL} {...pillStyle(one)}>
+      return segments.map((one, i) => (
+        <Box key={one.key} {...PILL} {...(widths ? { flexGrow: 0, width: widths[i] } : {})} {...pillStyle(one)}>
           <Svg source={iconSvg(one)} alt={one.label} width={ICON.width} height={ICON.height} />
           {/* The icon says context and cache; the two limits differ by their span. */}
           {one.bar && <Text>{one.label}</Text>}
@@ -608,7 +608,7 @@ export const register: Register = (on, options) => {
     const status = () => {
       if (!shown) return null
       return (
-        <Box key="pull" {...(isDesktop ? { ...PILL, ...pullStyle(toneOf(blocker)) } : { flexShrink: 0 })}>
+        <Box key="pull" {...(isDesktop ? { ...PILL, ...(widths ? { flexGrow: 0 } : {}), ...pullStyle(toneOf(blocker)) } : { flexShrink: 0 })}>
           {pullIcon()}
           {/* The text's own color, not a link's: the icon and the pill carry the status. */}
           <Link href={shown.url} label={label}>
@@ -630,12 +630,13 @@ export const register: Register = (on, options) => {
         </Box>
       )
     }
-    // One line of pills that share the free width: a PR or a button takes its room from them.
-    // Where even their content does not fit, the line wraps.
+    // One line of pills that share the free width: a PR or a button takes its room from them. Pills at their
+    // widest leave the rest free, before the PR or the button. Where even their content does not fit, the line wraps.
     return (
       <Box width="100%" flexDirection="row">
         <Box key="row" flexGrow={1} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={1} rowGap={0.5} paddingX={1}>
           {figures()}
+          {widths && (shown || step) && <Box key="free" flexGrow={1} />}
           {status()}
           {step && button(step)}
         </Box>
