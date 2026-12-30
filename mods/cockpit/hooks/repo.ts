@@ -55,7 +55,18 @@ export type Step = 'commit' | 'push' | 'create-pr' | 'fix-ci' | 'comments' | 'fi
 /** What only the menu offers: never the next step by itself. */
 export type Extra = 'draft-pr' | 'review' | 'merge'
 
-/** Reads `git status --porcelain=v2 --branch`. */
+/** An untracked folder in `git status`; git quotes a path with special characters. */
+const UNTRACKED_FOLDER = /^\? .*\/"?$/
+
+/** True when `git status` must list untracked files one by one: a folder can hold files, or only another checkout. */
+export function hasUntrackedFolder(stdout: string): boolean {
+  return stdout.split('\n').some(line => UNTRACKED_FOLDER.test(line))
+}
+
+/**
+ * Reads `git status --porcelain=v2 --branch`, with `--untracked-files=all` if there is an untracked folder.
+ * A folder still listed then is another checkout, such as a worktree in `.claude/worktrees/`: nothing to commit.
+ */
 export function parseStatus(stdout: string): Local {
   const local: Local = { isDirty: false }
   for (const line of stdout.split('\n')) {
@@ -65,7 +76,7 @@ export function parseStatus(stdout: string): Local {
     } else if (line.startsWith('# branch.head ')) {
       const name = line.slice(14)
       if (name !== '(detached)') local.branch = name
-    } else if (line !== '' && !line.startsWith('#')) {
+    } else if (line !== '' && !line.startsWith('#') && !UNTRACKED_FOLDER.test(line)) {
       local.isDirty = true
     }
   }

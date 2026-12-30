@@ -36,6 +36,7 @@ the user, use `remote=`; otherwise follow `../_shared/references/remote.md` (re-
 ### 1. Commit remaining work
 
 Dirty tree → do `commit`'s work inline (`../commit/SKILL.md`) so nothing intended is left behind.
+Another checkout inside this one is not a change (`../_shared/references/git-safety.md`): only that → step 2.
 
 ### 2. Pre-flight
 

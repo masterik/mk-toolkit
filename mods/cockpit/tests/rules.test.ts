@@ -104,6 +104,13 @@ describe('reading', () => {
     expect(parseStatus('# branch.oid (initial)\n# branch.head (detached)\n')).toEqual({ isDirty: false })
   })
 
+  test('git status: another checkout inside this one is nothing to commit', () => {
+    const head = '# branch.oid a1\n# branch.head feat/x\n'
+    expect(parseStatus(`${head}? .claude/worktrees/w/\n`)).toEqual(local)
+    expect(parseStatus(`${head}? "caf\\303\\251/"\n`)).toEqual(local)
+    expect(parseStatus(`${head}? .claude/worktrees/w/\n? d/f\n`).isDirty).toBe(true)
+  })
+
   test('an answer without the repository throws: it is not "no PR"', () => {
     expect(() => parsePulls('{"data":{"repository":null}}', 'x')).toThrow()
   })

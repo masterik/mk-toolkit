@@ -83,7 +83,7 @@ turn ends without a question.
 
 | Button | Shown when | A press |
 | --- | --- | --- |
-| Commit | there are uncommitted changes, untracked files included | runs `/mkit:commit` |
+| Commit | there are uncommitted changes, untracked files included; another checkout inside this one, such as a worktree or a clone, does not count | runs `/mkit:commit` |
 | Push | the open PR lacks local commits | runs `git push`, never forced |
 | Create PR | a feature branch has commits the default branch lacks, and no open PR | runs `/mkit:create-pr` |
 | Fix CI | a check failed, unless the desktop app reports Auto-fix on for the PR | asks Claude to fix it, commit and push |

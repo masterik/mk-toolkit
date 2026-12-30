@@ -31,6 +31,16 @@ Any git call whose output you *parse or judge* — the staged-diff reads, `statu
 **Keep the quotes when you substitute**: `<git>`, `<toplevel>` and `<path>` are arbitrary paths and may hold
 spaces. Calls whose output you neither parse nor judge stay plain `git`.
 
+## Another checkout inside this one
+
+A worktree or clone inside this checkout (`.claude/worktrees/<name>/`) makes `git status` and `clean=no` report a
+change that is none. To tell, run `"<git>" -C "<toplevel>" status --porcelain -uall`: it lists every untracked file by
+name, so **a `??` entry still ending in `/` is another checkout**. (Git quotes an unusual path: then it ends in `/"`.)
+
+- Never stage it, or a folder that holds it: git would record it as an embedded repository.
+- Nothing else listed → the tree has nothing to commit. Go on, and name the path in the report.
+- Removing a worktree is the exception: there it counts as uncommitted work, since removal would delete it.
+
 ## Shell shape
 
 Inline commands are plain `git`/`gh` calls: no `$(…)`, no pipes, no heredocs, no `&&` chains — one command
