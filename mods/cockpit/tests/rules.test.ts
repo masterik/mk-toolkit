@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { barSvg } from '../hooks/art'
-import { blockerOf, isAsking, nextStep, parsePulls, parseStatus } from '../hooks/repo'
+import { fit, largeWidth } from '../hooks/fit'
+import { blockerOf, extrasOf, isAsking, parsePulls, parseStatus, stepsOf } from '../hooks/repo'
 import type { Local, Pull, Remote } from '../hooks/repo'
-import { duration, runsOutAt, segmentsOf } from '../hooks/usage'
+import { duration, parseSaved, runsOutAt, segmentsOf } from '../hooks/usage'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -19,7 +20,28 @@ const synced = { ahead: 0, behind: 0 }
 const remote: Remote = { branch: 'feat/x', head: 'a1', defaultBranch: 'main', pull, sync: synced, isMerged: false, ahead: null }
 const without: Remote = { ...remote, pull: null, sync: null, ahead: 2 }
 
+const nextStep = (...args: Parameters<typeof stepsOf>) => stepsOf(...args)[0] ?? null
+
 describe('next step', () => {
+  test('the other possible steps follow it', () => {
+    const dirty = { ...local, isDirty: true }
+    const all = { ...pull, ci: 'failed', openThreads: 2 } as Pull
+    expect(stepsOf(dirty, { ...remote, pull: all, sync: { ahead: 1, behind: 0 } })).toEqual(['commit', 'push', 'fix-ci', 'comments'])
+    // Create PR commits first, so it needs no commit yet.
+    expect(stepsOf(dirty, { ...without, ahead: 0 })).toEqual(['commit', 'create-pr'])
+    // Not offered: Finish over uncommitted changes, and anything on a checkout that is behind.
+    expect(stepsOf(dirty, remote)).toEqual(['commit'])
+    expect(stepsOf(dirty, { ...remote, pull: all, sync: { ahead: 1, behind: 1 } })).toEqual(['commit'])
+    expect(stepsOf(dirty, { ...without, ahead: null })).toEqual(['commit'])
+  })
+
+  test('the menu adds what fits the next step', () => {
+    expect(extrasOf('create-pr')).toEqual(['draft-pr', 'review', 'merge'])
+    expect(extrasOf('commit')).toEqual(['review'])
+    // The work is on GitHub: a local review or merge is no longer the way.
+    for (const step of ['fix-ci', 'comments', 'finish', undefined] as const) expect(extrasOf(step)).toEqual([])
+  })
+
   test('the first match wins', () => {
     const all = { ...pull, ci: 'failed', openThreads: 2 } as Pull
     const ahead = { ahead: 1, behind: 0 }
@@ -89,12 +111,41 @@ describe('reading', () => {
 
 describe('usage', () => {
   const usage = (extra: object) => ({ startedAt: 0, context: { window: 200_000 }, rateLimits: [], ...extra }) as any
-  const one = (extra: object) => segmentsOf(usage(extra), NOW)[0]
+  /** The figure the case is about: without a cache reading, the cache pill is only a placeholder. */
+  const one = (extra: object) => segmentsOf(usage(extra), NOW).find(({ key }) => key !== 'cache' || 'promptCache' in extra)
   const week = (percentUsed: number, resetIn: number) =>
     one({ rateLimits: [{ kind: 'seven_day', percentUsed, resetsAt: at(resetIn) }] })
 
-  test('a figure that is not reported is left out', () => {
-    expect(segmentsOf(usage({}), NOW)).toEqual([])
+  test('a figure that is not reported is left out, but the cache stays, in grey', () => {
+    expect(segmentsOf(usage({}), NOW).map(({ key, value, tone }) => [key, value, tone])).toEqual([['cache', '–', 'inactive']])
+  })
+
+  test('before the first answer the limits are the last known ones, in grey', () => {
+    // 95% used and ahead of the time: a fresh reading is red and has a warning.
+    const saved = {
+      at: NOW - HOUR,
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: 40, resetsAt: at(-1) },
+        { kind: 'seven_day', percentUsed: 95, resetsAt: at(3 * DAY) },
+      ],
+    }
+    const [, hours, week] = segmentsOf(usage({}), NOW, saved)
+    expect([week?.tone, week?.note, week?.value]).toEqual(['inactive', undefined, '95%'])
+    expect(week?.card.at(-1)).toMatch(/^Last known, from /)
+    expect(week?.card.some(line => line.startsWith('At this pace'))).toBe(false)
+    // Its window has ended since: the old use says nothing.
+    expect([hours?.tone, hours?.note, hours?.value]).toEqual(['inactive', '–', ''])
+
+    const fresh = segmentsOf(usage({ rateLimits: [{ kind: 'seven_day', percentUsed: 96, resetsAt: at(3 * DAY) }] }), NOW, saved)
+    expect(fresh.map(({ value, tone }) => [value, tone])).toEqual([['–', 'inactive'], ['96%', 'error']])
+    // An answer without limits: this account has none.
+    const answered = segmentsOf(usage({ promptCache: { isWarm: false } }), NOW, saved)
+    expect(answered.map(({ key }) => key)).toEqual(['cache'])
+  })
+
+  test('a stored value of another shape is dropped', () => {
+    for (const value of [undefined, null, 3, {}, { at: 'x', rateLimits: [] }, { at: 1, rateLimits: {} }]) expect(parseSaved(value)).toBe(null)
+    expect(parseSaved({ at: 1, rateLimits: [null, { kind: 'five_hour', percentUsed: 3 }] })).toEqual({ at: 1, rateLimits: [] })
   })
 
   test('context turns yellow at 60 and red at 80', () => {
@@ -160,4 +211,28 @@ test('the bar hatches the gap between the use and the time elapsed', () => {
   expect(bar(25, 75)).toContain('<rect x="11" width="22"')
   expect(bar(75, 25)).toContain('<rect x="11" width="22"')
   expect(bar(50)).not.toContain('url(#h)')
+  // On its way from another width, it is drawn as wide as the wider one, and scaled.
+  const moving = barSvg({ fill: 50 }, 'success', 50, 100)
+  expect(moving).toContain('width="100"')
+  expect(moving).toContain('.move{transform:scaleX(0.5)}')
+  expect(moving).toContain('from{transform:scaleX(1)}')
+})
+
+test('large pills take 80% of the line at most, and leave the button its room, however wide its menu is', () => {
+  const rateLimits = ['five_hour', 'seven_day'].map(kind => ({ kind, percentUsed: 37, resetsAt: at(2 * HOUR) }))
+  const pills = segmentsOf({ startedAt: 0, context: { window: 200_000, tokens: 84_000, percent: 42 }, rateLimits } as any, NOW)
+  let seen = 0
+  for (let button = 12; button <= 70; button += 1) {
+    for (let columns = 60; columns <= 200; columns += 1) {
+      const { isLarge, barWidth } = fit(pills, columns, button)
+      if (!isLarge) continue
+      seen += 1
+      const usage = pills.reduce((sum, one) => sum + largeWidth(one, barWidth), pills.length - 1)
+      if (usage > (columns - 2) * 0.8 + 0.001) throw new Error(`usage takes ${usage} of ${columns - 2} columns`)
+      // A gap on each side of the free space; the button's border is outside its width.
+      const used = usage + 2 + button + 0.25
+      if (used > columns - 2) throw new Error(`${used} of ${columns - 2} columns, with a button of ${button}`)
+    }
+  }
+  expect(seen > 0).toBe(true)
 })
