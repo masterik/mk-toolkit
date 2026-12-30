@@ -9,9 +9,9 @@ One row above the prompt, in the Claude desktop app and the terminal:
   requested changes, and grey for the rest. While CI runs or GitHub checks the PR, a dot pulses after the text.
 - **One button**: the next git step. Its menu holds the other steps that are possible now.
 
-Usage comes first, then the PR or the button. In the desktop app the pills share the width of the panel, up to a limit:
-when there are few pills or the panel is wide, the space before the PR or the button stays free. The pills get narrower
-when a PR or a button joins them, and wrap when their content does not fit on one line.
+In the desktop app usage is at the left, and the PR or the button at the right. The pills have two sizes, large and
+small, and always change size together. Large usage pills take at most 80% of the panel. All pills get small when the
+PR, the button or its open menu needs the room. The row wraps when small pills do not fit on one line.
 
 In the terminal the row is plain text:
 
@@ -35,14 +35,16 @@ of them stay hidden.
 In the desktop app, each figure is a pill with an icon and a hover card with the details. Context shows its
 tokens, and the cache its time left. `5h` and `7d` show a bar.
 
-The pills say more when the panel has room. The details come in this order, and leave in the reverse order:
+Large pills say more:
 
-1. `5h`, `7d`: the percentage used.
-2. Context: the size of the window.
-3. `5h`, `7d`: the time before the reset.
-4. Cache: the time of day when the cache expires.
+| Pill | Small | Large adds |
+| --- | --- | --- |
+| Context | tokens | the size of the window |
+| Cache | time left | the word `left` |
+| `5h`, `7d` | a bar | the percentage used, and the time before the reset |
 
-The bars take the width that is left, up to 100 px. The pills then get a little wider than their content.
+A pill is as wide as its content, with the same padding at both sizes. In large pills only the bars take the width that
+is left, up to 100 px. The hover card has every figure at both sizes.
 
 The hatched part of a bar is the gap between your use and the time elapsed: grey while you have margin, in the
 bar's color when you are ahead of the time.
@@ -57,8 +59,9 @@ bar's color when you are ahead of the time.
 window and 15% used.
 
 A figure Claude Code does not report is left out, except the cache. A new or resumed session has no limits and no cache
-before its first answer. Until then, the cache pill is grey and shows `–`. `5h` and `7d` show the last known reading in grey, and the hover card says when it was read. Your
-real use can be higher by now. The mod keeps that one reading in its own Claude Code store, for all your sessions.
+before its first answer. Until then, the cache pill is grey and shows `–`. `5h` and `7d` show the last known
+reading in grey, and the hover card says when it was read. Your real use can be higher by now. The mod keeps that one
+reading in its own Claude Code store, for all your sessions.
 
 ## Button
 
@@ -66,7 +69,7 @@ The first match wins. In the desktop app every button has the same size.
 
 The `‹` part opens a menu with every other step in the table that is possible now, what else fits the next step, and a
 link to the PR. The part is left out when the menu would be empty. In the desktop app the button itself grows: the
-steps slide in between its label and the `‹` part, and the pills get narrower if the free space is not enough. There
+steps slide in between its label and the `‹` part, and the pills get small if the free space is not enough. There
 is no slide if you asked for less motion. The menu closes with a second press, when you pick a step, when Claude starts
 to work, or when the next step changes.
 

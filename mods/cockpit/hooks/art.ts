@@ -5,7 +5,7 @@ import type { Segment, Tone } from './usage'
 
 /** The app's button is 28 px tall, and a pill's border takes 1 px above and below. */
 export const ICON = { width: 16, height: 26 }
-/** A bar's size where the pill has no width to spare. */
+/** A bar's size in a large pill with no width to spare. */
 export const BAR = { width: 44, height: 9 }
 
 const TONES: Record<Tone, string> = { success: '#3fa66b', warning: '#d9962b', error: '#d64545', inactive: '#8a8a8a' }

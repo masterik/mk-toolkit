@@ -13,8 +13,8 @@ export type Segment = {
   /** What a limit's bar can't say. */
   note?: string
   tone: Tone
-  /** What the desktop pill adds when there is room: the lowest level comes first and leaves last. */
-  details: { level: number; text: string; isMain?: boolean }[]
+  /** What a large desktop pill adds. The one marked `isMain` looks like a value. */
+  details: { text: string; isMain?: boolean }[]
   /** The hover card, one entry a line. */
   card: string[]
 }
@@ -68,7 +68,7 @@ function contextSegment({ context }: SessionUsage): Segment | null {
     label: 'ctx',
     value: count(context.tokens),
     tone: used >= 80 ? 'error' : used >= 60 ? 'warning' : 'success',
-    details: [{ level: 2, text: `of ${count(context.window)}` }],
+    details: [{ text: `of ${count(context.window)}` }],
     card: ['Context window', `${count(context.tokens)} of ${count(context.window)} tokens`, `${Math.round(used)}% used`],
   }
 }
@@ -108,8 +108,8 @@ function limitSegment(limit: SessionRateLimit, now: number): Segment | null {
     if (out !== null) card.push(`At this pace, runs out ${clock(out)}`)
   }
 
-  const details: Segment['details'] = [{ level: 1, text: `${Math.round(used)}%`, isMain: true }]
-  if (Number.isFinite(resetAt)) details.push({ level: 3, text: `${duration(resetAt - now)} left` })
+  const details: Segment['details'] = [{ text: `${Math.round(used)}%`, isMain: true }]
+  if (Number.isFinite(resetAt)) details.push({ text: `${duration(resetAt - now)} left` })
 
   return {
     key,
@@ -140,7 +140,7 @@ function cacheSegment(cache: SessionPromptCache | undefined, now: number): Segme
     label: 'cache',
     value: duration(left),
     tone: left < soon ? 'warning' : 'success',
-    details: [{ level: 4, text: `until ${time(cache.expiresAt ?? 0)}` }],
+    details: [{ text: 'left' }],
     card: ['Prompt cache', `Expires at ${clock(cache.expiresAt ?? 0)}`],
   }
 }

@@ -374,7 +374,7 @@ test('the slide moves by frames, turns back midway, and jumps for a person who a
   expect(await width()).toBe(29.25)
 })
 
-test('the pills give their details up to the open menu', async ($, on) => {
+test('the pills get small for the open menu', async ($, on) => {
   engine(on, { status: DIRTY, pulls: [THREAD] })
   await start($)
   const details = async () => (await (await draw($, 'desktop', { bodyColumns: 50 })).find({ type: 'Text', text: /^of 200k$/ })) !== undefined
@@ -607,18 +607,29 @@ const LIMITS = {
   promptCache: { isWarm: true, ttl: '1h', expiresAt: NOW + 3_000_000 },
 }
 
-test('the pills share the free width of one line, and the button keeps its own', async ($, on) => {
+/** What a pill can add: each drawing takes a little time, so the times left are not exact. */
+const SAID = { window: /^of 200k$/, cache: /^left$/, percent: /^12%$/, reset: /^\d\S* left$/ }
+/** The usage pills of a row: what each says, its padding and its bar's width, and the keys of the whole line. */
+async function sizes($: any, bodyColumns: number) {
+  const ui: any = await draw($, 'desktop', { bodyColumns })
+  const children = (await ui.find({ type: 'Box', key: 'row' })).children.filter(Boolean)
+  const said: string[] = []
+  for (const [name, text] of Object.entries(SAID)) if (await ui.find({ type: 'Text', text })) said.push(name)
+  const bars = (await ui.findAll({ type: 'Svg' })).filter((svg: any) => svg.props.height === 9).map((svg: any) => svg.props.width)
+  const pills = PILLS(children).map(box => box.props)
+  await ui.unmount()
+  return { keys: children.map((one: any) => one.props.key), said, bars, pills }
+}
+
+test('usage is at the left, and the button or the PR at the right', async ($, on) => {
   const { world } = engine(on, { usage: LIMITS })
   await start($)
-  const row = async () => {
-    const ui: any = await draw($)
-    expect(await ui.find({ type: 'Box', key: 'free' })).toBe(undefined)
-    return PILLS(await ui.findAll({ type: 'Box' })).map(box => box.props.flexGrow)
-  }
-  expect(await row()).toEqual([1, 1, 1, 1])
-  // The PR joins the same line, and grows like the rest.
+  for (const columns of [60, 100, 200]) expect((await sizes($, columns)).keys).toEqual(['context', 'cache', 'hours', 'week', 'free', 'split'])
   world.pulls = [{ ...node, isDraft: true }]
-  expect(await row()).toEqual([1, 1, 1, 1, 1])
+  expect((await sizes($, 200)).keys).toEqual(['context', 'cache', 'hours', 'week', 'free', 'pull'])
+  // Alone, usage has nothing to stand apart from.
+  world.pulls = null
+  expect((await sizes($, 200)).keys).toEqual(['context', 'cache', 'hours', 'week'])
 })
 
 test('the limits are saved, and stand in for the ones a resumed session does not have yet', async ($, on) => {
@@ -636,53 +647,25 @@ test('the limits are saved, and stand in for the ones a resumed session does not
   expect(world.store).toEqual({ limits: { at: NOW, rateLimits: LIMITS.rateLimits } })
 })
 
-test('few pills in a wide panel stop growing, and the button stays at the right', async ($, on) => {
-  const { world } = engine(on)
+test('all pills are large or small together, and only their content sets their width', async ($, on) => {
+  const { world } = engine(on, { usage: LIMITS, pulls: [{ ...node, isDraft: true }] })
   await start($)
-  const row = async () => {
-    const ui: any = await draw($)
-    const keys = (await ui.find({ type: 'Box', key: 'row' })).children.filter(Boolean).map((one: any) => one.props.key)
-    return { keys, pills: PILLS(await ui.findAll({ type: 'Box' })).map(box => box.props) }
+  const seen = new Set<boolean>()
+  let wasLarge = true
+  for (let columns = 240; columns >= 60; columns -= 4) {
+    const { said, pills, bars } = await sizes($, columns)
+    const isLarge = said.length > 0
+    seen.add(isLarge)
+    // No size in between, and never large again in a narrower panel.
+    expect(said).toEqual(isLarge ? Object.keys(SAID) : [])
+    expect(isLarge && !wasLarge).toBe(false)
+    wasLarge = isLarge
+    if (!isLarge) expect(bars).toEqual([70, 70])
+    // The PR's pill too.
+    expect(pills.map(({ width, flexGrow, paddingX }) => [width, flexGrow, paddingX])).toEqual(Array(5).fill([undefined, undefined, 1]))
   }
-  // A resumed session has no more than its context and an empty cache pill before the first answer.
-  let now = await row()
-  expect(now.keys).toEqual(['context', 'cache', 'free', 'split'])
-  expect(now.pills[0].flexGrow).toBe(0)
-  expect(now.pills[0].width < 25).toBe(true)
-  world.pulls = [{ ...node, isDraft: true }]
-  now = await row()
-  expect(now.keys).toEqual(['context', 'cache', 'free', 'pull'])
-  expect(now.pills.map(one => one.flexGrow)).toEqual([0, 0, 0])
-})
-
-test('a pill says more in a wide panel, and drops it as the panel narrows', async ($, on) => {
-  const { world } = engine(on, { usage: LIMITS })
-  await start($)
-  const at = async (bodyColumns: number) => {
-    const ui: any = await draw($, 'desktop', { bodyColumns })
-    let said = 0
-    for (const text of [/^12%$/, /^of 200k$/, /^1h left$/, /^until /]) if (await ui.find({ type: 'Text', text })) said += 1
-    const bars = (await ui.findAll({ type: 'Svg' })).filter((svg: any) => svg.props.height === 9).map((svg: any) => svg.props.width)
-    await ui.unmount()
-    return { said, bars }
-  }
-  expect(await at(60)).toEqual({ said: 0, bars: [44, 44] })
-  const wide = await at(140)
-  expect(wide.said).toBe(4)
-  // The bars take the rest first, equally.
-  expect(wide.bars[0] > 44).toBe(true)
-  expect(wide.bars[0]).toBe(wide.bars[1])
-  // Up to a limit.
-  expect((await at(300)).bars).toEqual([100, 100])
-  // Never more in a narrower panel.
-  let last = 4
-  for (let columns = 140; columns >= 60; columns -= 4) {
-    const { said } = await at(columns)
-    expect(said <= last).toBe(true)
-    last = said
-  }
-  // A button takes its room from the details.
-  const withButton = (await at(90)).said
+  expect(seen.size).toBe(2)
+  // A bar stops growing in a very wide panel.
   world.pulls = null
-  expect((await at(90)).said > withButton).toBe(true)
+  expect((await sizes($, 300)).bars).toEqual([100, 100])
 })

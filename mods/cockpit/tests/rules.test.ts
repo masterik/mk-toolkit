@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { barSvg } from '../hooks/art'
+import { fit, largeWidth } from '../hooks/fit'
 import { blockerOf, extrasOf, isAsking, parsePulls, parseStatus, stepsOf } from '../hooks/repo'
 import type { Local, Pull, Remote } from '../hooks/repo'
 import { duration, parseSaved, runsOutAt, segmentsOf } from '../hooks/usage'
@@ -210,4 +211,23 @@ test('the bar hatches the gap between the use and the time elapsed', () => {
   expect(bar(25, 75)).toContain('<rect x="11" width="22"')
   expect(bar(75, 25)).toContain('<rect x="11" width="22"')
   expect(bar(50)).not.toContain('url(#h)')
+})
+
+test('large pills take 80% of the line at most, and leave the button its room, however wide its menu is', () => {
+  const rateLimits = ['five_hour', 'seven_day'].map(kind => ({ kind, percentUsed: 37, resetsAt: at(2 * HOUR) }))
+  const pills = segmentsOf({ startedAt: 0, context: { window: 200_000, tokens: 84_000, percent: 42 }, rateLimits } as any, NOW)
+  let seen = 0
+  for (let button = 12; button <= 70; button += 1) {
+    for (let columns = 60; columns <= 200; columns += 1) {
+      const { isLarge, barWidth } = fit(pills, columns, button)
+      if (!isLarge) continue
+      seen += 1
+      const usage = pills.reduce((sum, one) => sum + largeWidth(one, barWidth), pills.length - 1)
+      if (usage > (columns - 2) * 0.8 + 0.001) throw new Error(`usage takes ${usage} of ${columns - 2} columns`)
+      // A gap on each side of the free space; the button's border is outside its width.
+      const used = usage + 2 + button + 0.25
+      if (used > columns - 2) throw new Error(`${used} of ${columns - 2} columns, with a button of ${button}`)
+    }
+  }
+  expect(seen > 0).toBe(true)
 })
